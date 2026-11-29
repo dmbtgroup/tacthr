@@ -228,7 +228,7 @@ function make(lang) {
         <span class="save">${L("−30% for the first 12 months", "۳۰٪ تخفیف تا ۱۲ ماه اول")}</span>
         <ul><li>${check}${L("Every feature included", "همه امکانات")}</li><li>${check}${L("Unlimited sign-ins", "ورود نامحدود کاربران")}</li><li>${check}${L("2 evaluations a year", "۲ ارزیابی در سال")}</li></ul>
         <div class="pu">${L("About", "حدود")} <b>${per}</b> ${L("per person a month", "برای هر نفر در ماه")} ${at}</div>
-        <div class="cta">${L("Start 2 free months", "شروع ۲ ماه رایگان")}</div></div>`;
+        <div class="cta">${L("Get started", "شروع کنید")}</div></div>`;
     return `<style>
       .pricing{padding:26px 34px 34px;background:#f8fafc}
       .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
@@ -252,7 +252,7 @@ function make(lang) {
       <div class="ph"><img src="${homeLogo}" alt=""><span class="lang"><span class="${fa ? "on" : ""}">فا</span><span class="${fa ? "" : "on"}">EN</span></span></div>
       <div class="hero"><h1>${L("Simple pricing, sized to your company", "قیمت ساده، متناسب با اندازه سازمان شما")}</h1>
         <p>${L("Every feature in every plan. The price depends only on how many staff you evaluate, and how often.", "همه امکانات در همه طرح‌ها. قیمت فقط به تعداد پرسنل و دفعات ارزیابی بستگی دارد.")}</p>
-        <span class="bdg">${L("First 2 months free", "۲ ماه اول رایگان")}</span><span class="bdg">${L("Launch price −30% for 12 months", "قیمت آغازین: ۳۰٪ تخفیف تا ۱۲ ماه")}</span><span class="bdg">${L("Pay yearly: 12 months for the price of 10", "پرداخت سالانه: ۱۲ ماه به قیمت ۱۰ ماه")}</span></div>
+        <span class="bdg">${L("Launch price −30% for 12 months", "قیمت آغازین: ۳۰٪ تخفیف تا ۱۲ ماه")}</span><span class="bdg">${L("Pay yearly: 12 months for the price of 10", "پرداخت سالانه: ۱۲ ماه به قیمت ۱۰ ماه")}</span></div>
       <div class="freq"><div><span>${L("Once a year", "سالی یک بار")}</span><span class="on">${L("Every 6 months", "هر ۶ ماه")}</span><span>${L("Every 3 months", "هر ۳ ماه (فصلی)")}</span><span>${L("Every month", "ماهانه")}</span></div></div>
       <div class="cards">${tiers.map(card).join("")}
         <div class="pc custom"><div class="sz">${L("Over 250 staff", "بیش از ۲۵۰ نفر")}</div><div class="amt">${L("Custom", "توافقی")}</div><div class="per">${L("priced with you", "با هماهنگی شما")}</div>

@@ -42,8 +42,6 @@ Per person, at the top of each size and evaluating every 6 months: about **$0.98
 (100), **$0.86** (150) and **$0.76** (250) a month. The larger the company, the less each person costs.
 
 ## 4. Offers
-- **First 2 months free**, with every feature: enough to set up the company, import the staff and run a
-  first round of scoring.
 - **Launch price: 30 % off for the first 12 months** after sign-up. The regular price applies from
   month 13.
 - **Paying yearly: 12 months for the price of 10.** Not combined with the launch price.
@@ -65,9 +63,9 @@ help setting up and importing the staff included.
 ## 7. Examples
 | Company | Staff | Frequency | Regular price | Launch price (−30 %) | First year |
 |---|---|---|---|---|---|
-| A | 40 | Every 6 months | $49 a month | $34.30 a month | 2 free months + 10 × $34.30 = **$343** |
-| B | 80 | Every 3 months | $116 a month | $81.20 a month | 2 free months + 10 × $81.20 = **$812** |
-| C | 200 | Every 6 months | $189 a month | $132.30 a month | 2 free months + 10 × $132.30 = **$1,323** |
+| A | 40 | Every 6 months | $49 a month | $34.30 a month | 12 × $34.30 = **$411.60** |
+| B | 80 | Every 3 months | $116 a month | $81.20 a month | 12 × $81.20 = **$974.40** |
+| C | 200 | Every 6 months | $189 a month | $132.30 a month | 12 × $132.30 = **$1,587.60** |
 
 From the second year, company A pays $49 a month, or $490 a year when paying yearly.
 
@@ -75,6 +73,6 @@ From the second year, company A pays $49 a month, or $490 a year when paying yea
 - **Who counts as staff?** The active staff included in the evaluation. Scorers and HR who are not
   evaluated themselves don't count.
 - **Can we change the frequency?** Yes, from the next period; the new price applies from the following month.
-- **What happens after the free months?** Billing starts in month 3, at the launch price; there is nothing
-  to cancel if you stop.
+- **When does billing start?** From the first month, at the launch price, month to month; there is
+  nothing to cancel if you stop.
 - **Are taxes included?** No. Prices are before tax; taxes are added to the invoice.
