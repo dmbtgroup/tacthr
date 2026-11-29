@@ -52,6 +52,32 @@ h1{font-size:20px;margin:0 0 4px;color:#1e293b}
 .pop{position:absolute;z-index:5;width:380px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 16px 40px rgba(15,23,42,.22);padding:14px 16px}
 .pop .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.pop .head b{color:#0b3d6b;font-size:14px}
 .pop p{margin:0;color:#475569;line-height:1.7}
+.tabs{display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#fff}
+.tabs span{padding:7px 16px;font-weight:600;color:#475569}.tabs .on{background:#1488f2;color:#fff}
+.filters{display:flex;gap:10px;align-items:center;margin:14px 0}
+.filters .in{min-width:170px}
+.btn.pdf{background:#16a34a;border-color:#16a34a;color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:12px 14px}
+.kpi span{color:#64748b;font-size:12px}.kpi b{display:block;font-size:22px;color:#1e293b;margin-top:2px}.kpi small{color:#64748b}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.charts .card{margin:0}
+.wide{grid-column:1/-1}
+.cols2{display:grid;grid-template-columns:1fr 1fr;column-gap:36px}
+.legend{display:flex;gap:16px;font-size:12px;color:#475569;margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px}
+.hb{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;margin:7px 0;font-size:12px;color:#334155}
+.hbars{display:grid;gap:2px}
+.hbar{height:9px;border-radius:0 4px 4px 0;position:relative}
+[dir=rtl] .hbar{border-radius:4px 0 0 4px}
+.hval{font-size:11px;color:#475569;margin-inline-start:6px}
+.hrow{display:flex;align-items:center}
+.rk{display:grid;grid-template-columns:24px 130px 1fr 60px;gap:8px;align-items:center;margin:6px 0;font-size:12.5px;color:#334155}
+.rk .bar{height:12px;border-radius:0 4px 4px 0;background:#1488f2}
+[dir=rtl] .rk .bar{border-radius:4px 0 0 4px}
+.rk .track{background:#f1f5f9;border-radius:4px;position:relative;height:12px}
+.rk .avg{position:absolute;top:-4px;bottom:-4px;width:0;border-inline-start:2px dashed #c8641a}
+
 .grid{display:grid;gap:12px 14px}
 .g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
 label{display:block;font-size:12px;color:#475569;margin-bottom:4px;font-weight:600}
@@ -219,7 +245,7 @@ function make(lang) {
   const info = `<span class="info">i</span>`;
   const withInfo = (html) => html
     .replace(/<\/h1>/g, `${info}</h1>`)
-    .replace(/(<div class="card"[^>]*>(?:<div class="row between">)?<h2>[^<]*)<\/h2>/g, `$1${info}</h2>`)
+    .replace(/(<div class="card[^"]*"[^>]*>(?:<div class="row between">)?<h2>[^<]*)<\/h2>/g, `$1${info}</h2>`)
     .replace(/(<div class="sec"[^>]*>[^<]*)<\/div>/g, `$1${info}</div>`)
     .replace(/(<div class="head"><b>[^<]*)<\/b>/g, `$1${info}</b>`);
   for (const k of Object.keys(screens)) if (k !== "7-pricing") screens[k] = withInfo(screens[k]);
@@ -227,6 +253,78 @@ function make(lang) {
     <div class="pop" style="top:72px;inset-inline-start:150px"><div class="head"><b>${L("Factors", "شاخص‌ها")}</b><span class="x">×</span></div>
     <p>${L("What people are scored on: the 12 standard efficiency factors and the 4 effectiveness factors. Their titles are fixed; give each a weight, or 0 to leave it out. The total of the weights is shown under each list.",
       "معیارهایی که افراد بر اساس آن امتیاز می‌گیرند: ۱۲ شاخص استاندارد کارایی و ۴ شاخص اثربخشی. عنوان‌ها ثابت است؛ به هر شاخص وزن بدهید یا برای کنار گذاشتن آن صفر بگذارید. جمع وزن‌ها زیر هر فهرست نمایش داده می‌شود.")}</p></div>`);
+
+  // ---- Reports: organization, department and person. Person blue, department orange, organization purple.
+  const COL = { p: "#1488f2", d: "#c8641a", o: "#a34fb8" };
+  const NAME = { p: P(2), d: L("Production", "تولید"), o: L("Organization", "سازمان") };
+  const PER = ["1403/1", "1403/2", "1404/1", "1404/2", "1405/1"].map((x) => d(x));
+  const pct = (v) => `${d(v)}٪`;
+  const legend = (keys) => `<div class="legend">${keys.map((k) => `<span><i style="background:${COL[k]}"></i>${NAME[k]}</span>`).join("")}</div>`;
+  function line(series, { lo = 40, hi = 100 } = {}) {
+    const W = 470, H = 210, l = 34, r = 16, t = 12, b = 26, iw = W - l - r, ih = H - t - b;
+    const x = (i) => l + (i / (PER.length - 1)) * iw, y = (v) => t + ih - ((v - lo) / (hi - lo)) * ih;
+    let g = "";
+    for (let v = lo; v <= hi; v += 20) g += `<line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}" stroke="#e2e8f0"/><text x="${l - 6}" y="${y(v) + 4}" font-size="10" fill="#64748b" text-anchor="end">${d(v)}</text>`;
+    g += `<line x1="${l}" x2="${W - r}" y1="${y(50)}" y2="${y(50)}" stroke="#94a3b8" stroke-dasharray="4 4"/>`;
+    PER.forEach((p, i) => (g += `<text x="${x(i)}" y="${H - 8}" font-size="10" fill="#64748b" text-anchor="middle">${p}</text>`));
+    for (const [k, vals] of series) {
+      g += `<polyline fill="none" stroke="${COL[k]}" stroke-width="2" stroke-linejoin="round" points="${vals.map((v, i) => `${x(i)},${y(v)}`).join(" ")}"/>`;
+      g += vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${COL[k]}" stroke="#fff" stroke-width="2"/>`).join("");
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" direction="ltr">${g}</svg>`;
+  }
+  function vbars(items, color, ref) {
+    const W = 470, H = 210, l = 34, r = 10, t = 16, b = 30, iw = W - l - r, ih = H - t - b;
+    const y = (v) => t + ih - (v / 100) * ih, bw = Math.min(54, iw / items.length - 18);
+    let g = "";
+    for (let v = 0; v <= 100; v += 25) g += `<line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}" stroke="#e2e8f0"/><text x="${l - 6}" y="${y(v) + 4}" font-size="10" fill="#64748b" text-anchor="end">${d(v)}</text>`;
+    items.forEach(([lab, v], i) => {
+      const cx = l + (i + 0.5) * (iw / items.length);
+      g += `<path d="M${cx - bw / 2},${y(0)} V${y(v) + 4} a4,4 0 0 1 4,-4 H${cx + bw / 2 - 4} a4,4 0 0 1 4,4 V${y(0)} Z" fill="${color}"/>`;
+      g += `<text x="${cx}" y="${y(v) + 15}" font-size="10.5" fill="#fff" font-weight="700" text-anchor="middle">${d(v)}</text><text x="${cx}" y="${H - 10}" font-size="10.5" fill="#64748b" text-anchor="middle">${lab}</text>`;
+    });
+    if (ref) g += `<line x1="${l}" x2="${W - r}" y1="${y(ref)}" y2="${y(ref)}" stroke="${COL.o}" stroke-width="2" stroke-dasharray="6 4"/>`;
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" direction="ltr">${g}</svg>`;
+  }
+  const hgroups = (rows, keys) => rows.map(([lab, vals]) => `<div class="hb"><span>${lab}</span><div class="hbars">${keys.map((k, i) =>
+    `<div class="hrow"><div class="hbar" style="width:${vals[i] * 0.85}%;background:${COL[k]}"></div><span class="hval">${d(vals[i])}٪</span></div>`).join("")}</div></div>`).join("");
+  const kpis = (items) => `<div class="kpis">${items.map(([a, b, c]) => `<div class="kpi"><span>${a}</span><b>${b}</b>${c ? `<small>${c}</small>` : ""}</div>`).join("")}</div>`;
+  const card = (title, body, cls = "") => `<div class="card ${cls}"><h2>${title}</h2>${body}</div>`;
+  const head = (tab, filters) => `<div class="row between"><h1>${L("Reports", "گزارش‌ها")}</h1>
+    <div class="tabs">${[L("Organization", "سازمان"), L("Department", "واحد"), L("Person", "فرد")].map((x, i) => `<span class="${i === tab ? "on" : ""}">${x}</span>`).join("")}</div></div>
+    <div class="filters">${filters.map(([lab, v]) => `<div><label>${lab}</label><div class="in sel">${v}</div></div>`).join("")}
+    <span class="btn pdf" style="margin-inline-start:auto;align-self:flex-end">${L("Download PDF", "دریافت PDF")}</span></div>`;
+  const periodF = [L("Period", "دوره"), L("1405 first half", "نیم‌سال اول ۱۴۰۵")];
+  const FACT = fa ? ["نظم و انضباط", "مدیریت زمان", "همکاری گروهی", "وظیفه‌شناسی", "تحقق نتیجه", "تحقق انتظارات کلیدی", "تأثیرگذاری", "کیفیت نتیجه"]
+    : ["Order and discipline", "Time management", "Teamwork", "Conscientiousness", "Achieving results", "Key expectations", "Impact", "Quality of results"];
+  const ORGF = [78, 72, 80, 74, 76, 73, 69, 75], DEPF = [74, 70, 82, 77, 72, 75, 66, 73], PERF = [80, 80, 100, 80, 80, 100, 60, 80];
+  const bands = ["<50", "50–60", "60–70", "70–80", "80–90", "90–100"].map((x) => d(x));
+
+  screens["8-report-org"] = shell("reports", head(0, [periodF]) +
+    kpis([[L("Average total", "میانگین امتیاز کل"), pct(74)], [L("Efficiency", "کارایی"), pct(75)], [L("Effectiveness", "اثربخشی"), pct(73)], [L("People evaluated", "ارزیابی‌شدگان"), d(40)], [L("Under 50 %", "زیر ۵۰٪"), d(2), L("2 periods in a row: 1", "دو دوره پیاپی: ۱")]]) +
+    `<div class="charts">${card(L("Organization average over the periods", "میانگین سازمان در دوره‌ها"), line([["o", [68, 70, 71, 73, 74]]]))}
+    ${card(L("Departments compared", "مقایسه واحدها"), vbars([[L("Production", "تولید"), 72], [L("Sales", "فروش"), 78], [L("Admin", "اداری"), 70], [L("Quality", "کیفیت"), 75], [L("Finance", "مالی"), 69]], COL.d, 74) + `<div class="legend"><span><i style="background:${COL.d}"></i>${L("Department average", "میانگین واحد")}</span><span><i style="background:${COL.o}"></i>${L("Organization average (dashed)", "میانگین سازمان (خط‌چین)")}</span></div>`)}
+    ${card(L("People by total score", "پراکندگی افراد بر اساس امتیاز کل"), vbars(bands.map((b, i) => [b, [5, 10, 22.5, 37.5, 20, 5][i]]), COL.o) + `<div class="legend">${L("Share of the 40 people evaluated, %", "سهم از ۴۰ نفر ارزیابی‌شده، درصد")}</div>`)}
+    ${card(L("Average per factor (% of the weight earned)", "میانگین هر شاخص (درصد وزن کسب‌شده)"), hgroups(FACT.map((f, i) => [f, [ORGF[i]]]), ["o"]))}</div>`);
+
+  screens["8-report-dept"] = shell("reports", head(1, [periodF, [L("Department", "واحد"), L("Production", "تولید")]]) +
+    kpis([[L("Department average", "میانگین واحد"), pct(72), L("Organization 74 %", "سازمان ۷۴٪")], [L("Efficiency", "کارایی"), pct(73)], [L("Effectiveness", "اثربخشی"), pct(71)], [L("People evaluated", "ارزیابی‌شدگان"), d(12)], [L("Rank among departments", "رتبه بین واحدها"), `${d(3)} ${L("of", "از")} ${d(5)}`]]) +
+    `<div class="charts">${card(L("Department and organization over the periods", "واحد و سازمان در دوره‌ها"), line([["d", [66, 69, 70, 71, 72]], ["o", [68, 70, 71, 73, 74]]]) + legend(["d", "o"]))}
+    ${card(L("People in the department", "افراد واحد"), [[P(2), 80], [fa ? "کیان راد" : "Kian Rad", 78], [fa ? "مهسا نیک" : "Mahsa Nik", 76], [fa ? "پویا سهند" : "Pouya Sahand", 73], [fa ? "نگار آذر" : "Negar Azar", 69], [fa ? "بهرام کیا" : "Bahram Kia", 61], [fa ? "ژیلا مهر" : "Zhila Mehr", 47]]
+      .map(([n, v], i) => `<div class="rk"><span>${d(i + 1)}</span><span>${n}</span><div class="track"><div class="bar" style="width:${v}%${v < 50 ? ";background:#94a3b8" : ""}"></div><div class="avg" style="inset-inline-start:72%"></div></div><span>${d(v)}٪</span></div>`).join("") +
+      `<div class="legend"><span><i style="background:${COL.p}"></i>${L("Person", "فرد")}</span><span><i style="background:${COL.d}"></i>${L("Department average (dashed)", "میانگین واحد (خط‌چین)")}</span><span><i style="background:#94a3b8"></i>${L("Under 50 %", "زیر ۵۰٪")}</span></div>`)}
+    ${card(L("Factors: department and organization", "شاخص‌ها: واحد و سازمان"), hgroups(FACT.map((f, i) => [f, [DEPF[i], ORGF[i]]]), ["d", "o"]) + legend(["d", "o"]))}
+    ${card(L("People by total score", "پراکندگی افراد بر اساس امتیاز کل"), vbars(bands.map((b, i) => [b, [8, 8, 25, 42, 17, 0][i]]), COL.d) + `<div class="legend">${L("Share of the 12 people evaluated, %", "سهم از ۱۲ نفر ارزیابی‌شده، درصد")}</div>`)}</div>`);
+
+  screens["8-report-person"] = shell("reports", head(2, [periodF, [L("Person", "فرد"), P(2)]]) +
+    kpis([[L("Total score", "امتیاز کل"), pct(77.5), L("+4 since the last period", "۴+ نسبت به دوره قبل")], [L("Efficiency", "کارایی"), of(45, 60)], [L("Effectiveness", "اثربخشی"), of(32, 40)],
+      [L("Rank in the department", "رتبه در واحد"), `${d(1)} ${L("of", "از")} ${d(12)}`], [L("Rank in the organization", "رتبه در سازمان"), `${d(6)} ${L("of", "از")} ${d(40)}`]]) +
+    `<div class="charts">${card(L("Person, department and organization over the periods", "فرد، واحد و سازمان در دوره‌ها"), line([["p", [66, 70, 72, 73.5, 77.5]], ["d", [66, 69, 70, 71, 72]], ["o", [68, 70, 71, 73, 74]]]) + legend(["p", "d", "o"]))}
+    <div class="card"><h2>${L("Results per period", "نتایج هر دوره")}</h2><table><tr><th>${L("Period", "دوره")}</th><th>${L("Efficiency", "کارایی")}</th><th>${L("Effectiveness", "اثربخشی")}</th><th>${L("Total", "کل")}</th><th>${L("Department", "واحد")}</th><th>${L("Organization", "سازمان")}</th></tr>
+    ${[[39, 26.4, 66, 66, 68], [42, 28, 70, 69, 70], [43, 28.8, 72, 70, 71], [44, 29.6, 73.5, 71, 73], [45, 32, 77.5, 72, 74]].map(([e, f, t, dv, o], i) =>
+      `<tr><td>${PER[i]}</td><td>${of(e, 60)}</td><td>${of(f, 40)}</td><td><b>${pct(t)}</b></td><td>${pct(dv)}</td><td>${pct(o)}</td></tr>`).join("")}</table></div>
+    ${card(L("Factors: person, department and organization", "شاخص‌ها: فرد، واحد و سازمان"), `<div class="cols2">${hgroups(FACT.map((f, i) => [f, [PERF[i], DEPF[i], ORGF[i]]]), ["p", "d", "o"])}</div>` + legend(["p", "d", "o"]), "wide")}</div>`, { who: L("Mina Tavana", "مریم توانا") });
+  for (const k of ["8-report-org", "8-report-dept", "8-report-person"]) screens[k] = withInfo(screens[k]);
   return screens;
 
   /** The suggested pricing page: sizes by staff count, yearly prices, shown for one evaluation a year. */

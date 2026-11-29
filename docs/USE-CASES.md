@@ -221,7 +221,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. The employee opens their own page.<br>2. They see their results per period (efficiency, effectiveness, total) and their trend. |
 | Alternatives and exceptions | Each scorer's own scores aren't shown, only the average. |
 | Result | The employee sees their own results only |
-| Process / page | — |
+| Process / page | Reports, section 3 (Person report) |
 
 ### UC-17 · See reports and ranking
 | | |
@@ -233,7 +233,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. The user opens the reports.<br>2. They see results by department, each person's trend over the periods, the ranking by period or year, and the scores per factor. |
 | Alternatives and exceptions | Managers see only their own team; HR and the CEO see everyone. |
 | Result | Results compared across people, departments and periods |
-| Process / page | — |
+| Process / page | Reports, sections 1–3 (organization, department and person) |
 
 <!-- salary -->
 ## Salary and bonus
