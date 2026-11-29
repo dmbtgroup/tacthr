@@ -48,6 +48,10 @@ h1{font-size:20px;margin:0 0 4px;color:#1e293b}
 .sub{color:#64748b;margin-bottom:16px}
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:16px 18px;margin-bottom:14px}
 .card h2{font-size:15px;margin:0 0 12px;color:#1e293b}
+.info{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border:1.5px solid #1488f2;border-radius:50%;color:#1488f2;font:700 11px/1 Georgia,serif;margin-inline-start:7px;vertical-align:middle;font-style:italic}
+.pop{position:absolute;z-index:5;width:380px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 16px 40px rgba(15,23,42,.22);padding:14px 16px}
+.pop .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.pop .head b{color:#0b3d6b;font-size:14px}
+.pop p{margin:0;color:#475569;line-height:1.7}
 .grid{display:grid;gap:12px 14px}
 .g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
 label{display:block;font-size:12px;color:#475569;margin-bottom:4px;font-weight:600}
@@ -135,7 +139,7 @@ function make(lang) {
   const scale = (pick) => `<div class="scale">${SCALE.map(([n, t], i) => `<div class="opt${i + 1 === pick ? " on" : ""}"><b>${n}</b><span>${t}</span></div>`).join("")}</div>`;
 
   const half = L("1405 first half", "نیم‌سال اول ۱۴۰۵");
-  return {
+  const screens = {
     "1-company": shell("platform", `<h1>${L("Companies", "شرکت‌ها")}</h1><div class="sub">&nbsp;</div><div class="card" style="height:300px"></div>` +
       modal(L("New company", "شرکت جدید"), `
         <div class="grid g2">${field(L("Company name", "نام شرکت"), L("Sample Company", "شرکت نمونه"), { req: true })}${field(L("Sign-in address", "نشانی ورود"), "sample", { req: true })}
@@ -211,6 +215,19 @@ function make(lang) {
       <div class="row"><span class="btn">${L("Save", "ذخیره")}</span><span class="btn p">${L("Complete", "تکمیل")}</span></div></div></div>`, { who: P(1), menu: menuHR.filter(([k]) => ["home", "evaluations", "reports"].includes(k)) }),
     "7-pricing": pricing(),
   };
+  // Every page title and section heading gets an (i) that opens a short help window.
+  const info = `<span class="info">i</span>`;
+  const withInfo = (html) => html
+    .replace(/<\/h1>/g, `${info}</h1>`)
+    .replace(/(<div class="card"[^>]*>(?:<div class="row between">)?<h2>[^<]*)<\/h2>/g, `$1${info}</h2>`)
+    .replace(/(<div class="sec"[^>]*>[^<]*)<\/div>/g, `$1${info}</div>`)
+    .replace(/(<div class="head"><b>[^<]*)<\/b>/g, `$1${info}</b>`);
+  for (const k of Object.keys(screens)) if (k !== "7-pricing") screens[k] = withInfo(screens[k]);
+  screens["0-help"] = screens["5-factors-b"].replace('<div class="page">', `<div class="page" style="position:relative">
+    <div class="pop" style="top:72px;inset-inline-start:150px"><div class="head"><b>${L("Factors", "شاخص‌ها")}</b><span class="x">×</span></div>
+    <p>${L("What people are scored on: the 12 standard efficiency factors and the 4 effectiveness factors. Their titles are fixed; give each a weight, or 0 to leave it out. The total of the weights is shown under each list.",
+      "معیارهایی که افراد بر اساس آن امتیاز می‌گیرند: ۱۲ شاخص استاندارد کارایی و ۴ شاخص اثربخشی. عنوان‌ها ثابت است؛ به هر شاخص وزن بدهید یا برای کنار گذاشتن آن صفر بگذارید. جمع وزن‌ها زیر هر فهرست نمایش داده می‌شود.")}</p></div>`);
+  return screens;
 
   /** The suggested pricing page: sizes by staff count, yearly prices, shown for one evaluation a year. */
   function pricing() {

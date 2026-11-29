@@ -7,6 +7,11 @@ after a picture of its page with made-up sample data; fields with a star are req
 
 The process each page belongs to is described in [Processes](PROCESSES.md).
 
+**Help on every page.** Each page title and section heading has an ⓘ beside it. Tapping it opens a small
+window with a short explanation and a × to close it. The help texts are listed under each page below.
+
+![Help window](screens/en/0-help.png)
+
 ---
 
 ## 1. Companies (system administrator)
@@ -27,6 +32,10 @@ The process each page belongs to is described in [Processes](PROCESSES.md).
 | First user: password | رمز عبور | ✓ (new) | 8 characters or more | |
 | Active | فعال | | Yes / no (edit only) | Unticked = suspended: nobody can sign in, data kept |
 
+**Help (ⓘ):**
+- **New company:** Creates a client company and its first HR user. The sign-in address is the company's own sign-in page. The evaluation mode, evaluation frequency and allowed active staff follow the company's plan.
+- **First user (HR):** This person gets the HR role and receives the sign-in address and password.
+
 ## 2. Efficiency / effectiveness split (HR / CEO)
 ![Efficiency / effectiveness split](screens/en/2-settings.png)
 
@@ -36,6 +45,9 @@ The process each page belongs to is described in [Processes](PROCESSES.md).
 | Efficiency / effectiveness split | نسبت کارایی / اثربخشی | ✓ | Default 50 / 50; any split totalling 100 (e.g. 75 / 25) | 75 / 25 while job descriptions are incomplete |
 | Evaluation frequency | دفعات ارزیابی | | Shown only | Set by the system administrator; to change it, contact the administrator |
 | Languages | زبان‌ها | ✓ | فارسی, English | |
+
+**Help (ⓘ):**
+- **Efficiency / effectiveness split:** How much efficiency and effectiveness count in the total score; together they make 100. Use 75 / 25 while job descriptions are incomplete. The company name and the evaluation frequency are set by the system administrator.
 
 ## 3. Staff (HR / CEO)
 **New person** and the pencil on a row. Process 2.
@@ -73,6 +85,13 @@ are active out of the number allowed, e.g. 38 of 50.
 
 National ID, date of birth, phone and home address are personal data: only HR and the CEO see them.
 
+**Help (ⓘ):**
+- **Staff:** The company's staff. Add people one by one or import them from Excel. Active staff can't exceed the number the company's plan allows.
+- **Edit person:** One person's record. Fields with a star are required.
+- **Personal details:** Only HR and the CEO see the national ID, date of birth, phone and home address.
+- **Job:** The start date and full-time decide whether the person is evaluated: full-time, with three months' service by the end of the period.
+- **Scorers:** The supervisor always scores the person. The second and third scorers are set with Scorer for everyone and are only shown here.
+
 ### Second or third scorer for everyone
 **Scorer for everyone** on the staff page. Process 2.
 
@@ -91,6 +110,11 @@ them. **Replace** sets the new scorer for everyone in scope; closing the questio
 
 ![Already set: replace?](screens/en/3-scorer-replace.png)
 
+**Help (ⓘ):**
+- **Scorer for everyone:** Makes one person the second or third scorer of all active staff, or of one department. Nobody scores themselves.
+- **Their scoring:** Choose whether they are the second or third scorer, and for whom.
+- **Some people already have a second scorer:** These people already have a scorer in that place. Replace gives them the new scorer; close the window to keep the current ones.
+
 ### Excel import
 One person per row under a heading row. Columns, in order: personnel no. ✓, first name ✓, last name ✓,
 job title ✓, department ✓, supervisor's personnel no., start date, full-time (yes / no; empty = yes), then the
@@ -103,6 +127,9 @@ updated, not added again; new departments are created; a supervisor can be a row
 | Field | Persian label | Req. | Format | Notes |
 |---|---|---|---|---|
 | Name | نام | ✓ | Text, unique in the company | |
+
+**Help (ⓘ):**
+- **New department:** Departments group staff for reports and for setting scorers.
 
 ## 4. Users (HR / CEO)
 **New user** and the pencil on a row. Process 2.
@@ -129,6 +156,11 @@ updated, not added again; new departments are created; a supervisor can be a row
 
 ![My account](screens/en/4-account.png)
 
+**Help (ⓘ):**
+- **Users:** People who can sign in. The role decides what each user can do; managers and employees are linked to their staff record.
+- **New user:** The email is the sign-in name. Send the person the sign-in address and password.
+- **My account:** Change your password; use 8 characters or more.
+
 ## 5. Factors (HR / CEO)
 Process 3. Fields depend on the evaluation mode.
 
@@ -142,6 +174,11 @@ Process 3. Fields depend on the evaluation mode.
 | Effectiveness factor | شاخص اثربخشی | ✓ | Text, from the job descriptions; as many as needed | |
 | Its weight | وزن | ✓ | Whole number 1-10, or 0 | The total is shown under the list |
 | Description | شرح | | Text | Shown under the factor on the scoring form |
+
+**Help (ⓘ):**
+- **Factors:** What people are scored on. Enter your own factors and weight each from 1 to 10; 0 switches a factor off. The total of the weights is shown under each list.
+- **Efficiency factors:** How the person works: discipline, time, cooperation and the like.
+- **Effectiveness factors:** What the person achieves, taken from the job descriptions.
 
 ### Mode B: the standard factors
 ![Factors, mode B](screens/en/5-factors-b.png)
@@ -157,6 +194,9 @@ it is set in section 2.
 **Restore defaults** puts back the instruction's factors and weights. A period already open keeps its
 own copy.
 
+**Help (ⓘ):**
+- **Factors:** What people are scored on: the 12 standard efficiency factors and the 4 effectiveness factors. Their titles are fixed; give each a weight, or 0 to leave it out. The total of the weights is shown under each list.
+
 ## 6. Evaluations
 ### Open a period (HR / CEO)
 ![Open a period](screens/en/6-open.png)
@@ -164,6 +204,10 @@ own copy.
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
 | Period | دوره ارزیابی | ✓ | A period, at the company's evaluation frequency, that ends within 20 days (10 for monthly) or has ended, and isn't open | The system sets the deadline (end + 20 days; 10 for monthly), copies the factors and adds eligible staff |
+
+**Help (ⓘ):**
+- **Evaluations:** The evaluation periods. You are notified 20 days before each period ends; open it then to start the scoring.
+- **Open a period:** Choose the period to open. Eligible staff are added with their scorers, and scoring is due 20 days after the period ends.
 
 ### Scoring form (each of the person's scorers, separately). Process 4.
 ![Scoring form](screens/en/6-scoring.png)
@@ -180,6 +224,10 @@ points out of the total weight with the percentage in brackets, e.g. 45 of 60 (7
 keeps a draft; **Complete** needs every score and notifies HR. No approval follows. The person's
 result is the average of the scorers who completed their scoring by the deadline, factor by factor; the
 supervisor's score alone is enough.
+
+**Help (ⓘ):**
+- **Efficiency:** Score each factor from 1 to 5; each option shows what it means. Points = weight × score ÷ 5, and the total shows points out of the total weight.
+- **Effectiveness:** Scored the same way as efficiency. Save keeps a draft; Complete sends your scores and notifies HR.
 
 <!-- salary -->
 ## 7. Salaries and bonus
