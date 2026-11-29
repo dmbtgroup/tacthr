@@ -88,6 +88,7 @@ td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
 `;
 
 const DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+const homeLogo = `data:image/png;base64,${readFileSync(join(repo, "docs", "assets", "home-logo.png")).toString("base64")}`;
 function make(lang) {
   const fa = lang === "fa";
   const L = (en, f) => (fa ? f : en);
@@ -206,7 +207,58 @@ function make(lang) {
       <div class="card">${field(L("Notes", "توضیحات"), "&nbsp;")}
       <div class="row between" style="margin-top:14px"><div class="row" style="gap:42px"><div class="stat">${L("Efficiency", "کارایی")}<b>${of(45, 60)}</b></div><div class="stat">${L("Effectiveness", "اثربخشی")}<b>${of(32, 40)}</b></div><div class="stat">${L("Total (50 / 50)", "کل (۵۰/۵۰)")}<b>${d(77.5)}٪</b></div></div>
       <div class="row"><span class="btn">${L("Save", "ذخیره")}</span><span class="btn p">${L("Complete", "تکمیل")}</span></div></div></div>`, { who: P(1), menu: menuHR.filter(([k]) => ["home", "evaluations", "reports"].includes(k)) }),
+    "7-pricing": pricing(),
   };
+
+  /** The suggested pricing page: sizes by staff count, priced for evaluations every 6 months. */
+  function pricing() {
+    const money = (usd, rial) => (fa ? `${d(rial.toLocaleString("en-US")).replace(/,/g, "٬")} <small>ریال</small>` : `$${usd}`);
+    const tiers = [
+      [L("1–50 staff", "۱ تا ۵۰ نفر"), 49, 25000000, L("$0.98", "۵۰۰٬۰۰۰ ریال"), L("at 50 staff", "در ۵۰ نفر")],
+      [L("51–100 staff", "۵۱ تا ۱۰۰ نفر"), 89, 45000000, L("$0.89", "۴۵۰٬۰۰۰ ریال"), L("at 100 staff", "در ۱۰۰ نفر")],
+      [L("101–150 staff", "۱۰۱ تا ۱۵۰ نفر"), 129, 65000000, L("$0.86", "۴۳۳٬۰۰۰ ریال"), L("at 150 staff", "در ۱۵۰ نفر")],
+      [L("151–250 staff", "۱۵۱ تا ۲۵۰ نفر"), 189, 95000000, L("$0.76", "۳۸۰٬۰۰۰ ریال"), L("at 250 staff", "در ۲۵۰ نفر")],
+    ];
+    const check = `<span style="color:#1488f2;font-weight:900">✓</span>`;
+    const card = ([size, usd, rial, per, at], i) => `
+      <div class="pc${i === 1 ? " feat" : ""}">${i === 1 ? `<span class="tag">${L("MOST CHOSEN", "پرانتخاب‌ترین")}</span>` : ""}
+        <div class="sz">${size}</div>
+        <div class="amt">${money(usd, rial)}</div><div class="per">${L("a month, before tax", "در ماه، بدون مالیات")}</div>
+        <span class="save">${L("−30% for the first 12 months", "۳۰٪ تخفیف تا ۱۲ ماه اول")}</span>
+        <ul><li>${check}${L("Every feature included", "همه امکانات")}</li><li>${check}${L("Unlimited sign-ins", "ورود نامحدود کاربران")}</li><li>${check}${L("2 evaluations a year", "۲ ارزیابی در سال")}</li></ul>
+        <div class="pu">${L("About", "حدود")} <b>${per}</b> ${L("per person a month", "برای هر نفر در ماه")} ${at}</div>
+        <div class="cta">${L("Start 2 free months", "شروع ۲ ماه رایگان")}</div></div>`;
+    return `<style>
+      .pricing{padding:26px 34px 34px;background:#f8fafc}
+      .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+      .ph img{height:46px}
+      .hero{text-align:center;margin:8px 0 18px}.hero h1{font-size:30px;color:#0b3d6b}.hero p{color:#64748b;margin:6px 0 12px;font-size:15px}
+      .bdg{display:inline-block;border-radius:999px;padding:6px 12px;margin:0 4px;font-size:12px;font-weight:700;background:#eef6fe;color:#0d5ca8}
+      .freq{display:flex;justify-content:center;margin:6px 0 22px}.freq div{display:inline-flex;border:1px solid #cbd5e1;border-radius:999px;background:#fff;padding:3px}
+      .freq span{padding:7px 16px;border-radius:999px;font-weight:600;color:#475569}.freq .on{background:#1488f2;color:#fff}
+      .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;align-items:stretch}
+      .pc{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px 16px;position:relative;display:flex;flex-direction:column}
+      .pc.feat{border:2px solid #1488f2}.tag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#1488f2;color:#fff;font-size:10px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap}
+      .sz{font-weight:800;color:#0b3d6b;font-size:15px}.amt{font-size:28px;font-weight:800;color:#1e293b;margin-top:10px;white-space:nowrap}.amt small{font-size:13px;color:#64748b}
+      .per{color:#64748b;font-size:12px}.save{display:inline-block;background:#e8f5ec;color:#2e7d4f;font-weight:700;font-size:11px;padding:4px 8px;border-radius:999px;margin:10px 0}
+      .pc ul{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:7px;font-size:12.5px}.pc li{display:flex;gap:7px}
+      .pu{margin-top:auto;background:#f1f5f9;border-radius:8px;padding:8px 10px;font-size:11.5px;color:#475569}.pu b{color:#1e293b}
+      .cta{margin-top:10px;text-align:center;font-weight:700;padding:9px;border-radius:8px;border:1.5px solid #0b3d6b;color:#0b3d6b;font-size:13px}
+      .pc.feat .cta{background:#1488f2;border-color:#1488f2;color:#fff}
+      .custom .amt{font-size:22px}
+    </style>
+    <div class="page pricing">
+      <div class="ph"><img src="${homeLogo}" alt=""><span class="lang"><span class="${fa ? "on" : ""}">فا</span><span class="${fa ? "" : "on"}">EN</span></span></div>
+      <div class="hero"><h1>${L("Simple pricing, sized to your company", "قیمت ساده، متناسب با اندازه سازمان شما")}</h1>
+        <p>${L("Every feature in every plan. The price depends only on how many staff you evaluate, and how often.", "همه امکانات در همه طرح‌ها. قیمت فقط به تعداد پرسنل و دفعات ارزیابی بستگی دارد.")}</p>
+        <span class="bdg">${L("First 2 months free", "۲ ماه اول رایگان")}</span><span class="bdg">${L("Launch price −30% for 12 months", "قیمت آغازین: ۳۰٪ تخفیف تا ۱۲ ماه")}</span><span class="bdg">${L("Pay yearly: 12 months for the price of 10", "پرداخت سالانه: ۱۲ ماه به قیمت ۱۰ ماه")}</span></div>
+      <div class="freq"><div><span>${L("Once a year", "سالی یک بار")}</span><span class="on">${L("Every 6 months", "هر ۶ ماه")}</span><span>${L("Every 3 months", "هر ۳ ماه (فصلی)")}</span><span>${L("Every month", "ماهانه")}</span></div></div>
+      <div class="cards">${tiers.map(card).join("")}
+        <div class="pc custom"><div class="sz">${L("Over 250 staff", "بیش از ۲۵۰ نفر")}</div><div class="amt">${L("Custom", "توافقی")}</div><div class="per">${L("priced with you", "با هماهنگی شما")}</div>
+        <ul style="margin-top:14px"><li>${check}${L("Every feature included", "همه امکانات")}</li><li>${check}${L("Unlimited sign-ins", "ورود نامحدود کاربران")}</li><li>${check}${L("Help with setup and import", "کمک در راه‌اندازی و ورود اطلاعات")}</li></ul>
+        <div class="cta" style="margin-top:auto">${L("Contact us", "تماس با ما")}</div></div></div>
+    </div>`;
+  }
 }
 
 const browser = await chromium.launch();

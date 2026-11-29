@@ -44,8 +44,8 @@ const faDate = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { day: "numeric", m
 const logo = dataUri(join(docs, "assets", "home-logo.png"), "image/png");
 
 const parts = [
-  ["en", ["PERFORMANCE-SPEC.md", "USE-CASES.md", "PROCESSES.md", "DATA-ENTRY.md"].map((f) => join(docs, f))],
-  ["fa", ["PERFORMANCE-SPEC.md", "USE-CASES.md", "PROCESSES.md", "DATA-ENTRY.md"].map((f) => join(docs, "fa", f))],
+  ["en", ["PERFORMANCE-SPEC.md", "USE-CASES.md", "PROCESSES.md", "DATA-ENTRY.md", "PRICING.md"].map((f) => join(docs, f))],
+  ["fa", ["PERFORMANCE-SPEC.md", "USE-CASES.md", "PROCESSES.md", "DATA-ENTRY.md", "PRICING.md"].map((f) => join(docs, "fa", f))],
 ];
 
 const css = `
@@ -73,6 +73,7 @@ img{max-width:100%;max-height:150mm;display:block;margin:6px auto 8px;border:1px
 .diagram{margin:6px 0 10px;direction:ltr}
 .diagram svg{width:100%;height:auto;max-height:150mm;display:block}
 .doc-processes h2{break-before:page}
+.doc-pricing h2:last-of-type{break-before:page}
 .doc-data-entry h2,.doc-data-entry h3,.doc-data-entry h2+p,.doc-data-entry h3+p{break-after:avoid}
 .doc-data-entry img{max-height:92mm;break-inside:avoid;break-after:avoid;border:1px solid #cbd5e1;border-radius:4px}
 .doc-use-cases .diagram{break-inside:avoid}
@@ -113,6 +114,7 @@ const TEXT = {
       "2. Use cases: actors, diagrams and a card for each use case",
       "3. Processes: five BPMN diagrams with their steps",
       "4. Data entry, page by page",
+      "5. Pricing (proposal)",
     ],
     note: "The BPMN diagrams are also delivered as <code>.bpmn</code> files that open in Camunda Modeler or bpmn.io.",
     footer: "House Of Management Engineering · Staff performance evaluation",
@@ -130,6 +132,7 @@ const TEXT = {
       "۲. موارد کاربرد: نقش‌ها، نمودارها و کارت هر مورد کاربرد",
       "۳. فرایندها: پنج نمودار BPMN با گام‌ها",
       "۴. ورود داده، صفحه به صفحه",
+      "۵. قیمت‌گذاری (پیشنهاد)",
     ],
     note: "نمودارهای BPMN به‌صورت فایل <code>.bpmn</code> نیز ارائه شده‌اند که در Camunda Modeler یا bpmn.io باز می‌شوند.",
     footer: "خانه مهندسی مدیریت · ارزیابی عملکرد پرسنل",
