@@ -13,6 +13,7 @@ const mods = process.argv[2];
 const { marked } = require(join(mods, "marked"));
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const docs = join(repo, "docs");
+const fdFont = readFileSync(join(mods, "vazirmatn", "misc", "UI-Farsi-Digits", "fonts", "webfonts", "Vazirmatn-UI-FD-Regular.woff2")).toString("base64");
 const font = (w) => readFileSync(join(mods, "vazirmatn", "fonts", "webfonts", `Vazirmatn-${w}.woff2`)).toString("base64");
 const dataUri = (file, type) => `data:${type};base64,${readFileSync(file).toString("base64")}`;
 
@@ -51,6 +52,8 @@ const css = `
 @font-face{font-family:Vazirmatn;font-weight:400;src:url(data:font/woff2;base64,${font("Regular")}) format("woff2")}
 @font-face{font-family:Vazirmatn;font-weight:600;src:url(data:font/woff2;base64,${font("SemiBold")}) format("woff2")}
 @font-face{font-family:Vazirmatn;font-weight:700;src:url(data:font/woff2;base64,${font("Bold")}) format("woff2")}
+@font-face{font-family:VazirFD;src:url(data:font/woff2;base64,${fdFont}) format("woff2")}
+.fd{font-family:VazirFD;font-size:1px;color:#fff;position:absolute}
 @page{size:A4 landscape;margin:14mm 14mm 16mm}
 *{box-sizing:border-box}
 body{font-family:Vazirmatn,sans-serif;font-size:9.6pt;line-height:1.55;color:#1f2933;margin:0}
@@ -153,7 +156,7 @@ for (const [lang, files] of parts) {
     </section>`,
     files.map(render).join("\n"),
   ].join("\n");
-  const html = `<!doctype html><html lang="${lang}" dir="${T.dir}"><head><meta charset="utf-8"><style>${css}</style></head><body>${body}</body></html>`;
+  const html = `<!doctype html><html lang="${lang}" dir="${T.dir}"><head><meta charset="utf-8"><style>${css}</style></head><body><span class="fd">0123456789</span>${body}</body></html>`;
   const page = await browser.newPage();
   await page.setContent(html, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
@@ -165,7 +168,8 @@ for (const [lang, files] of parts) {
     printBackground: true,
     displayHeaderFooter: true,
     headerTemplate: "<span></span>",
-    footerTemplate: `<div dir="${T.dir}" style="width:100%;font-size:7pt;color:#8a939e;padding:0 14mm;display:flex;justify-content:space-between;font-family:sans-serif"><span>${T.footer}</span></div>`,
+    // The Persian footer uses the Persian-digit cut of Vazirmatn, so its page numbers come out as ۱، ۲، ۳.
+    footerTemplate: `${lang === "fa" ? `<style>@font-face{font-family:VazirFD;src:url(data:font/woff2;base64,${fdFont}) format("woff2")}</style>` : ""}<div dir="${T.dir}" style="width:100%;font-size:7pt;color:#8a939e;padding:0 14mm;display:flex;justify-content:space-between;font-family:${lang === "fa" ? "VazirFD," : ""}sans-serif"><span>${T.footer}</span><span class="pageNumber"></span></div>`,
     margin: { top: "14mm", bottom: "16mm", left: "14mm", right: "14mm" },
   });
   await page.close();
