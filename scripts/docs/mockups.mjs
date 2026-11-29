@@ -292,6 +292,33 @@ function make(lang) {
     if (ref) g += `<line x1="${l}" x2="${W - r}" y1="${y(ref)}" y2="${y(ref)}" stroke="${COL.o}" stroke-width="2" stroke-dasharray="6 4"/>`;
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" direction="ltr">${g}</svg>`;
   }
+  // A radar chart: one spoke per factor, rings at 20 % steps; the person filled, the others as outlines.
+  function radar(labels, series) {
+    const W = 470, H = 400, cx = W / 2, cy = H / 2 + 4, R = 125, n = labels.length;
+    const pt = (j, v) => { const a = -Math.PI / 2 + (2 * Math.PI * j) / n; return [cx + Math.cos(a) * R * v / 100, cy + Math.sin(a) * R * v / 100]; };
+    let g = "";
+    for (const ring of [20, 40, 60, 80, 100]) {
+      g += `<polygon points="${labels.map((_, j) => pt(j, ring).join(",")).join(" ")}" fill="none" stroke="#e2e8f0"/>`;
+      g += `<text x="${cx + 3}" y="${pt(0, ring)[1] - 2}" font-size="9" fill="#94a3b8">${d(ring)}</text>`;
+    }
+    labels.forEach((lab, j) => {
+      const [x, y] = pt(j, 100), [lx, ly] = pt(j, 118);
+      g += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e2e8f0"/>`;
+      const anchor = Math.abs(lx - cx) < 8 ? "middle" : lx > cx ? "start" : "end";
+      g += `<text x="${lx}" y="${ly + 4}" font-size="11" fill="#475569" text-anchor="${anchor}">${lab}</text>`;
+    });
+    [...series].reverse().forEach(([k, vals]) => {
+      const pts = vals.map((v, j) => pt(j, v).join(",")).join(" ");
+      g += `<polygon points="${pts}" fill="${k === "p" ? COL.p : "none"}" fill-opacity="${k === "p" ? 0.18 : 0}" stroke="${COL[k]}" stroke-width="2" stroke-linejoin="round"/>`;
+      if (k === "p") g += vals.map((v, j) => { const [x, y] = pt(j, v); return `<circle cx="${x}" cy="${y}" r="3.5" fill="${COL.p}" stroke="#fff" stroke-width="1.5"/>`; }).join("");
+    });
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" direction="ltr">${g}</svg>`;
+  }
+  const EFF_SHORT = fa ? ["نظم", "مدیریت زمان", "قوانین", "تعادل رفتاری", "وفاداری", "همکاری گروهی", "تمرکز و دقت", "وظیفه‌شناسی", "سرعت عمل", "خلاقیت", "رضایت", "آموزش‌پذیری"]
+    : ["Discipline", "Time", "Rules", "Behaviour", "Loyalty", "Teamwork", "Focus", "Conscientiousness", "Speed", "Creativity", "Satisfaction", "Learning"];
+  const EFC_SHORT = fa ? ["تحقق نتیجه", "انتظارات کلیدی", "تأثیرگذاری", "کیفیت نتیجه"] : ["Achieving results", "Key expectations", "Impact", "Quality of results"];
+  const RAD_EFF = { p: [80, 80, 80, 60, 80, 80, 60, 80, 60, 80, 80, 80], d: [74, 70, 72, 68, 76, 82, 70, 77, 72, 65, 75, 73], o: [78, 72, 75, 70, 77, 80, 73, 74, 74, 68, 77, 75] };
+  const RAD_EFC = { p: [80, 100, 60, 80], d: [72, 75, 66, 73], o: [76, 73, 69, 75] };
   const hgroups = (rows, keys) => rows.map(([lab, vals]) => `<div class="hb"><span>${lab}</span><div class="hbars">${keys.map((k, i) =>
     `<div class="hrow"><div class="hbar" style="width:${vals[i] * 0.85}%;background:${COL[k]}"></div><span class="hval">${d(vals[i])}٪</span></div>`).join("")}</div></div>`).join("");
   const kpis = (items) => `<div class="kpis">${items.map(([a, b, c]) => `<div class="kpi"><span>${a}</span><b>${b}</b>${c ? `<small>${c}</small>` : ""}</div>`).join("")}</div>`;
@@ -329,6 +356,8 @@ function make(lang) {
     <div class="card"><h2>${L("Results per period", "نتایج هر دوره")}</h2><table><tr><th>${L("Period", "دوره")}</th><th>${L("Efficiency", "کارایی")}</th><th>${L("Effectiveness", "اثربخشی")}</th><th>${L("Total", "کل")}</th><th>${L("Department", "واحد")}</th><th>${L("Organization", "سازمان")}</th></tr>
     ${[[39, 26.4, 66, 66, 68], [42, 28, 70, 69, 70], [43, 28.8, 72, 70, 71], [44, 29.6, 73.5, 71, 73], [45, 32, 77.5, 72, 74]].map(([e, f, t, dv, o], i) =>
       `<tr><td>${PER[i]}</td><td>${of(e, 60)}</td><td>${of(f, 40)}</td><td><b>${pct(t)}</b></td><td>${pct(dv)}</td><td>${pct(o)}</td></tr>`).join("")}</table></div>
+    ${card(L("Efficiency: the 12 factors", "کارایی: ۱۲ شاخص"), radar(EFF_SHORT, [["p", RAD_EFF.p], ["d", RAD_EFF.d], ["o", RAD_EFF.o]]) + legend(["p", "d", "o"]))}
+    ${card(L("Effectiveness: the 4 factors", "اثربخشی: ۴ شاخص"), radar(EFC_SHORT, [["p", RAD_EFC.p], ["d", RAD_EFC.d], ["o", RAD_EFC.o]]) + legend(["p", "d", "o"]))}
     ${card(L("Factors: person, department and organization", "شاخص‌ها: فرد، واحد و سازمان"), `<div class="cols2">${hgroups(FACT.map((f, i) => [f, [PERF[i], DEPF[i], ORGF[i]]]), ["p", "d", "o"])}</div>` + legend(["p", "d", "o"]), "wide")}</div>`, { who: L("Mina Tavana", "مریم توانا") });
   for (const k of ["8-report-org", "8-report-dept", "8-report-person"]) screens[k] = withInfo(screens[k]);
   return screens;

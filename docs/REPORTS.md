@@ -71,6 +71,8 @@ points out of the total weight with the percentage, rank in the department, rank
 |---|---|
 | Person, department and organization over the periods | The person's total score beside their department's and the organization's averages, period by period |
 | Results per period | A table of every period: efficiency, effectiveness, total, and the department and organization averages |
+| Efficiency: the 12 factors | A radar (spider) chart with one spoke per efficiency factor: the person's share of each factor's weight, filled in blue, over the department's and the organization's averages as outlines |
+| Effectiveness: the 4 factors | The same radar chart for the 4 effectiveness factors |
 | Factors: person, department and organization | For each factor, the person's share of the weight beside the department's and the organization's averages |
 
 The person sees only the average of their scorers, never each scorer's own scores.
@@ -78,4 +80,6 @@ The person sees only the average of their scorers, never each scorer's own score
 **Help (ⓘ):**
 - **Person, department and organization over the periods:** How the person's total score compares with their department and the organization over time.
 - **Results per period:** The person's efficiency and effectiveness as points out of the total weight, and the total, for every period.
+- **Efficiency: the 12 factors:** The person's profile across the 12 efficiency factors. The further out on a spoke, the higher the share of that factor's weight; the outlines are the department and the organization.
+- **Effectiveness: the 4 factors:** The person's profile across the 4 effectiveness factors, compared with the department and the organization.
 - **Factors: person, department and organization:** The person's strengths and the factors to work on, compared with the department and the organization.
