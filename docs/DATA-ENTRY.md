@@ -155,7 +155,7 @@ own copy.
 
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
-| Period | دوره ارزیابی | ✓ | A period, at the company's evaluation frequency, that has ended and isn't open | The system sets the deadline (end + 20 days; 10 for monthly), copies the factors and adds eligible staff |
+| Period | دوره ارزیابی | ✓ | A period, at the company's evaluation frequency, that ends within 20 days (10 for monthly) or has ended, and isn't open | The system sets the deadline (end + 20 days; 10 for monthly), copies the factors and adds eligible staff |
 
 ### Scoring form (each of the person's scorers, separately). Process 4.
 ![Scoring form](screens/en/6-scoring.png)

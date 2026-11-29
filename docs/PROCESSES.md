@@ -75,8 +75,9 @@ The factors are reviewed every year. Each period keeps its own copy, so later ch
 ## 4. Periodic performance evaluation
 ![Process 4](bpmn/p4_half_year_evaluation.png)
 
-1. When an evaluation period ends (at the company's evaluation frequency: every year, 6 months, 3 months
-   or month), HR opens it.
+1. 20 days before an evaluation period ends (10 for monthly evaluation), the system notifies HR that it
+   is time to open it, at the company's evaluation frequency: every year, 6 months, 3 months or month.
+   HR opens it.
 2. The system copies the factors, adds everyone eligible (full-time, three months' service by the
    period's end) and sets the deadline 20 days after the period ends (10 days for monthly evaluation).
 3. Each of the person's scorers (from their profile: the supervisor and up to two more) scores them

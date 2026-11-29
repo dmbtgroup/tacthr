@@ -142,8 +142,8 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 |---|---|
 | Actor | HR / CEO; System |
 | Goal | Start the evaluation of a period |
-| Trigger | The evaluation period ends (at the company's evaluation frequency) |
-| Preconditions | The period has started and isn't open yet; factors are set |
+| Trigger | 20 days before the period ends (10 for monthly), the system notifies HR (UC-12) |
+| Preconditions | The period ends within 20 days (10 for monthly), or has ended, and isn't open yet; factors are set |
 | Main steps | 1. HR chooses the period and opens it.<br>2. The system copies the factors, adds everyone eligible (full-time, three months' service by the period's end) with their scorers, and sets the deadline 20 days after the period ends (10 for monthly evaluation). |
 | Alternatives and exceptions | Someone without a supervisor has no scorer: HR sets one (UC-02, UC-04). |
 | Result | Every scorer has the people they score waiting for them |
@@ -166,9 +166,9 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 |---|---|
 | Actor | System; received by HR / CEO and scorers |
 | Goal | Keep HR informed and remind whoever still has something to do |
-| Trigger | A scoring is completed, or something is missing before the deadline |
+| Trigger | A period is about to end, a scoring is completed, or something is missing before the deadline |
 | Preconditions | A period is open |
-| Main steps | 1. When a scorer completes a person's scoring, the system notifies HR: "*person*'s scoring has been completed by *scorer*".<br>2. Before the deadline, the system notifies each scorer who hasn't completed, and HR.<br>3. When the scores are due and the supervisor's is missing, the system notifies the supervisor and HR. |
+| Main steps | 1. 20 days before a period ends (10 for monthly), the system notifies HR that it is time to open it.<br>2. When a scorer completes a person's scoring, the system notifies HR: "*person*'s scoring has been completed by *scorer*".<br>3. Before the deadline, the system notifies each scorer who hasn't completed, and HR.<br>4. When the scores are due and the supervisor's is missing, the system notifies the supervisor and HR. |
 | Alternatives and exceptions | No reminders once a person's result has been calculated. |
 | Result | HR sees progress without asking; scorers know what is left |
 | Process / page | Process 4 (Periodic performance evaluation) |

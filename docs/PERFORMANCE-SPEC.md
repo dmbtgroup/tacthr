@@ -143,8 +143,9 @@ earns: the score ÷ 5.
   or warn about people with less.
 - **Evaluation frequency:** chosen per company: **once a year** (Farvardin to Esfand), **every 6 months**
   (the two halves of the year, as in the instruction, and the default), **every 3 months** (the four
-  seasons) or **every month**. Each period is evaluated within **20 days** after it ends (**10 days** for
-  monthly evaluation). Changing the frequency applies from the next period.
+  seasons) or **every month**. **20 days before** a period ends (10 for monthly evaluation), the system
+  notifies HR to open it, and scoring can start. Each period is scored by **20 days after** it ends
+  (**10 days** for monthly evaluation). Changing the frequency applies from the next period.
 - **Eligibility:** three months' service by the end of the period.
 - **Scorers:** each person has up to three scorers, chosen in their profile by HR or the CEO: the
   supervisor (always) and up to two more. Each scores separately; the person's result is the average of

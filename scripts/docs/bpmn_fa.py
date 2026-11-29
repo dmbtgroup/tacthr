@@ -70,7 +70,8 @@ FA = {
     "Show each group's total weight; check every group": "نمایش جمع وزن‌های هر گروه و بررسی هر گروه",
     "Factors ready for the next period": "شاخص‌ها برای دوره بعد آماده است",
     # Process 4
-    "Evaluation period ends (year, 6 months, season or month)": "پایان دوره ارزیابی (سال، ۶ ماه، فصل یا ماه)",
+    "20 days before the period ends (10 for monthly)": "۲۰ روز مانده به پایان دوره (ماهانه ۱۰ روز)",
+    "Notify HR: time to open the period": "اعلان به منابع انسانی: زمان باز کردن دوره",
     "Open the period": "باز کردن دوره ارزیابی",
     "Every score in?": "همه امتیازها ثبت شد؟",
     "Copy the factors; add eligible staff with their scorers; deadline = end + 20 days": "کپی شاخص‌ها؛ افزودن پرسنل مشمول با امتیازدهندگانشان؛ مهلت = پایان + ۲۰ روز",
