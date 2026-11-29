@@ -7,6 +7,10 @@ after a picture of its page with made-up sample data; fields with a star are req
 
 The process each page belongs to is described in [Processes](PROCESSES.md).
 
+**Menu.** The pages are reached from a menu at the bottom of the screen, in the style of the macOS Dock:
+one icon and label per page, the current page highlighted in blue. The company name and the signed-in
+user are in the bar at the top.
+
 **Help on every page.** Each page title and section heading has an ⓘ beside it. Tapping it opens a small
 window with a short explanation and a × to close it. The help texts are listed under each page below.
 

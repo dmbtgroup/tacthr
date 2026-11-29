@@ -34,13 +34,18 @@ const CSS = `
 @font-face{font-family:Vazirmatn;font-weight:700;src:url(data:font/woff2;base64,${font("Bold")})}
 *{box-sizing:border-box}
 body{margin:0;font-family:Vazirmatn,Arial,sans-serif;font-size:13px;color:#334155;background:#f8fafc}
-.shell{display:flex;min-height:100vh}
-.side{width:210px;background:#3a3d42;color:#e2e8f0;flex-shrink:0;display:flex;flex-direction:column}
-.side .brand{padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.1);color:#fff;font-weight:700;font-size:15px}
-.side .item{display:flex;align-items:center;gap:10px;padding:9px 18px}
-.side .item.on{background:#1488f2;color:#fff;font-weight:600}
+.shell{min-height:100vh;display:flex;flex-direction:column}
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
 .top{background:#fff;border-bottom:1px solid #e2e8f0;padding:10px 22px;display:flex;justify-content:flex-end;align-items:center;gap:12px;color:#64748b}
+.top .brand{margin-inline-end:auto;font-weight:700;font-size:15px;color:#1e293b}
+.dock{display:flex;gap:4px;width:max-content;margin:6px auto 18px;padding:8px 10px 6px;background:rgba(255,255,255,.82);border:1px solid #d5dbe3;border-radius:22px;box-shadow:0 12px 32px rgba(15,23,42,.16),0 2px 6px rgba(15,23,42,.08)}
+.dock .di{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:84px;padding:0 6px}
+.dock .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;color:#3a3d42;background:linear-gradient(#ffffff,#e5e9ef);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(15,23,42,.18)}
+.dock .on .ic{background:linear-gradient(#45a0f5,#1488f2);color:#fff;transform:translateY(-3px) scale(1.08)}
+.dock .lb{font-size:11px;color:#475569;white-space:nowrap}
+.dock .on .lb{color:#0d5ca8;font-weight:700}
+.dock .dot{width:4px;height:4px;border-radius:50%;background:transparent}
+.dock .on .dot{background:#1488f2}
 .lang{display:inline-flex;border:1px solid #cbd5e1;border-radius:4px;overflow:hidden;font-size:11px;font-weight:600}
 .lang span{padding:2px 7px}.lang .on{background:#3a3d42;color:#fff}
 .page{padding:22px 26px}
@@ -102,7 +107,7 @@ td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
 .muted{color:#94a3b8}
 .badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;background:#eef6fe;color:#0d5ca8}
 .badge.g{background:#f1f5f9;color:#475569}
-.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:40px}
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:40px}
 .modal{background:#fff;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.25);width:min(760px,92%);padding:18px 22px}
 .modal .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .modal .head b{font-size:16px;color:#1e293b}
@@ -136,10 +141,9 @@ function make(lang) {
     ["reports", L("Reports", "گزارش‌ها")], ["factors", L("Factors", "شاخص‌ها")], ["users", L("Users", "کاربران")], ["settings", L("Efficiency split", "نسبت کارایی و اثربخشی")],
   ];
   const shell = (on, body, { menu = menuHR, brand = L("Sample Company", "شرکت نمونه"), who = user } = {}) => `
-    <div class="shell"><nav class="side"><div class="brand">${brand}</div>
-      ${menu.map(([k, t]) => `<div class="item${k === on ? " on" : ""}">${icon(k)}${t}</div>`).join("")}</nav>
-    <div class="main"><div class="top"><span>${who}</span><span class="lang"><span class="${fa ? "on" : ""}">فا</span><span class="${fa ? "" : "on"}">EN</span></span></div>
-    <div class="page">${body}</div></div></div>`;
+    <div class="shell"><div class="main"><div class="top"><span class="brand">${brand}</span><span>${who}</span><span class="lang"><span class="${fa ? "on" : ""}">فا</span><span class="${fa ? "" : "on"}">EN</span></span></div>
+    <div class="page">${body}</div></div>
+    <nav class="dock">${menu.map(([k, t]) => `<div class="di${k === on ? " on" : ""}"><span class="ic">${icon(k, 24)}</span><span class="lb">${t}</span><span class="dot"></span></div>`).join("")}</nav></div>`;
   const modal = (title, body, button) =>
     `<div class="overlay"><div class="modal"><div class="head"><b>${title}</b><span class="x">×</span></div>${body}<div class="row end" style="margin-top:16px"><span class="btn p">${button}</span></div></div></div>`;
 
@@ -391,7 +395,7 @@ for (const lang of ["en", "fa"]) {
     await page.evaluate(() => document.fonts.ready);
     // Only as tall as the page or the popup needs.
     await page.setViewportSize({ width: 1280, height: 400 });
-    const h = await page.evaluate(() => Math.ceil(Math.max(document.querySelector(".page").getBoundingClientRect().bottom + 20,
+    const h = await page.evaluate(() => Math.ceil(Math.max(Math.max(document.querySelector(".page").getBoundingClientRect().bottom, document.querySelector(".dock")?.getBoundingClientRect().bottom ?? 0) + 20,
       (document.querySelector(".modal")?.getBoundingClientRect().bottom ?? 0) + 40)));
     await page.setViewportSize({ width: 1280, height: h });
     await page.screenshot({ path: join(out, `${name}.png`) });
