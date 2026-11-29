@@ -2,7 +2,8 @@
 
 Every field entered on each page: the label in English and Persian, whether it's required, what it
 accepts, and notes. ✓ = required. Dates are entered as Jalali (`1404/06/05`) on Persian screens and
-Gregorian on English ones; Persian or Latin digits both work. Money is in whole rials.
+Gregorian on English ones; Persian or Latin digits both work. Money is in whole rials. Each table comes
+after a picture of its page with made-up sample data; fields with a star are required.
 
 The process each page belongs to is described in [Processes](PROCESSES.md).
 
@@ -10,6 +11,8 @@ The process each page belongs to is described in [Processes](PROCESSES.md).
 
 ## 1. Companies (system administrator)
 **New company** and **Edit company**. Process 1.
+
+![New company](screens/en/1-company.png)
 
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
@@ -23,6 +26,8 @@ The process each page belongs to is described in [Processes](PROCESSES.md).
 | Active | فعال | | Yes / no (edit only) | Unticked = suspended: nobody can sign in, data kept |
 
 ## 2. Settings (HR / CEO)
+![Settings](screens/en/2-settings.png)
+
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
 | Company name | نام شرکت | ✓ | Text | |
@@ -31,6 +36,8 @@ The process each page belongs to is described in [Processes](PROCESSES.md).
 
 ## 3. Staff (HR / CEO)
 **New person** and the pencil on a row. Process 2.
+
+![Staff: edit person](screens/en/3-staff.png)
 
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
@@ -62,6 +69,8 @@ National ID, date of birth, phone and home address are personal data: only HR an
 ### Second or third scorer for everyone
 **Scorer for everyone** on the staff page. Process 2.
 
+![Scorer for everyone](screens/en/3-scorer-all.png)
+
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
 | Which scorer | کدام امتیازدهنده | ✓ | Second / third | |
@@ -77,12 +86,16 @@ other staff fields in the order of the table above. Existing people with the sam
 updated, not added again; new departments are created; a supervisor can be a row further down.
 
 ### Departments
+![New department](screens/en/3-department.png)
+
 | Field | Persian label | Req. | Format | Notes |
 |---|---|---|---|---|
 | Name | نام | ✓ | Text, unique in the company | |
 
 ## 4. Users (HR / CEO)
 **New user** and the pencil on a row. Process 2.
+
+![New user](screens/en/4-users.png)
 
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
@@ -102,10 +115,14 @@ updated, not added again; new departments are created; a supervisor can be a row
 
 **My account**: current password ✓, new password ✓ (8+).
 
+![My account](screens/en/4-account.png)
+
 ## 5. Factors (HR / CEO)
 Process 3. Fields depend on the evaluation mode.
 
 ### Mode A: the organization's own factors
+![Factors, mode A](screens/en/5-factors-a.png)
+
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
 | Efficiency factor | شاخص کارایی | ✓ | Text; as many as needed | |
@@ -115,6 +132,8 @@ Process 3. Fields depend on the evaluation mode.
 | Description | شرح | | Text | Shown under the factor on the scoring form |
 
 ### Mode B: the standard factors
+![Factors, mode B](screens/en/5-factors-b.png)
+
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
 | Weight of each of the 12 efficiency factors | وزن | ✓ | Whole number 1-9, or 0 to leave it out | Titles locked; default weights total 60 (fixed total of 60, or normalized) |
@@ -125,11 +144,15 @@ own copy.
 
 ## 6. Evaluations
 ### Open a half-year (HR / CEO)
+![Open a half-year](screens/en/6-open.png)
+
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
 | Half-year | نیم‌سال | ✓ | A half-year that has started and isn't open | The system sets the deadline (end + 20 days), copies the factors and adds eligible staff |
 
 ### Scoring form (each of the person's scorers, separately). Process 4.
+![Scoring form](screens/en/6-scoring.png)
+
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
 | Score per efficiency factor | امتیاز | ✓ to send | 1-5, each option with its description | 5 excellent, 4 good, 3 acceptable, 2 weak, 1 not achieved |

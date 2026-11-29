@@ -72,6 +72,7 @@ img{max-width:100%;max-height:150mm;display:block;margin:6px auto 8px;border:1px
 .diagram{margin:6px 0 10px;direction:ltr}
 .diagram svg{width:100%;height:auto;max-height:150mm;display:block}
 .doc-processes h2{break-before:page}
+.doc-data-entry img{max-height:165mm;break-inside:avoid;break-after:avoid;border:1px solid #cbd5e1;border-radius:4px}
 .doc-use-cases .diagram{break-inside:avoid}
 .doc-use-cases .diagram svg{width:auto;max-width:100%;max-height:150mm;margin:0 auto}
 .doc-use-cases h2 ~ h2{break-before:page}
