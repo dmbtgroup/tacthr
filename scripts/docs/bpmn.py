@@ -233,13 +233,12 @@ process(
         ("b1", "service", "Mode B: load the 12 standard efficiency factors (titles locked, default total 60)", "sys", 2, 0),
         ("b2", "user", "Adjust the 12 weights 1-9 (0 leaves a factor out)", "hr", 3, 1),
         ("b3", "user", "Weight the 4 standard factors: results, key expectations, impact, quality", "hr", 4, 1),
-        ("t1", "user", "Set the efficiency / effectiveness split (default 50/50, e.g. 75/25)", "hr", 7, 0),
-        ("s1", "service", "Show each group's total weight; check every group", "sys", 8, 0),
-        ("e", "end", "Factors ready for the next period", "sys", 9, 0),
+        ("s1", "service", "Show each group's total weight and the split (set on its own page); check every group", "sys", 6, 0),
+        ("e", "end", "Factors ready for the next period", "sys", 7, 0),
     ],
-    [("s", "g1", ""), ("g1", "a1", "A: own factors"), ("g1", "b1", "B: standard"), ("a1", "a2", ""), ("a2", "a3", ""), ("a3", "a4", ""), ("a4", "t1", ""),
-     ("b1", "b2", ""), ("b2", "b3", ""), ("b3", "t1", ""),
-     ("t1", "s1", ""), ("s1", "e", "")],
+    [("s", "g1", ""), ("g1", "a1", "A: own factors"), ("g1", "b1", "B: standard"), ("a1", "a2", ""), ("a2", "a3", ""), ("a3", "a4", ""), ("a4", "s1", ""),
+     ("b1", "b2", ""), ("b2", "b3", ""), ("b3", "s1", ""),
+     ("s1", "e", "")],
     "Spec v1.1 sections 2-4. A period keeps a copy of the factors, so later changes never alter it.",
 )
 

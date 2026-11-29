@@ -188,7 +188,7 @@ function make(lang) {
       <table><tr><th>${L("Factor", "شاخص")} ${R}</th><th>${L("Description", "شرح")}</th><th style="width:90px">${L("Weight", "وزن")} ${R}</th><th style="width:30px"></th></tr>
       ${rows.map(([n, ds, w]) => `<tr><td><div class="in">${n}</div></td><td><div class="in">${ds}</div></td><td><div class="in w">${d(w)}</div></td><td>${bin}</td></tr>`).join("")}
       <tr><td><b>${L("Total", "جمع")}</b></td><td></td><td style="text-align:center"><b>${d(rows.reduce((a, r) => a + r[2], 0))}</b></td><td></td></tr></table></div>`).join("")}
-      <div class="card"><label>${L("Efficiency / effectiveness split", "نسبت کارایی / اثربخشی")} ${R}</label><div class="row"><div class="in w">${d(50)}</div>/<div class="in w">${d(50)}</div></div></div>`),
+      <div class="card"><label>${L("Efficiency / effectiveness split", "نسبت کارایی / اثربخشی")}</label><div class="row"><div class="in w locked">${d(50)}</div>/<div class="in w locked">${d(50)}</div></div></div>`),
     "5-factors-b": shell("factors", `<div class="row between"><div><h1>${L("Factors", "شاخص‌ها")}</h1><div class="sub">${L("Mode B: the standard factors", "حالت ب: شاخص‌های استاندارد")}</div></div><div class="row"><span class="btn">${L("Restore defaults", "بازگرداندن پیش‌فرض‌ها")}</span><span class="btn p">${L("Save", "ذخیره")}</span></div></div>
       <div class="grid g2" style="align-items:start"><div class="card"><h2>${L("The 12 efficiency factors", "۱۲ شاخص کارایی")}</h2><table><tr><th>${L("Factor", "شاخص")}</th><th style="width:80px">${L("Weight", "وزن")} ${R}</th></tr>
       ${EFF.map(([n, , w]) => `<tr><td><span class="row" style="gap:6px">${lock}${n}</span></td><td><div class="in w">${d(w)}</div></td></tr>`).join("")}
@@ -196,7 +196,7 @@ function make(lang) {
       <div><div class="card"><h2>${L("The 4 effectiveness factors", "۴ شاخص اثربخشی")}</h2><table><tr><th>${L("Factor", "شاخص")}</th><th style="width:80px">${L("Weight", "وزن")} ${R}</th></tr>
       ${EFC.map(([n, , w]) => `<tr><td><span class="row" style="gap:6px">${lock}${n}</span></td><td><div class="in w">${d(w)}</div></td></tr>`).join("")}
       <tr><td><b>${L("Total", "جمع")}</b></td><td style="text-align:center"><b>${d(40)}</b></td></tr></table></div>
-      <div class="card"><label>${L("Efficiency / effectiveness split", "نسبت کارایی / اثربخشی")} ${R}</label><div class="row"><div class="in w">${d(50)}</div>/<div class="in w">${d(50)}</div></div></div></div></div>`),
+      <div class="card"><label>${L("Efficiency / effectiveness split", "نسبت کارایی / اثربخشی")}</label><div class="row"><div class="in w locked">${d(50)}</div>/<div class="in w locked">${d(50)}</div></div></div></div></div>`),
     "6-open": shell("evaluations", `<div class="row between"><h1>${L("Evaluations", "ارزیابی‌ها")}</h1><span class="btn p">${L("Open a period", "باز کردن دوره ارزیابی")}</span></div><div class="card" style="height:260px;margin-top:14px"></div>` +
       modal(L("Open a period", "باز کردن دوره ارزیابی"), `<div class="grid" style="max-width:360px">${field(L("Period", "دوره ارزیابی"), half, { req: true, sel: true })}</div>`, L("Open", "باز کردن"))),
     "6-scoring": shell("evaluations", `<div class="row between"><div><div class="muted">${half}</div><h1>${P(2)}</h1><div class="sub">${people[2][2]} · ${people[2][3]} · ${L("Supervisor", "سرپرست")}: ${P(1)}</div></div>

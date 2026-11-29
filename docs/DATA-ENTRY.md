@@ -151,6 +151,9 @@ Process 3. Fields depend on the evaluation mode.
 | Weight of each of the 12 efficiency factors | وزن | ✓ | Whole number 1-9, or 0 to leave it out | Titles locked; default weights total 60; the total is shown |
 | Weight of each of the 4 effectiveness factors | وزن | ✓ | Whole number, or 0 to leave it out | Achieving results, key expectations, impact, quality of results; the total is shown |
 
+In both modes the efficiency / effectiveness split is shown under the factors but can't be changed here;
+it is set in section 2.
+
 **Restore defaults** puts back the instruction's factors and weights. A period already open keeps its
 own copy.
 

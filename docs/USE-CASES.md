@@ -132,7 +132,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Goal | Decide what people are scored on, and how much each counts |
 | Trigger | Before the first period, and at the yearly review |
 | Preconditions | The company's evaluation mode is set |
-| Main steps | 1. Mode A: HR enters the efficiency factors and the effectiveness factors (from the job descriptions) and weights each 1-10.<br>2. Mode B: the system loads the 12 standard efficiency factors and the 4 standard effectiveness factors; HR adjusts their weights.<br>3. HR sets the efficiency / effectiveness split (default 50 / 50).<br>4. The system shows each group's total weight and checks every group. |
+| Main steps | 1. Mode A: HR enters the efficiency factors and the effectiveness factors (from the job descriptions) and weights each 1-10.<br>2. Mode B: the system loads the 12 standard efficiency factors and the 4 standard effectiveness factors; HR adjusts their weights.<br>3. The efficiency / effectiveness split, set on its own page, is shown; it can't be changed here.<br>4. The system shows each group's total weight and checks every group. |
 | Alternatives and exceptions | A weight of 0 leaves a factor out. A group with no factor weighted: refused. **Restore defaults** puts back the instruction's factors. |
 | Result | Factors ready for the next period; a period already open keeps its own copy |
 | Process / page | Process 3 (Setting up the evaluation factors) · Data entry, section 5 (Factors) |
