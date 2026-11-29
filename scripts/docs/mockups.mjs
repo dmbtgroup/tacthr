@@ -153,7 +153,7 @@ function make(lang) {
       ${field(L("Email", "ایمیل"), "sara.amini@sample.example", { cls: "" })}${field(L("Home address", "آدرس منزل"), L("12 Sample St., Sample City", "شهر نمونه، خیابان نمونه، پلاک ۱۲"), { cls: "" })}</div>
       <div class="sec">${L("Job", "شغل")}</div>
       <div class="grid g4">${field(L("Personnel no.", "شماره پرسنلی"), d("1003"))}${field(L("Job title", "سمت"), people[2][2])}${field(L("Department", "واحد"), people[2][3], { sel: true })}${field(L("Start date", "تاریخ شروع به کار"), fa ? "۱۴۰۱/۰۲/۱۵" : "2022-05-05", { req: true })}
-      ${field(L("Field of study", "رشته تحصیلی"), L("Industrial engineering", "مهندسی صنایع"))}<div><label>&nbsp;</label>${check(L("Full-time", "تمام‌وقت") + " " + R, true)}</div><div><label>&nbsp;</label>${check(L("Active", "فعال"), true)}</div></div>
+      ${field(L("Prior relevant experience (years)", "سابقه کار مرتبط قبلی (سال)"), d(4))}${field(L("Field of study", "رشته تحصیلی"), L("Industrial engineering", "مهندسی صنایع"))}<div><label>&nbsp;</label>${check(L("Full-time", "تمام‌وقت") + " " + R, true)}</div><div><label>&nbsp;</label>${check(L("Active", "فعال"), true)}</div></div>
       <div class="sec">${L("Scorers", "امتیازدهندگان")}</div>
       <div class="grid g3">${field(L("Supervisor", "سرپرست"), P(1), { req: true, sel: true })}${field(L("Second scorer", "امتیازدهنده دوم"), P(4), { sel: true })}${field(L("Third scorer", "امتیازدهنده سوم"), L("None", "ندارد"), { sel: true, ph: true })}</div>`,
       L("Save", "ذخیره"))),

@@ -61,7 +61,7 @@ The process each page belongs to is described in [Processes](PROCESSES.md).
 | Full-time | تمام‌وقت | ✓ | Yes / no (default yes) | Only full-time staff are evaluated |
 | Education level | مدرک تحصیلی | | Diploma or less / associate / bachelor's / master's / doctorate | Used for the salary | <!-- salary -->
 | Field of study | رشته تحصیلی | | Text | Helps judge relevant education |
-| Relevant experience before joining | سابقه کار مرتبط قبلی | | Years | Used for the salary | <!-- salary -->
+| Prior relevant experience | سابقه کار مرتبط قبلی | | Whole years, 0 or more | Experience before the start date |
 | Active | فعال | | Yes / no (edit only) | Untick when someone leaves; history stays |
 
 National ID, date of birth, phone and home address are personal data: only HR and the CEO see them.
