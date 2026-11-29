@@ -4,7 +4,7 @@
     <bpmn:participant id="p3_factor_setup_pool" name="3. Setting up the evaluation factors (spec v1.1)" processRef="p3_factor_setup" />
   </bpmn:collaboration>
   <bpmn:process id="p3_factor_setup" name="3. Setting up the evaluation factors (spec v1.1)" isExecutable="false">
-    <bpmn:documentation>Spec v1.1 sections 2-4. A half-year keeps a copy of the factors, so later changes never alter it.</bpmn:documentation>
+    <bpmn:documentation>Spec v1.1 sections 2-4. A period keeps a copy of the factors, so later changes never alter it.</bpmn:documentation>
     <bpmn:laneSet id="p3_factor_setup_lanes">
       <bpmn:lane id="p3_factor_setup_lane_hr" name="HR / CEO">
         <bpmn:flowNodeRef>p3_factor_setup_s</bpmn:flowNodeRef>
@@ -23,7 +23,7 @@
         <bpmn:flowNodeRef>p3_factor_setup_e</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="p3_factor_setup_s" name="Before the first half-year (reviewed every year)"><bpmn:outgoing>p3_factor_setup_f0</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:startEvent id="p3_factor_setup_s" name="Before the first period (reviewed every year)"><bpmn:outgoing>p3_factor_setup_f0</bpmn:outgoing></bpmn:startEvent>
     <bpmn:exclusiveGateway id="p3_factor_setup_g1" name="Which mode?"><bpmn:incoming>p3_factor_setup_f0</bpmn:incoming><bpmn:outgoing>p3_factor_setup_f1</bpmn:outgoing><bpmn:outgoing>p3_factor_setup_f2</bpmn:outgoing></bpmn:exclusiveGateway>
     <bpmn:userTask id="p3_factor_setup_a1" name="Mode A: enter the efficiency factors (titles)"><bpmn:incoming>p3_factor_setup_f1</bpmn:incoming><bpmn:outgoing>p3_factor_setup_f3</bpmn:outgoing></bpmn:userTask>
     <bpmn:userTask id="p3_factor_setup_a2" name="Weight each efficiency factor 1-10 (0 switches it off)"><bpmn:incoming>p3_factor_setup_f3</bpmn:incoming><bpmn:outgoing>p3_factor_setup_f4</bpmn:outgoing></bpmn:userTask>
@@ -34,7 +34,7 @@
     <bpmn:userTask id="p3_factor_setup_b3" name="Weight the 4 standard factors: results, key expectations, impact, quality"><bpmn:incoming>p3_factor_setup_f8</bpmn:incoming><bpmn:outgoing>p3_factor_setup_f9</bpmn:outgoing></bpmn:userTask>
     <bpmn:userTask id="p3_factor_setup_t1" name="Set the efficiency / effectiveness split (default 50/50, e.g. 75/25)"><bpmn:incoming>p3_factor_setup_f6</bpmn:incoming><bpmn:incoming>p3_factor_setup_f9</bpmn:incoming><bpmn:outgoing>p3_factor_setup_f10</bpmn:outgoing></bpmn:userTask>
     <bpmn:serviceTask id="p3_factor_setup_s1" name="Show each group's total weight; check every group"><bpmn:incoming>p3_factor_setup_f10</bpmn:incoming><bpmn:outgoing>p3_factor_setup_f11</bpmn:outgoing></bpmn:serviceTask>
-    <bpmn:endEvent id="p3_factor_setup_e" name="Factors ready for the next half-year"><bpmn:incoming>p3_factor_setup_f11</bpmn:incoming></bpmn:endEvent>
+    <bpmn:endEvent id="p3_factor_setup_e" name="Factors ready for the next period"><bpmn:incoming>p3_factor_setup_f11</bpmn:incoming></bpmn:endEvent>
     <bpmn:sequenceFlow id="p3_factor_setup_f0" sourceRef="p3_factor_setup_s" targetRef="p3_factor_setup_g1" />
     <bpmn:sequenceFlow id="p3_factor_setup_f1" name="A: own factors" sourceRef="p3_factor_setup_g1" targetRef="p3_factor_setup_a1" />
     <bpmn:sequenceFlow id="p3_factor_setup_f2" name="B: standard" sourceRef="p3_factor_setup_g1" targetRef="p3_factor_setup_b1" />

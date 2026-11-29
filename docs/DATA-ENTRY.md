@@ -19,6 +19,7 @@ The process each page belongs to is described in [Processes](PROCESSES.md).
 | Company name | نام شرکت | ✓ | Text | Shown on the sign-in page and the menu |
 | Sign-in address | نشانی ورود | ✓ | Small Latin letters, digits and dashes, up to 40, unique | The company's own sign-in page |
 | Evaluation mode | حالت ارزیابی | ✓ | A: the organization's own factors / B: standard factors | See specification v1.1 |
+| Evaluation frequency | دفعات ارزیابی | ✓ | Once a year / every 6 months / every 3 months (seasonal) / every month; default every 6 months | Sets the evaluation periods: the year (Farvardin–Esfand), the two halves, the four seasons, or each month |
 | Languages | زبان‌ها | ✓ | فارسی, English (at least one) | Both by default |
 | First user (HR): name | نام | ✓ (new) | Text | Gets the HR role |
 | First user: email | ایمیل | ✓ (new) | Email | Sign-in name |
@@ -32,6 +33,7 @@ The process each page belongs to is described in [Processes](PROCESSES.md).
 |---|---|---|---|---|
 | Company name | نام شرکت | ✓ | Text | |
 | Efficiency / effectiveness split | نسبت کارایی / اثربخشی | ✓ | Default 50 / 50; any split totalling 100 (e.g. 75 / 25) | 75 / 25 while job descriptions are incomplete |
+| Evaluation frequency | دفعات ارزیابی | ✓ | Once a year / every 6 months / every 3 months (seasonal) / every month; default every 6 months | Sets the evaluation periods: the year (Farvardin–Esfand), the two halves, the four seasons, or each month; a change applies from the next period |
 | Languages | زبان‌ها | ✓ | فارسی, English | |
 
 ## 3. Staff (HR / CEO)
@@ -57,7 +59,7 @@ The process each page belongs to is described in [Processes](PROCESSES.md).
 | Supervisor | سرپرست | ✓ to be scored | From the active staff | The first scorer, always; nobody can be their own supervisor, directly or through others |
 | Second scorer | امتیازدهنده دوم | | From the active staff, not the person or the supervisor | Scores the person separately |
 | Third scorer | امتیازدهنده سوم | | From the active staff, not the person or the other scorers | Scores the person separately |
-| Start date | تاریخ شروع به کار | ✓ | Date | Decides eligibility (3 months by the end of the half-year) |
+| Start date | تاریخ شروع به کار | ✓ | Date | Decides eligibility (3 months by the end of the evaluation period) |
 | Full-time | تمام‌وقت | ✓ | Yes / no (default yes) | Only full-time staff are evaluated |
 | Education level | مدرک تحصیلی | | Diploma or less / associate / bachelor's / master's / doctorate | |
 | Field of study | رشته تحصیلی | | Text | Helps judge relevant education |
@@ -115,7 +117,7 @@ updated, not added again; new departments are created; a supervisor can be a row
 |---|---|
 | Employee (کارمند) | See their own results |
 | Manager / supervisor (مدیر / سرپرست) | Score the people they are a scorer for; notified of scores still missing; see their team's reports |
-| HR (منابع انسانی) | Staff and their scorers, users, factors, half-years and settings; notified each time a scorer completes a person's scoring, and of whatever needs following up; not the board's decisions |
+| HR (منابع انسانی) | Staff and their scorers, users, factors, periods and settings; notified each time a scorer completes a person's scoring, and of whatever needs following up; not the board's decisions |
 | CEO / board (مدیرعامل / هیئت‌مدیره) | Everything HR can do |
 
 **My account**: current password ✓, new password ✓ (8+).
@@ -144,16 +146,16 @@ Process 3. Fields depend on the evaluation mode.
 | Weight of each of the 12 efficiency factors | وزن | ✓ | Whole number 1-9, or 0 to leave it out | Titles locked; default weights total 60; the total is shown |
 | Weight of each of the 4 effectiveness factors | وزن | ✓ | Whole number, or 0 to leave it out | Achieving results, key expectations, impact, quality of results; the total is shown |
 
-**Restore defaults** puts back the instruction's factors and weights. A half-year already open keeps its
+**Restore defaults** puts back the instruction's factors and weights. A period already open keeps its
 own copy.
 
 ## 6. Evaluations
-### Open a half-year (HR / CEO)
-![Open a half-year](screens/en/6-open.png)
+### Open a period (HR / CEO)
+![Open a period](screens/en/6-open.png)
 
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
-| Half-year | نیم‌سال | ✓ | A half-year that has started and isn't open | The system sets the deadline (end + 20 days), copies the factors and adds eligible staff |
+| Period | دوره ارزیابی | ✓ | A period, at the company's evaluation frequency, that has ended and isn't open | The system sets the deadline (end + 20 days; 10 for monthly), copies the factors and adds eligible staff |
 
 ### Scoring form (each of the person's scorers, separately). Process 4.
 ![Scoring form](screens/en/6-scoring.png)
@@ -203,6 +205,6 @@ Changing the figures later needs the board's approval again for every salary.
 | Probation salary | حقوق دوره آزمایشی (ریال) | ✓ on probation | Rials, not below the minimum wage | Replaces the calculation; no bonus |
 | Notes | توضیحات | | Text | |
 
-Calculated, not entered: last year's performance (average of the completed half-years; nothing under 60),
+Calculated, not entered: last year's performance (average of the completed periods; nothing under 60),
 the total share of A, the salary, the above-maximum warning and the bonus.
 <!-- /salary -->

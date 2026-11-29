@@ -139,7 +139,7 @@ function make(lang) {
     "1-company": shell("platform", `<h1>${L("Companies", "شرکت‌ها")}</h1><div class="sub">&nbsp;</div><div class="card" style="height:300px"></div>` +
       modal(L("New company", "شرکت جدید"), `
         <div class="grid g2">${field(L("Company name", "نام شرکت"), L("Sample Company", "شرکت نمونه"), { req: true })}${field(L("Sign-in address", "نشانی ورود"), "sample", { req: true })}
-        ${field(L("Evaluation mode", "حالت ارزیابی"), L("B: standard factors", "ب: شاخص‌های استاندارد"), { req: true, sel: true })}
+        ${field(L("Evaluation mode", "حالت ارزیابی"), L("B: standard factors", "ب: شاخص‌های استاندارد"), { req: true, sel: true })}${field(L("Evaluation frequency", "دفعات ارزیابی"), L("Every 6 months", "هر ۶ ماه"), { req: true, sel: true })}
         <div><label>${L("Languages", "زبان‌ها")} ${R}</label><div class="row" style="gap:18px">${check("فارسی", true)}${check("English", true)}</div></div></div>
         <div class="sec">${L("First user (HR)", "نخستین کاربر (منابع انسانی)")}</div>
         <div class="grid g3">${field(L("Name", "نام"), user, { req: true })}${field(L("Email", "ایمیل"), "hr@sample.example", { req: true })}${field(L("Password", "رمز عبور"), "••••••••", { req: true })}</div>`,
@@ -147,6 +147,7 @@ function make(lang) {
     "2-settings": shell("settings", `<h1>${L("Settings", "تنظیمات")}</h1><div class="sub">&nbsp;</div><div class="card" style="max-width:760px">
       <div class="grid g2">${field(L("Company name", "نام شرکت"), L("Sample Company", "شرکت نمونه"), { req: true })}
       <div><label>${L("Efficiency / effectiveness split", "نسبت کارایی / اثربخشی")} ${R}</label><div class="row"><div class="in w">${d(50)}</div>/<div class="in w">${d(50)}</div></div></div>
+      ${field(L("Evaluation frequency", "دفعات ارزیابی"), L("Every 6 months", "هر ۶ ماه"), { req: true, sel: true })}
       <div><label>${L("Languages", "زبان‌ها")} ${R}</label><div class="row" style="gap:18px">${check("فارسی", true)}${check("English", true)}</div></div></div>
       <div class="row end" style="margin-top:16px"><span class="btn p">${L("Save", "ذخیره")}</span></div></div>`),
     "3-staff": shell("staff", staffList(people) + modal(L("Edit person", "ویرایش فرد"), `
@@ -195,8 +196,8 @@ function make(lang) {
       ${EFC.map(([n, , w]) => `<tr><td><span class="row" style="gap:6px">${lock}${n}</span></td><td><div class="in w">${d(w)}</div></td></tr>`).join("")}
       <tr><td><b>${L("Total", "جمع")}</b></td><td style="text-align:center"><b>${d(40)}</b></td></tr></table></div>
       <div class="card"><label>${L("Efficiency / effectiveness split", "نسبت کارایی / اثربخشی")} ${R}</label><div class="row"><div class="in w">${d(50)}</div>/<div class="in w">${d(50)}</div></div></div></div></div>`),
-    "6-open": shell("evaluations", `<div class="row between"><h1>${L("Evaluations", "ارزیابی‌ها")}</h1><span class="btn p">${L("Open a half-year", "باز کردن نیم‌سال")}</span></div><div class="card" style="height:260px;margin-top:14px"></div>` +
-      modal(L("Open a half-year", "باز کردن نیم‌سال"), `<div class="grid" style="max-width:360px">${field(L("Half-year", "نیم‌سال"), half, { req: true, sel: true })}</div>`, L("Open", "باز کردن"))),
+    "6-open": shell("evaluations", `<div class="row between"><h1>${L("Evaluations", "ارزیابی‌ها")}</h1><span class="btn p">${L("Open a period", "باز کردن دوره ارزیابی")}</span></div><div class="card" style="height:260px;margin-top:14px"></div>` +
+      modal(L("Open a period", "باز کردن دوره ارزیابی"), `<div class="grid" style="max-width:360px">${field(L("Period", "دوره ارزیابی"), half, { req: true, sel: true })}</div>`, L("Open", "باز کردن"))),
     "6-scoring": shell("evaluations", `<div class="row between"><div><div class="muted">${half}</div><h1>${P(2)}</h1><div class="sub">${people[2][2]} · ${people[2][3]} · ${L("Supervisor", "سرپرست")}: ${P(1)}</div></div>
       <div style="text-align:end"><span class="badge">${L("Scoring", "در حال امتیازدهی")}</span><div class="muted" style="margin-top:6px">${L("Deadline", "مهلت")}: ${fa ? "۱۴۰۵/۰۷/۲۰" : "2026-10-12"}</div></div></div>
       ${[[L("Efficiency", "کارایی"), EFF.slice(0, 4), [4, 4, 4, 3], 60, 45, L("and the other 8 efficiency factors", "و ۸ شاخص کارایی دیگر")], [L("Effectiveness", "اثربخشی"), EFC, [4, 5, 3, 4], 40, 32, ""]].map(([t, rows, sc, tw, tp, more]) => `

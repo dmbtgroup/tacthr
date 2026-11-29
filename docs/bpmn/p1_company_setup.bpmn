@@ -20,7 +20,7 @@
       </bpmn:lane>
     </bpmn:laneSet>
     <bpmn:startEvent id="p1_company_setup_s" name="New client company"><bpmn:outgoing>p1_company_setup_f0</bpmn:outgoing></bpmn:startEvent>
-    <bpmn:userTask id="p1_company_setup_t1" name="Create the company: name, sign-in address, evaluation mode, languages, first HR user"><bpmn:incoming>p1_company_setup_f0</bpmn:incoming><bpmn:outgoing>p1_company_setup_f1</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="p1_company_setup_t1" name="Create the company: name, sign-in address, evaluation mode and frequency, languages, first HR user"><bpmn:incoming>p1_company_setup_f0</bpmn:incoming><bpmn:outgoing>p1_company_setup_f1</bpmn:outgoing></bpmn:userTask>
     <bpmn:serviceTask id="p1_company_setup_s1" name="Create the company with the default factors and the HR sign-in"><bpmn:incoming>p1_company_setup_f1</bpmn:incoming><bpmn:outgoing>p1_company_setup_f2</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:manualTask id="p1_company_setup_t2" name="Send HR the sign-in address and password"><bpmn:incoming>p1_company_setup_f2</bpmn:incoming><bpmn:outgoing>p1_company_setup_f3</bpmn:outgoing></bpmn:manualTask>
     <bpmn:userTask id="p1_company_setup_t3" name="Sign in, change the password, check settings and languages"><bpmn:incoming>p1_company_setup_f3</bpmn:incoming><bpmn:outgoing>p1_company_setup_f4</bpmn:outgoing></bpmn:userTask>

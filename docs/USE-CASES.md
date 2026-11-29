@@ -8,7 +8,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Actor | Who | Does |
 |---|---|---|
 | System administrator | The provider's administrator | Creates and suspends client companies |
-| HR / CEO | The company's HR, or its CEO | Staff, scorers, users, factors and half-years |
+| HR / CEO | The company's HR, or its CEO | Staff, scorers, users, factors and periods |
 | CEO / board | The CEO or the board | The year's salary figures, the CEO score, probation salaries, salary approval | <!-- salary -->
 | Scorer | The person's supervisor (always) and up to two more people chosen in the profile | Scores the people they are a scorer for |
 | Manager / supervisor | Anyone with a team | Sees their team's results and reports |
@@ -19,7 +19,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 ## Use case diagrams
 ![Company and staff](usecases/uc_a_company_staff.svg)
 
-![Factors and half-year evaluation](usecases/uc_b_evaluation.svg)
+![Factors and periodic evaluation](usecases/uc_b_evaluation.svg)
 
 ![Salary and bonus](usecases/uc_c_salary.svg) <!-- salary -->
 
@@ -34,7 +34,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Goal | A new client company can start using the system |
 | Trigger | A new client signs up |
 | Preconditions | The sign-in address isn't used by another company |
-| Main steps | 1. The administrator enters the name, sign-in address, evaluation mode (A or B), languages and the first user (name, email, password).<br>2. The system creates the company with the instruction's default factors and the first user with the HR role.<br>3. The administrator sends HR the sign-in address and password. |
+| Main steps | 1. The administrator enters the name, sign-in address, evaluation mode (A or B), evaluation frequency, languages and the first user (name, email, password).<br>2. The system creates the company with the instruction's default factors and the first user with the HR role.<br>3. The administrator sends HR the sign-in address and password. |
 | Alternatives and exceptions | Sign-in address taken or not valid: the system asks for another. A company can later be suspended: nobody signs in, its data is kept. |
 | Result | The company exists with its factors and an HR user |
 | Process / page | Process 1 (Setting up a client company) · Data entry, section 1 (Companies) |
@@ -72,7 +72,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Preconditions | The person has a supervisor |
 | Main steps | 1. HR opens the person's profile.<br>2. The supervisor is the first scorer; HR may choose a second and a third scorer from the active staff.<br>3. The system saves them. |
 | Alternatives and exceptions | The person themselves, or the same person twice: refused. With no second or third scorer, the supervisor alone scores. |
-| Result | Up to three scorers on the person's profile, used from the next half-year opened |
+| Result | Up to three scorers on the person's profile, used from the next period opened |
 | Process / page | Process 2 (Staff and user accounts) · Data entry, section 3 (Staff) |
 
 ### UC-05 · Set a scorer for everyone
@@ -96,7 +96,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Preconditions | The person is active |
 | Main steps | 1. HR edits the person and unticks **Active**.<br>2. The system keeps all their evaluations. |
 | Alternatives and exceptions | — |
-| Result | The person is no longer added to new half-years; their history stays in the reports |
+| Result | The person is no longer added to new periods; their history stays in the reports |
 | Process / page | Process 2 (Staff and user accounts); Process 5 (Poor performance follow-up) · Data entry, section 3 (Staff) |
 
 ### UC-07 · Create a user account
@@ -123,43 +123,43 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Result | The user is signed in with their own password |
 | Process / page | Process 2 (Staff and user accounts) · Data entry, section 4 (Users: My account) |
 
-## Factors and half-year evaluation
+## Factors and periodic evaluation
 
 ### UC-09 · Set up the evaluation factors
 | | |
 |---|---|
 | Actor | HR / CEO; System |
 | Goal | Decide what people are scored on, and how much each counts |
-| Trigger | Before the first half-year, and at the yearly review |
+| Trigger | Before the first period, and at the yearly review |
 | Preconditions | The company's evaluation mode is set |
 | Main steps | 1. Mode A: HR enters the efficiency factors and the effectiveness factors (from the job descriptions) and weights each 1-10.<br>2. Mode B: the system loads the 12 standard efficiency factors and the 4 standard effectiveness factors; HR adjusts their weights.<br>3. HR sets the efficiency / effectiveness split (default 50 / 50).<br>4. The system shows each group's total weight and checks every group. |
 | Alternatives and exceptions | A weight of 0 leaves a factor out. A group with no factor weighted: refused. **Restore defaults** puts back the instruction's factors. |
-| Result | Factors ready for the next half-year; a half-year already open keeps its own copy |
+| Result | Factors ready for the next period; a period already open keeps its own copy |
 | Process / page | Process 3 (Setting up the evaluation factors) · Data entry, section 5 (Factors) |
 
-### UC-10 · Open a half-year
+### UC-10 · Open a period
 | | |
 |---|---|
 | Actor | HR / CEO; System |
-| Goal | Start the evaluation of a half-year |
-| Trigger | The half-year ends (31 Shahrivar or the end of Esfand) |
-| Preconditions | The half-year has started and isn't open yet; factors are set |
-| Main steps | 1. HR chooses the half-year and opens it.<br>2. The system copies the factors, adds everyone eligible (full-time, three months' service by the half's end) with their scorers, and sets the deadline 20 days after the half ends. |
+| Goal | Start the evaluation of a period |
+| Trigger | The evaluation period ends (at the company's evaluation frequency) |
+| Preconditions | The period has started and isn't open yet; factors are set |
+| Main steps | 1. HR chooses the period and opens it.<br>2. The system copies the factors, adds everyone eligible (full-time, three months' service by the period's end) with their scorers, and sets the deadline 20 days after the period ends (10 for monthly evaluation). |
 | Alternatives and exceptions | Someone without a supervisor has no scorer: HR sets one (UC-02, UC-04). |
 | Result | Every scorer has the people they score waiting for them |
-| Process / page | Process 4 (Half-year performance evaluation) · Data entry, section 6 (Evaluations) |
+| Process / page | Process 4 (Periodic performance evaluation) · Data entry, section 6 (Evaluations) |
 
 ### UC-11 · Score a person
 | | |
 |---|---|
 | Actor | Scorer |
-| Goal | Give a person their scores for the half-year |
-| Trigger | A half-year is open |
+| Goal | Give a person their scores for the period |
+| Trigger | A period is open |
 | Preconditions | The user is one of the person's scorers, and not the person themselves; before the deadline |
 | Main steps | 1. The scorer opens the person's scoring form.<br>2. The scorer gives 1 to 5 on every efficiency and effectiveness factor, reading each option's description, and may add notes.<br>3. The system shows the efficiency, effectiveness and total scores as the scorer goes.<br>4. The scorer chooses **Complete**. |
 | Alternatives and exceptions | **Save** keeps a draft to finish later. **Complete** needs every score. Each scorer scores separately. |
 | Result | This scorer's scoring of the person is complete; HR is notified (UC-12) |
-| Process / page | Process 4 (Half-year performance evaluation) · Data entry, section 6 (Evaluations: scoring form) |
+| Process / page | Process 4 (Periodic performance evaluation) · Data entry, section 6 (Evaluations: scoring form) |
 
 ### UC-12 · Send notifications
 | | |
@@ -167,11 +167,11 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Actor | System; received by HR / CEO and scorers |
 | Goal | Keep HR informed and remind whoever still has something to do |
 | Trigger | A scoring is completed, or something is missing before the deadline |
-| Preconditions | A half-year is open |
+| Preconditions | A period is open |
 | Main steps | 1. When a scorer completes a person's scoring, the system notifies HR: "*person*'s scoring has been completed by *scorer*".<br>2. Before the deadline, the system notifies each scorer who hasn't completed, and HR.<br>3. When the scores are due and the supervisor's is missing, the system notifies the supervisor and HR. |
 | Alternatives and exceptions | No reminders once a person's result has been calculated. |
 | Result | HR sees progress without asking; scorers know what is left |
-| Process / page | Process 4 (Half-year performance evaluation) |
+| Process / page | Process 4 (Periodic performance evaluation) |
 
 ### UC-13 · Average and calculate the results
 | | |
@@ -182,29 +182,29 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Preconditions | The supervisor's scoring is complete |
 | Main steps | 1. For each factor, the system averages the scores of the scorers who completed.<br>2. It calculates each factor's points (weight × score ÷ 5), the efficiency and effectiveness scores as points out of the total weight with the percentage, and the total (specification, section 4.3).<br>3. It checks for poor performance (UC-15). |
 | Alternatives and exceptions | If one or both of the other scorers didn't score, the supervisor's score alone is used. Without the supervisor's score, no result: the supervisor and HR are notified (UC-12). |
-| Result | The person's result for the half-year; each scorer's own scores stay on record for HR |
-| Process / page | Process 4 (Half-year performance evaluation) |
+| Result | The person's result for the period; each scorer's own scores stay on record for HR |
+| Process / page | Process 4 (Periodic performance evaluation) |
 
-### UC-14 · Close the half-year
+### UC-14 · Close the period
 | | |
 |---|---|
 | Actor | HR / CEO |
-| Goal | Make the half-year's results final |
+| Goal | Make the period's results final |
 | Trigger | Everyone's result is in |
 | Preconditions | No result missing |
-| Main steps | 1. HR checks the half-year's progress.<br>2. HR closes the half-year. |
+| Main steps | 1. HR checks the period's progress.<br>2. HR closes the period. |
 | Alternatives and exceptions | Results still missing: HR follows them up first. |
 | Result | Results final; they feed the reports and the ranking |
-| Process / page | Process 4 (Half-year performance evaluation) · Data entry, section 6 (Evaluations) |
+| Process / page | Process 4 (Periodic performance evaluation) · Data entry, section 6 (Evaluations) |
 
 ### UC-15 · Follow up poor performance
 | | |
 |---|---|
 | Actor | System; HR / CEO, with the supervisor, unit manager and CEO |
 | Goal | Act on a person who performs poorly twice in a row |
-| Trigger | A person's half-year result is under 50 % |
+| Trigger | A person's period result is under 50 % |
 | Preconditions | The result has been calculated (UC-13) |
-| Main steps | 1. The system records poor performance.<br>2. If the previous half-year was also under 50 %, the system alerts HR, the supervisor, the unit manager and the CEO.<br>3. HR holds a meeting on continuing the employment.<br>4. HR records the decision and marks the alert done. |
+| Main steps | 1. The system records poor performance.<br>2. If the previous period was also under 50 %, the system alerts HR, the supervisor, the unit manager and the CEO.<br>3. HR holds a meeting on continuing the employment.<br>4. HR records the decision and marks the alert done. |
 | Alternatives and exceptions | Decision to continue: an improvement plan is recorded. Decision to end the employment: the person is marked as left (UC-06). |
 | Result | The decision is on record and the alert is closed |
 | Process / page | Process 5 (Poor performance follow-up) |
@@ -216,9 +216,9 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 |---|---|
 | Actor | Employee |
 | Goal | Know how they were evaluated |
-| Trigger | A half-year is closed |
+| Trigger | A period is closed |
 | Preconditions | Signed in, linked to their staff record |
-| Main steps | 1. The employee opens their own page.<br>2. They see their results per half-year (efficiency, effectiveness, total) and their trend. |
+| Main steps | 1. The employee opens their own page.<br>2. They see their results per period (efficiency, effectiveness, total) and their trend. |
 | Alternatives and exceptions | Each scorer's own scores aren't shown, only the average. |
 | Result | The employee sees their own results only |
 | Process / page | — |
@@ -230,9 +230,9 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Goal | Compare people and departments over time |
 | Trigger | Whenever needed |
 | Preconditions | Signed in |
-| Main steps | 1. The user opens the reports.<br>2. They see results by department, each person's trend over the half-years, the ranking by half-year or year, and the scores per factor. |
+| Main steps | 1. The user opens the reports.<br>2. They see results by department, each person's trend over the periods, the ranking by period or year, and the scores per factor. |
 | Alternatives and exceptions | Managers see only their own team; HR and the CEO see everyone. |
-| Result | Results compared across people, departments and half-years |
+| Result | Results compared across people, departments and periods |
 | Process / page | — |
 
 <!-- salary -->

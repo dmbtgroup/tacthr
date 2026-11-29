@@ -23,7 +23,7 @@ collected, in English and Persian, in [`procedures-specification-en.pdf`](proced
 | 1 | Setting up a client company | System administrator, HR | `p1_company_setup.bpmn` |
 | 2 | Staff and user accounts | HR / CEO, staff | `p2_staff_and_users.bpmn` |
 | 3 | Setting up the evaluation factors | HR / CEO | `p3_factor_setup.bpmn` |
-| 4 | Half-year performance evaluation | HR, scorers (the supervisor and up to two more) | `p4_half_year_evaluation.bpmn` |
+| 4 | Periodic performance evaluation | HR, scorers (the supervisor and up to two more) | `p4_half_year_evaluation.bpmn` |
 | 5 | Poor performance follow-up | HR, supervisor, unit manager, CEO | `p5_poor_performance.bpmn` |
 | 6 | Yearly salary and bonus | CEO / board, HR | `p6_salary_and_bonus.bpmn` | <!-- salary -->
 
@@ -32,7 +32,8 @@ The fields entered at each step are listed in [Data entry, page by page](DATA-EN
 ## 1. Setting up a client company
 ![Process 1](bpmn/p1_company_setup.png)
 
-1. The system administrator creates the company: name, sign-in address, evaluation mode, languages and
+1. The system administrator creates the company: name, sign-in address, evaluation mode, evaluation
+   frequency, languages and
    the first user, who gets the HR role.
 2. The system creates the company with the instruction's default factors and the HR sign-in.
 3. The administrator sends HR the sign-in address and password.
@@ -46,7 +47,7 @@ The fields entered at each step are listed in [Data entry, page by page](DATA-EN
    number, creates missing departments and links supervisors. A row in error stops the import, to be
    fixed and imported again.
 3. In each person's profile, HR or the CEO chooses up to three scorers: the person's supervisor (always)
-   and up to two more people. Each scores the person separately in every half-year. The second or third
+   and up to two more people. Each scores the person separately in every period. The second or third
    scorer can also be set for everyone at once: HR chooses the person and whether it applies to all
    active staff or one department; the system sets it for each of them except the scorer themselves.
    If anyone in that scope already has a second (or third) scorer, the system shows who: the current
@@ -69,14 +70,15 @@ Following specification v1.1:
 - In both modes HR sets the efficiency / effectiveness split (default 50 / 50, e.g. 75 / 25), and the
   system shows the total of each group's weights.
 
-The factors are reviewed every year. Each half-year keeps its own copy, so later changes never alter it.
+The factors are reviewed every year. Each period keeps its own copy, so later changes never alter it.
 
-## 4. Half-year performance evaluation
+## 4. Periodic performance evaluation
 ![Process 4](bpmn/p4_half_year_evaluation.png)
 
-1. When a half-year ends (31 Shahrivar or the end of Esfand), HR opens it.
+1. When an evaluation period ends (at the company's evaluation frequency: every year, 6 months, 3 months
+   or month), HR opens it.
 2. The system copies the factors, adds everyone eligible (full-time, three months' service by the
-   half's end) and sets the deadline 20 days after the half ends.
+   period's end) and sets the deadline 20 days after the period ends (10 days for monthly evaluation).
 3. Each of the person's scorers (from their profile: the supervisor and up to two more) scores them
    separately, from 1 to 5 on every factor (and effectiveness), and completes the scoring once every
    score is in.
@@ -87,8 +89,8 @@ The factors are reviewed every year. Each half-year keeps its own copy, so later
    that were given: each factor's score is the average of the scorers who scored it. If one or two of
    the other scorers didn't score, the supervisor's score alone is enough. Without the supervisor's
    score, the system notifies the supervisor and HR, and HR follows it up.
-6. The system then calculates the results and checks for two half-years under 50 % (process 5).
-7. When everyone's result is in, HR closes the half-year. The results feed the
+6. The system then calculates the results and checks for two periods in a row under 50 % (process 5).
+7. When everyone's result is in, HR closes the period. The results feed the
    reports and the ranking.
 
 Nobody scores themselves. Only the average is the person's result; each scorer's own scores stay on
@@ -97,8 +99,8 @@ record for HR.
 ## 5. Poor performance follow-up
 ![Process 5](bpmn/p5_poor_performance.png)
 
-1. When a person's half-year result is under 50 %, the system records poor performance.
-2. If the previous half-year was also under 50 %, the system alerts HR, the supervisor, the unit
+1. When a person's period result is under 50 %, the system records poor performance.
+2. If the previous period was also under 50 %, the system alerts HR, the supervisor, the unit
    manager and the CEO.
 3. HR meets the supervisor, the unit manager and the CEO about continuing the employment.
 4. HR records the decision: an improvement plan, or the end of employment (the person is marked
@@ -114,7 +116,7 @@ record for HR.
    experience.
 3. HR enters or updates each person's education, experience, skill, job difficulty, job rank and
    sensitivity.
-4. The system adds last year's average performance (completed half-years), calculates the salary
+4. The system adds last year's average performance (completed periods), calculates the salary
    (minimum wage + A × the sum of the seven percentages) and the bonus (base × performance coefficient;
    nothing under 50 %), and flags salaries above the maximum.
 5. The CEO / board gives the CEO score (0-20 %), or for someone on probation sets the probation salary

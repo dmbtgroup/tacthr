@@ -141,7 +141,11 @@ earns: the score ÷ 5.
 ## 5. The organization's rules
 - **Who is evaluated:** full-time staff with at least **3 months'** service; the system must filter out
   or warn about people with less.
-- **Periods:** Farvardin to Esfand in two **half-years**, each evaluated within **20 days** after it ends.
+- **Evaluation frequency:** chosen per company: **once a year** (Farvardin to Esfand), **every 6 months**
+  (the two halves of the year, as in the instruction, and the default), **every 3 months** (the four
+  seasons) or **every month**. Each period is evaluated within **20 days** after it ends (**10 days** for
+  monthly evaluation). Changing the frequency applies from the next period.
+- **Eligibility:** three months' service by the end of the period.
 - **Scorers:** each person has up to three scorers, chosen in their profile by HR or the CEO: the
   supervisor (always) and up to two more. Each scores separately; the person's result is the average of
   the scores given by the deadline, and the supervisor's score alone is enough. There is no approval
@@ -193,7 +197,7 @@ What the app does now (performance part; salary and bonus are outside this spec)
 | Efficiency / effectiveness split | Default 50 / 50; any custom split | 75 / 25 or 50 / 50; default 75 / 25 |
 | Score scale | **1 to 5**, each option with its description on the form | 0 to 5, no descriptions |
 | Scores | Points out of the total weight (with %), total as the weighted mix (section 4.3) | Efficiency out of 75 (or its share), effectiveness out of 25, total out of 100 (or out of 650) |
-| Eligibility, half-years, 20-day deadline, two halves under 50 % | As in section 5 | Already done |
+| Eligibility, 20-day deadline, two periods under 50 % | As in section 5 | Already done |
 | Scorers and approval | Up to 3 scorers per person, averaged; no approval, HR notified | One scorer (the supervisor), then unit manager and board approval |
 
 Also to settle then: scores already given on 0–5 (including the demo history): keep them as they are, or

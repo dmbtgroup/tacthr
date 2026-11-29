@@ -12,7 +12,7 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "..", "docs", "usecases")
 
 FA = {
     "Company and staff": "شرکت و پرسنل",
-    "Factors and half-year evaluation": "شاخص‌ها و ارزیابی نیم‌سالانه",
+    "Factors and periodic evaluation": "شاخص‌ها و ارزیابی دوره‌ای",
     "Salary and bonus": "حقوق و پاداش",
     "Results and reports": "نتایج و گزارش‌ها",
     "System administrator": "مدیر سیستم",
@@ -33,11 +33,11 @@ FA = {
     "Create a user account": "ایجاد حساب کاربری",
     "Sign in and change the password": "ورود و تغییر رمز عبور",
     "Set up the evaluation factors": "تعریف شاخص‌های ارزیابی",
-    "Open a half-year": "باز کردن نیم‌سال",
+    "Open a period": "باز کردن دوره ارزیابی",
     "Score a person": "امتیازدهی به فرد",
     "Send notifications": "ارسال اعلان‌ها",
     "Average and calculate the results": "میانگین‌گیری و محاسبه نتایج",
-    "Close the half-year": "بستن نیم‌سال",
+    "Close the period": "بستن دوره ارزیابی",
     "Follow up poor performance": "پیگیری عملکرد نامناسب",
     "Set the year's figures": "تعیین ارقام سال",
     "Open a salary year": "باز کردن سال حقوقی",
@@ -60,13 +60,13 @@ AREAS = [
         ("07", "Create a user account", ["HR / CEO"]),
         ("08", "Sign in and change the password", ["Any user"]),
     ]),
-    ("uc_b_evaluation", "Factors and half-year evaluation", ["HR / CEO", "Scorer"], ["System"], [
+    ("uc_b_evaluation", "Factors and periodic evaluation", ["HR / CEO", "Scorer"], ["System"], [
         ("09", "Set up the evaluation factors", ["HR / CEO", "System"]),
-        ("10", "Open a half-year", ["HR / CEO", "System"]),
+        ("10", "Open a period", ["HR / CEO", "System"]),
         ("11", "Score a person", ["Scorer"]),
         ("12", "Send notifications", ["System", "HR / CEO", "Scorer"]),
         ("13", "Average and calculate the results", ["System"]),
-        ("14", "Close the half-year", ["HR / CEO"]),
+        ("14", "Close the period", ["HR / CEO"]),
         ("15", "Follow up poor performance", ["System", "HR / CEO"]),
     ]),
     ("uc_c_salary", "Salary and bonus", ["CEO / board", "HR"], ["System"], [

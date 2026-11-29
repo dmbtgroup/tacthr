@@ -177,7 +177,7 @@ process(
     [("pa", "System administrator"), ("sys", "System"), ("hr", "Company HR")],
     [
         ("s", "start", "New client company", "pa", 0, 0),
-        ("t1", "user", "Create the company: name, sign-in address, evaluation mode, languages, first HR user", "pa", 1, 0),
+        ("t1", "user", "Create the company: name, sign-in address, evaluation mode and frequency, languages, first HR user", "pa", 1, 0),
         ("s1", "service", "Create the company with the default factors and the HR sign-in", "sys", 2, 0),
         ("t2", "manual", "Send HR the sign-in address and password", "pa", 3, 0),
         ("t3", "user", "Sign in, change the password, check settings and languages", "hr", 4, 0),
@@ -225,7 +225,7 @@ process(
     "p3_factor_setup", "3. Setting up the evaluation factors (spec v1.1)",
     [("hr", "HR / CEO"), ("sys", "System")],
     [
-        ("s", "start", "Before the first half-year (reviewed every year)", "hr", 0, 0),
+        ("s", "start", "Before the first period (reviewed every year)", "hr", 0, 0),
         ("g1", "xor", "Which mode?", "hr", 1, 0),
         ("a1", "user", "Mode A: enter the efficiency factors (titles)", "hr", 2, 0),
         ("a2", "user", "Weight each efficiency factor 1-10 (0 switches it off)", "hr", 3, 0),
@@ -236,21 +236,21 @@ process(
         ("b3", "user", "Weight the 4 standard factors: results, key expectations, impact, quality", "hr", 4, 1),
         ("t1", "user", "Set the efficiency / effectiveness split (default 50/50, e.g. 75/25)", "hr", 7, 0),
         ("s1", "service", "Show each group's total weight; check every group", "sys", 8, 0),
-        ("e", "end", "Factors ready for the next half-year", "sys", 9, 0),
+        ("e", "end", "Factors ready for the next period", "sys", 9, 0),
     ],
     [("s", "g1", ""), ("g1", "a1", "A: own factors"), ("g1", "b1", "B: standard"), ("a1", "a2", ""), ("a2", "a3", ""), ("a3", "a4", ""), ("a4", "t1", ""),
      ("b1", "b2", ""), ("b2", "b3", ""), ("b3", "t1", ""),
      ("t1", "s1", ""), ("s1", "e", "")],
-    "Spec v1.1 sections 2-4. A half-year keeps a copy of the factors, so later changes never alter it.",
+    "Spec v1.1 sections 2-4. A period keeps a copy of the factors, so later changes never alter it.",
 )
 
-# 4. The half-year evaluation ----------------------------------------------------------------------
+# 4. The periodic evaluation ----------------------------------------------------------------------
 process(
-    "p4_half_year_evaluation", "4. Half-year performance evaluation",
+    "p4_half_year_evaluation", "4. Periodic performance evaluation",
     [("hr", "HR"), ("sc", "Scorers (the supervisor and up to 2 more)"), ("sys", "System")],
     [
-        ("s", "timer", "Half-year ends (31 Shahrivar / end of Esfand)", "hr", 0, 0),
-        ("t1", "user", "Open the half-year", "hr", 1, 0),
+        ("s", "timer", "Evaluation period ends (year, 6 months, season or month)", "hr", 0, 0),
+        ("t1", "user", "Open the period", "hr", 1, 0),
         ("s1", "service", "Copy the factors; add eligible staff with their scorers; deadline = end + 20 days", "sys", 2, 0),
         ("t2", "user", "Each scorer, separately: score the person 1-5 per factor (and effectiveness)", "sc", 3, 0),
         ("g1", "xor", "Every score in?", "sc", 4, 0),
@@ -261,7 +261,7 @@ process(
         ("g3", "xor", "Supervisor's score in?", "sys", 9, 0),
         ("s3", "service", "Average the scores given; calculate the results; check under 50 % (process 5)", "sys", 10, 0),
         ("s4", "service", "Notify the supervisor and HR: the supervisor's score is missing", "sys", 10, 1),
-        ("t6", "user", "Close the half-year", "hr", 11, 0),
+        ("t6", "user", "Close the period", "hr", 11, 0),
         ("e", "end", "Results final", "hr", 12, 0),
     ],
     [("s", "t1", ""), ("t1", "s1", ""), ("s1", "t2", ""), ("t2", "g1", ""), ("g1", "t2", "No: keep scoring"), ("g1", "t3", "Yes"), ("t3", "s2", ""),
@@ -270,15 +270,15 @@ process(
     "HR-WI-01 section 5 and spec v1.1, with up to three scorers per person and no approval step. Nobody scores themselves.",
 )
 
-# 5. Two half-years under 50 % ---------------------------------------------------------------------
+# 5. Two periods in a row under 50 % ---------------------------------------------------------------------
 process(
     "p5_poor_performance", "5. Poor performance follow-up",
     [("sys", "System"), ("hr", "HR, with the supervisor, unit manager and CEO")],
     [
-        ("s", "start", "A person's half-year result is calculated", "sys", 0, 0),
+        ("s", "start", "A person's period result is calculated", "sys", 0, 0),
         ("g1", "xor", "Under 50 %?", "sys", 1, 0),
         ("s1", "service", "Record poor performance", "sys", 2, 0),
-        ("g2", "xor", "Previous half-year also under 50 %?", "sys", 3, 0),
+        ("g2", "xor", "Previous period also under 50 %?", "sys", 3, 0),
         ("s2", "service", "Alert HR, the supervisor, the unit manager and the CEO", "sys", 4, 0),
         ("t1", "manual", "Meeting on continuing employment", "hr", 5, 0),
         ("g3", "xor", "Decision", "hr", 6, 0),
