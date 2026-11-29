@@ -158,11 +158,17 @@ function make(lang) {
       <div class="grid g3">${field(L("Supervisor", "سرپرست"), P(1), { req: true, sel: true })}${field(L("Second scorer", "امتیازدهنده دوم"), P(4), { sel: true })}${field(L("Third scorer", "امتیازدهنده سوم"), L("None", "ندارد"), { sel: true, ph: true })}</div>`,
       L("Save", "ذخیره"))),
     "3-scorer-all": shell("staff", staffList(people) + modal(L("Scorer for everyone", "امتیازدهنده برای همه"), `
-      <div class="grid g2"><div><label>${L("Which scorer", "کدام امتیازدهنده")} ${R}</label><div class="row" style="gap:22px;margin-top:8px">${radio(L("Second", "دوم"), true)}${radio(L("Third", "سوم"), false)}</div></div>
-      ${field(L("Scorer", "امتیازدهنده"), P(4), { req: true, sel: true })}
-      <div><label>${L("Apply to", "اعمال برای")} ${R}</label><div class="row" style="gap:22px;margin-top:8px">${radio(L("All active staff", "همه پرسنل فعال"), false)}${radio(L("One department", "یک واحد"), true)}</div></div>
-      ${field(L("Department", "واحد"), people[1][3], { req: true, sel: true })}</div>
-      ${check(L("Replace the current scorers", "جایگزینی امتیازدهندگان فعلی"), false)}`, L("Set", "ثبت"))),
+      <div class="grid" style="max-width:420px">${field(L("Scorer", "امتیازدهنده"), P(4), { req: true, sel: true })}</div>
+      <div class="sec">${L("Their scoring", "امتیازدهی ایشان")}</div>
+      <div class="grid"><div><label>${L("As which scorer?", "ایشان چه امتیازدهنده‌ای باشند؟")} ${R}</label><div class="row" style="gap:26px;margin-top:8px">${radio(L("Second scorer", "امتیازدهنده دوم"), true)}${radio(L("Third scorer", "امتیازدهنده سوم"), false)}</div></div>
+      <div class="grid g2" style="align-items:end"><div><label>${L("Apply their scoring to", "امتیاز ایشان برای چه کسانی اعمال شود؟")} ${R}</label><div class="row" style="gap:26px;margin-top:8px">${radio(L("All active staff", "همه پرسنل فعال"), false)}${radio(L("One department", "یک واحد"), true)}</div></div>
+      ${field(L("Department", "واحد"), people[1][3], { req: true, sel: true })}</div></div>`, L("Save", "ذخیره"))),
+    "3-scorer-replace": shell("staff", staffList(people) + modal(L("Some people already have a second scorer", "برخی افراد از قبل امتیازدهنده دوم دارند"), `
+      <div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:8px;padding:10px 14px;margin-bottom:12px">${L(`In the Production department, these second scorers are already set:`, "در واحد تولید این امتیازدهندگان دوم از قبل تعیین شده‌اند:")}</div>
+      <table><tr><th>${L("Current scorer", "امتیازدهنده فعلی")}</th><th>${L("Scorer", "امتیازدهی")}</th><th>${L("Set for", "تعیین شده برای")}</th><th>${L("People", "تعداد افراد")}</th></tr>
+      <tr><td>${P(3)}</td><td>${L("Second scorer", "امتیازدهنده دوم")}</td><td>${L("Production department", "واحد تولید")}</td><td>${d(8)}</td></tr>
+      <tr><td>${fa ? "آرش پارسا" : "Arash Parsa"}</td><td>${L("Second scorer", "امتیازدهنده دوم")}</td><td>${L("All active staff", "همه پرسنل فعال")}</td><td>${d(3)}</td></tr></table>
+      <p style="margin:14px 0 0;font-weight:600;color:#1e293b">${L(`Do you want ${P(4)} to replace them as second scorer?`, `آیا می‌خواهید ${P(4)} به‌جای آن‌ها امتیازدهنده دوم شود؟`)}</p>`, L("Replace", "جایگزین شود"))),
     "3-department": shell("staff", staffList(people) + modal(L("New department", "واحد جدید"), `
       <div class="grid" style="max-width:360px">${field(L("Name", "نام"), L("Quality control", "کنترل کیفیت"), { req: true })}</div>`, L("Save", "ذخیره"))),
     "4-users": shell("users", `<div class="row between"><h1>${L("Users", "کاربران")}</h1><span class="btn p">${L("New user", "کاربر جدید")}</span></div><div class="card" style="height:280px;margin-top:14px"></div>` +

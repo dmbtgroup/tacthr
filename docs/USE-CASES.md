@@ -82,8 +82,8 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Goal | Make one person the second (or third) scorer of everyone, or of a department, in one go |
 | Trigger | HR wants the same extra scorer across the company or a department |
 | Preconditions | The scorer is an active staff member |
-| Main steps | 1. HR chooses **Scorer for everyone** on the staff page.<br>2. HR picks second or third, the scorer, and all active staff or one department, and whether to replace the current scorers.<br>3. The system sets that scorer for everyone in scope except the scorer themselves. |
-| Alternatives and exceptions | Without **Replace the current scorers**, people who already have one keep it and only empty places are filled. |
+| Main steps | 1. HR chooses **Scorer for everyone** on the staff page.<br>2. HR picks the scorer, then whether they are the second or third scorer, and all active staff or one department, and saves.<br>3. The system sets that scorer for everyone in scope except the scorer themselves. |
+| Alternatives and exceptions | Someone in that scope already has a second (or third) scorer: on save the system shows the current scorer's name, second or third, and everyone or the department, and asks whether to replace them. **Replace** sets the new scorer for everyone in scope; closing the question changes nothing. |
 | Result | The scorer is set on every profile in scope |
 | Process / page | Process 2 (Staff and user accounts) · Data entry, section 3 (Staff: scorer for everyone) |
 

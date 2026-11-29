@@ -73,11 +73,16 @@ National ID, date of birth, phone and home address are personal data: only HR an
 
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
-| Which scorer | کدام امتیازدهنده | ✓ | Second / third | |
-| Scorer | امتیازدهنده | ✓ | From the active staff | Not set for themselves |
-| Apply to | اعمال برای | ✓ | All active staff / one department | |
+| Scorer | امتیازدهنده | ✓ | From the active staff | Chosen first; not set for themselves |
+| As which scorer | ایشان چه امتیازدهنده‌ای باشند؟ | ✓ | Second scorer / third scorer | |
+| Apply their scoring to | امتیاز ایشان برای چه کسانی اعمال شود؟ | ✓ | All active staff / one department | |
 | Department | واحد | ✓ for one department | From the departments | |
-| Replace the current scorers | جایگزینی امتیازدهندگان فعلی | | Yes / no (default no) | No = only people without one get it |
+
+On **Save**, if anyone in that scope already has a second (or third) scorer, the system shows them: the
+current scorer's name, second or third, and everyone or the department. It then asks whether to replace
+them. **Replace** sets the new scorer for everyone in scope; closing the question changes nothing.
+
+![Already set: replace?](screens/en/3-scorer-replace.png)
 
 ### Excel import
 One person per row under a heading row. Columns, in order: personnel no., first name ✓, last name ✓,

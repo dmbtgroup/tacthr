@@ -47,8 +47,9 @@ The fields entered at each step are listed in [Data entry, page by page](DATA-EN
    and up to two more people. Each scores the person separately in every half-year. The second or third
    scorer can also be set for everyone at once: HR chooses the person and whether it applies to all
    active staff or one department; the system sets it for each of them except the scorer themselves.
-   Scorers already chosen are kept, and only empty places filled, unless HR ticks *Replace the current
-   scorers*.
+   If anyone in that scope already has a second (or third) scorer, the system shows who: the current
+   scorer, second or third, and everyone or the department, and asks whether to replace them. If HR
+   doesn't replace, nothing changes.
 4. People who need to sign in get a user account: managers and employees are linked to their staff
    record. HR sends them the sign-in address and password; they change the password when they first
    sign in.
