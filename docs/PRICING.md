@@ -70,7 +70,8 @@ included.
 From the second year, each company pays the regular price.
 
 ## 8. Questions
-- **Who counts as staff?** The active staff who have a personnel record in the system.
+- **Who counts as staff?** The active staff who have a personnel record in the system. The company's
+  allowed active staff is set from its plan; going above it needs the system administrator.
 - **Can we change the frequency?** Yes, by contacting the system administrator.
 - **When do we pay?** Once a year, at the start of each subscription year.
 - **Are taxes included?** No. Tax is added to the invoice.

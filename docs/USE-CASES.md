@@ -34,7 +34,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Goal | A new client company can start using the system |
 | Trigger | A new client signs up |
 | Preconditions | The sign-in address isn't used by another company |
-| Main steps | 1. The administrator enters the name, sign-in address, evaluation mode (A or B), evaluation frequency, languages and the first user (name, email, password).<br>2. The system creates the company with the instruction's default factors and the first user with the HR role.<br>3. The administrator sends HR the sign-in address and password. |
+| Main steps | 1. The administrator enters the name, sign-in address, evaluation mode (A or B), evaluation frequency, allowed active staff, languages and the first user (name, email, password).<br>2. The system creates the company with the instruction's default factors and the first user with the HR role.<br>3. The administrator sends HR the sign-in address and password. |
 | Alternatives and exceptions | Sign-in address taken or not valid: the system asks for another. A company can later be suspended: nobody signs in, its data is kept. |
 | Result | The company exists with its factors and an HR user |
 | Process / page | Process 1 (Setting up a client company) · Data entry, section 1 (Companies) |
@@ -47,7 +47,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Trigger | Someone joins, or their details change |
 | Preconditions | Signed in as HR or CEO |
 | Main steps | 1. HR opens the staff page and adds a person, or chooses the pencil on a row.<br>2. HR enters or changes the details: names, personnel no., job title, department, supervisor, start date, full-time and the other staff fields.<br>3. The system checks the fields and saves. |
-| Alternatives and exceptions | Personnel no. or national ID already used: refused. A supervisor that would make the person their own supervisor, directly or through others: refused. |
+| Alternatives and exceptions | Personnel no. or national ID already used: refused. A supervisor that would make the person their own supervisor, directly or through others: refused. More active staff than the company's allowed number: refused; HR contacts the system administrator. |
 | Result | The person is on the staff list; eligibility for evaluation follows from the start date and full-time |
 | Process / page | Process 2 (Staff and user accounts) · Data entry, section 3 (Staff) |
 
@@ -59,7 +59,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Trigger | First set-up, or a yearly update |
 | Preconditions | An Excel sheet in the agreed import columns |
 | Main steps | 1. HR uploads the sheet.<br>2. The system checks every row, adds new people and updates existing ones by personnel no., creates missing departments and links supervisors.<br>3. The system reports what was added and updated. |
-| Alternatives and exceptions | A row in error stops the import and is shown with its reason; HR fixes the sheet and imports it again. |
+| Alternatives and exceptions | A row in error stops the import and is shown with its reason; HR fixes the sheet and imports it again. An import that would take active staff beyond the allowed number is refused as a whole. |
 | Result | The staff list matches the sheet |
 | Process / page | Process 2 (Staff and user accounts) · Data entry, section 3 (Staff: Excel import) |
 

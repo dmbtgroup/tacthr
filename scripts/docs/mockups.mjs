@@ -114,7 +114,7 @@ function make(lang) {
     `<div class="overlay"><div class="modal"><div class="head"><b>${title}</b><span class="x">×</span></div>${body}<div class="row end" style="margin-top:16px"><span class="btn p">${button}</span></div></div></div>`;
 
   const staffList = (rows) => `
-    <div class="row between"><div><h1>${L("Staff", "پرسنل")}</h1><div class="sub">${d(40)} ${L("people", "نفر")}</div></div>
+    <div class="row between"><div><h1>${L("Staff", "پرسنل")}</h1><div class="sub">${L("Active", "فعال")}: ${d(38)} ${L("of", "از")} ${d(50)}</div></div>
     <div class="row"><span class="btn">${L("Import from Excel", "ورود از اکسل")}</span><span class="btn">${L("Scorer for everyone", "امتیازدهنده برای همه")}</span><span class="btn p">${L("New person", "فرد جدید")}</span></div></div>
     <div class="card"><table><tr><th>${L("Personnel no.", "شماره پرسنلی")}</th><th>${L("Name", "نام")}</th><th>${L("Job title", "سمت")}</th><th>${L("Department", "واحد")}</th><th>${L("Supervisor", "سرپرست")}</th><th></th></tr>
     ${rows.map((r) => `<tr><td>${d(r[0])}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${pencil}</td></tr>`).join("")}</table></div>`;
@@ -140,6 +140,7 @@ function make(lang) {
       modal(L("New company", "شرکت جدید"), `
         <div class="grid g2">${field(L("Company name", "نام شرکت"), L("Sample Company", "شرکت نمونه"), { req: true })}${field(L("Sign-in address", "نشانی ورود"), "sample", { req: true })}
         ${field(L("Evaluation mode", "حالت ارزیابی"), L("B: standard factors", "ب: شاخص‌های استاندارد"), { req: true, sel: true })}${field(L("Evaluation frequency", "دفعات ارزیابی"), L("Every 6 months", "هر ۶ ماه"), { req: true, sel: true })}
+        ${field(L("Allowed active staff", "تعداد نیروی انسانی مجاز"), d(50), { req: true })}
         <div><label>${L("Languages", "زبان‌ها")} ${R}</label><div class="row" style="gap:18px">${check("فارسی", true)}${check("English", true)}</div></div></div>
         <div class="sec">${L("First user (HR)", "نخستین کاربر (منابع انسانی)")}</div>
         <div class="grid g3">${field(L("Name", "نام"), user, { req: true })}${field(L("Email", "ایمیل"), "hr@sample.example", { req: true })}${field(L("Password", "رمز عبور"), "••••••••", { req: true })}</div>`,

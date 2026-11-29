@@ -20,6 +20,7 @@ The process each page belongs to is described in [Processes](PROCESSES.md).
 | Sign-in address | نشانی ورود | ✓ | Small Latin letters, digits and dashes, up to 40, unique | The company's own sign-in page |
 | Evaluation mode | حالت ارزیابی | ✓ | A: the organization's own factors / B: standard factors | See specification v1.1 |
 | Evaluation frequency | دفعات ارزیابی | ✓ | Once a year / every 6 months / every 3 months (seasonal) / every month; default every 6 months | Sets the evaluation periods: the year (Farvardin–Esfand), the two halves, the four seasons, or each month |
+| Allowed active staff | تعداد نیروی انسانی مجاز | ✓ | Whole number, 1 or more | The most active staff the company's plan allows (pricing chapter) |
 | Languages | زبان‌ها | ✓ | فارسی, English (at least one) | Both by default |
 | First user (HR): name | نام | ✓ (new) | Text | Gets the HR role |
 | First user: email | ایمیل | ✓ (new) | Email | Sign-in name |
@@ -65,6 +66,10 @@ The process each page belongs to is described in [Processes](PROCESSES.md).
 | Field of study | رشته تحصیلی | | Text | Helps judge relevant education |
 | Prior relevant experience | سابقه کار مرتبط قبلی | | Whole years, 0 or more | Experience before the start date |
 | Active | فعال | | Yes / no (edit only) | Untick when someone leaves; history stays |
+
+Active staff can't exceed the company's allowed active staff: adding, importing or reactivating someone
+beyond it is refused, with a message to contact the system administrator. The staff page shows how many
+are active out of the number allowed, e.g. 38 of 50.
 
 National ID, date of birth, phone and home address are personal data: only HR and the CEO see them.
 
