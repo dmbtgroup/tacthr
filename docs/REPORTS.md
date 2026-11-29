@@ -52,12 +52,16 @@ average effectiveness, people evaluated, the department's rank among all departm
 | People in the department | Everyone in the department ranked by total score, with the department average as a dashed line; people under 50 % in gray |
 | Factors: department and organization | For each factor, the department's average share of the weight beside the organization's |
 | People by total score | How many of the department's people fall in each score band |
+| Efficiency: the 12 factors | A radar (spider) chart with one spoke per efficiency factor: the department's average share of each factor's weight, filled in orange, over the organization's as an outline |
+| Effectiveness: the 4 factors | The same radar chart for the 4 effectiveness factors |
 
 **Help (ⓘ):**
 - **Department and organization over the periods:** Whether the department is above or below the organization, and how that has changed.
 - **People in the department:** Everyone in the department, from the highest total score down. The dashed line is the department average; gray bars are under 50 %.
 - **Factors: department and organization:** Where the department does better or worse than the organization, factor by factor.
 - **People by total score:** How many of the department's people are in each score band.
+- **Efficiency: the 12 factors:** The department's profile across the 12 efficiency factors, against the organization's outline.
+- **Effectiveness: the 4 factors:** The department's profile across the 4 effectiveness factors, against the organization's outline.
 
 ## 3. Person report
 ![Person report](screens/en/8-report-person.png)

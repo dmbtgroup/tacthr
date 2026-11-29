@@ -307,10 +307,11 @@ function make(lang) {
       const anchor = Math.abs(lx - cx) < 8 ? "middle" : lx > cx ? "start" : "end";
       g += `<text x="${lx}" y="${ly + 4}" font-size="11" fill="#475569" text-anchor="${anchor}">${lab}</text>`;
     });
+    const main = series[0][0];
     [...series].reverse().forEach(([k, vals]) => {
       const pts = vals.map((v, j) => pt(j, v).join(",")).join(" ");
-      g += `<polygon points="${pts}" fill="${k === "p" ? COL.p : "none"}" fill-opacity="${k === "p" ? 0.18 : 0}" stroke="${COL[k]}" stroke-width="2" stroke-linejoin="round"/>`;
-      if (k === "p") g += vals.map((v, j) => { const [x, y] = pt(j, v); return `<circle cx="${x}" cy="${y}" r="3.5" fill="${COL.p}" stroke="#fff" stroke-width="1.5"/>`; }).join("");
+      g += `<polygon points="${pts}" fill="${k === main ? COL[k] : "none"}" fill-opacity="${k === main ? 0.18 : 0}" stroke="${COL[k]}" stroke-width="2" stroke-linejoin="round"/>`;
+      if (k === main) g += vals.map((v, j) => { const [x, y] = pt(j, v); return `<circle cx="${x}" cy="${y}" r="3.5" fill="${COL[k]}" stroke="#fff" stroke-width="1.5"/>`; }).join("");
     });
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" direction="ltr">${g}</svg>`;
   }
@@ -347,7 +348,9 @@ function make(lang) {
       .map(([n, v], i) => `<div class="rk"><span>${d(i + 1)}</span><span>${n}</span><div class="track"><div class="bar" style="width:${v}%${v < 50 ? ";background:#94a3b8" : ""}"></div><div class="avg" style="inset-inline-start:72%"></div></div><span>${d(v)}٪</span></div>`).join("") +
       `<div class="legend"><span><i style="background:${COL.p}"></i>${L("Person", "فرد")}</span><span><i style="background:${COL.d}"></i>${L("Department average (dashed)", "میانگین واحد (خط‌چین)")}</span><span><i style="background:#94a3b8"></i>${L("Under 50 %", "زیر ۵۰٪")}</span></div>`)}
     ${card(L("Factors: department and organization", "شاخص‌ها: واحد و سازمان"), hgroups(FACT.map((f, i) => [f, [DEPF[i], ORGF[i]]]), ["d", "o"]) + legend(["d", "o"]))}
-    ${card(L("People by total score", "پراکندگی افراد بر اساس امتیاز کل"), vbars(bands.map((b, i) => [b, [8, 8, 25, 42, 17, 0][i]]), COL.d) + `<div class="legend">${L("Share of the 12 people evaluated, %", "سهم از ۱۲ نفر ارزیابی‌شده، درصد")}</div>`)}</div>`);
+    ${card(L("People by total score", "پراکندگی افراد بر اساس امتیاز کل"), vbars(bands.map((b, i) => [b, [8, 8, 25, 42, 17, 0][i]]), COL.d) + `<div class="legend">${L("Share of the 12 people evaluated, %", "سهم از ۱۲ نفر ارزیابی‌شده، درصد")}</div>`)}
+    ${card(L("Efficiency: the 12 factors", "کارایی: ۱۲ شاخص"), radar(EFF_SHORT, [["d", RAD_EFF.d], ["o", RAD_EFF.o]]) + legend(["d", "o"]))}
+    ${card(L("Effectiveness: the 4 factors", "اثربخشی: ۴ شاخص"), radar(EFC_SHORT, [["d", RAD_EFC.d], ["o", RAD_EFC.o]]) + legend(["d", "o"]))}</div>`);
 
   screens["8-report-person"] = shell("reports", head(2, [periodF, [L("Person", "فرد"), P(2)]]) +
     kpis([[L("Total score", "امتیاز کل"), pct(77.5), L("+4 since the last period", "۴+ نسبت به دوره قبل")], [L("Efficiency", "کارایی"), of(45, 60)], [L("Effectiveness", "اثربخشی"), of(32, 40)],
