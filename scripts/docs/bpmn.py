@@ -233,7 +233,7 @@ process(
         ("b1", "service", "Mode B: load the 12 standard efficiency factors (titles locked, default total 60)", "sys", 2, 0),
         ("b2", "user", "Adjust the 12 weights 1-9 (0 leaves a factor out)", "hr", 3, 1),
         ("b3", "user", "Weight the 4 standard factors: results, key expectations, impact, quality", "hr", 4, 1),
-        ("s1", "service", "Show each group's total weight and the split (set on its own page); check every group", "sys", 6, 0),
+        ("s1", "service", "Show each group's total weight and the split (set in Settings); check every group", "sys", 6, 0),
         ("e", "end", "Factors ready for the next period", "sys", 7, 0),
     ],
     [("s", "g1", ""), ("g1", "a1", "A: own factors"), ("g1", "b1", "B: standard"), ("a1", "a2", ""), ("a2", "a3", ""), ("a3", "a4", ""), ("a4", "s1", ""),

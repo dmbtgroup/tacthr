@@ -170,7 +170,7 @@ earns: the score ÷ 5.
 2. Weight each efficiency factor (1–10, or 0); the total is shown.
 3. Enter the number and titles of the effectiveness factors (from the job descriptions).
 4. Weight each effectiveness factor (1–10, or 0); the total is shown.
-5. The efficiency / effectiveness split (50 / 50 or custom), set on its own page.
+5. The efficiency / effectiveness split (50 / 50 or custom), set in Settings.
 6. Enter the people and score each on the 5-point scale, with the level descriptions shown.
 7. Output: efficiency and effectiveness scores as points out of the total weight (with the percentage),
    and the total performance score (section 4.3).
@@ -179,7 +179,7 @@ earns: the score ÷ 5.
 1. Load the 12 fixed efficiency factors (titles locked).
 2. Weight them (default total 60; 0 allowed).
 3. Effectiveness with the 4 standard factors.
-4. Weight the 4 effectiveness factors; the efficiency / effectiveness split is set on its own page.
+4. Weight the 4 effectiveness factors; the efficiency / effectiveness split is set in Settings.
 5. Enter the eligible people (3 months' service or more) and score each 1 to 5, with the level descriptions shown.
 6. Output: efficiency and effectiveness scores as points out of the total weight (with the percentage),
    and the total performance score (section 4.3).

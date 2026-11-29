@@ -31,7 +31,7 @@
     <bpmn:serviceTask id="p3_factor_setup_b1" name="Mode B: load the 12 standard efficiency factors (titles locked, default total 60)"><bpmn:incoming>p3_factor_setup_f2</bpmn:incoming><bpmn:outgoing>p3_factor_setup_f7</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:userTask id="p3_factor_setup_b2" name="Adjust the 12 weights 1-9 (0 leaves a factor out)"><bpmn:incoming>p3_factor_setup_f7</bpmn:incoming><bpmn:outgoing>p3_factor_setup_f8</bpmn:outgoing></bpmn:userTask>
     <bpmn:userTask id="p3_factor_setup_b3" name="Weight the 4 standard factors: results, key expectations, impact, quality"><bpmn:incoming>p3_factor_setup_f8</bpmn:incoming><bpmn:outgoing>p3_factor_setup_f9</bpmn:outgoing></bpmn:userTask>
-    <bpmn:serviceTask id="p3_factor_setup_s1" name="Show each group's total weight and the split (set on its own page); check every group"><bpmn:incoming>p3_factor_setup_f6</bpmn:incoming><bpmn:incoming>p3_factor_setup_f9</bpmn:incoming><bpmn:outgoing>p3_factor_setup_f10</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="p3_factor_setup_s1" name="Show each group's total weight and the split (set in Settings); check every group"><bpmn:incoming>p3_factor_setup_f6</bpmn:incoming><bpmn:incoming>p3_factor_setup_f9</bpmn:incoming><bpmn:outgoing>p3_factor_setup_f10</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:endEvent id="p3_factor_setup_e" name="Factors ready for the next period"><bpmn:incoming>p3_factor_setup_f10</bpmn:incoming></bpmn:endEvent>
     <bpmn:sequenceFlow id="p3_factor_setup_f0" sourceRef="p3_factor_setup_s" targetRef="p3_factor_setup_g1" />
     <bpmn:sequenceFlow id="p3_factor_setup_f1" name="A: own factors" sourceRef="p3_factor_setup_g1" targetRef="p3_factor_setup_a1" />

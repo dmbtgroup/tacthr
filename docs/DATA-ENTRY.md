@@ -40,8 +40,11 @@ window with a short explanation and a × to close it. The help texts are listed 
 - **New company:** Creates a client company and its first HR user. The sign-in address is the company's own sign-in page. The evaluation mode, evaluation frequency and allowed active staff follow the company's plan.
 - **First user (HR):** This person gets the HR role and receives the sign-in address and password.
 
-## 2. Efficiency / effectiveness split (HR / CEO)
-![Efficiency / effectiveness split](screens/en/2-settings.png)
+## 2. Settings (HR / CEO)
+More sections will be added here later. For now: the **efficiency / effectiveness split**, and the
+company's details.
+
+![Settings](screens/en/2-settings.png)
 
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
@@ -51,7 +54,9 @@ window with a short explanation and a × to close it. The help texts are listed 
 | Languages | زبان‌ها | ✓ | فارسی, English | |
 
 **Help (ⓘ):**
-- **Efficiency / effectiveness split:** How much efficiency and effectiveness count in the total score; together they make 100. Use 75 / 25 while job descriptions are incomplete. The company name and the evaluation frequency are set by the system administrator.
+- **Settings:** The company's settings.
+- **Efficiency / effectiveness split:** How much efficiency and effectiveness count in the total score; together they make 100. Use 75 / 25 while job descriptions are incomplete.
+- **Company:** The company name and the evaluation frequency are set by the system administrator.
 
 ## 3. Staff (HR / CEO)
 **New person** and the pencil on a row. Process 2.
@@ -153,7 +158,7 @@ updated, not added again; new departments are created; a supervisor can be a row
 |---|---|
 | Employee (کارمند) | See their own results |
 | Manager / supervisor (مدیر / سرپرست) | Score the people they are a scorer for; notified of scores still missing; see their team's reports |
-| HR (منابع انسانی) | Staff and their scorers, users, factors, periods and the efficiency / effectiveness split; notified each time a scorer completes a person's scoring, and of whatever needs following up; not the board's decisions |
+| HR (منابع انسانی) | Staff and their scorers, users, factors, periods and settings; notified each time a scorer completes a person's scoring, and of whatever needs following up; not the board's decisions |
 | CEO / board (مدیرعامل / هیئت‌مدیره) | Everything HR can do |
 
 **My account**: current password ✓, new password ✓ (8+).

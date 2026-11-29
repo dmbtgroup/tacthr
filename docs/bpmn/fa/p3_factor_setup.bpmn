@@ -31,7 +31,7 @@
     <bpmn:serviceTask id="p3_factor_setup_b1" name="حالت ب: بارگذاری ۱۲ شاخص استاندارد کارایی (عناوین قفل، جمع پیش‌فرض ۶۰)"><bpmn:incoming>p3_factor_setup_f2</bpmn:incoming><bpmn:outgoing>p3_factor_setup_f7</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:userTask id="p3_factor_setup_b2" name="تنظیم وزن ۱۲ شاخص، ۱ تا ۹ (صفر = حذف از محاسبه)"><bpmn:incoming>p3_factor_setup_f7</bpmn:incoming><bpmn:outgoing>p3_factor_setup_f8</bpmn:outgoing></bpmn:userTask>
     <bpmn:userTask id="p3_factor_setup_b3" name="وزن‌دهی ۴ شاخص استاندارد: تحقق نتیجه، انتظارات کلیدی، تأثیرگذاری، کیفیت"><bpmn:incoming>p3_factor_setup_f8</bpmn:incoming><bpmn:outgoing>p3_factor_setup_f9</bpmn:outgoing></bpmn:userTask>
-    <bpmn:serviceTask id="p3_factor_setup_s1" name="نمایش جمع وزن‌های هر گروه و نسبت (تعیین‌شده در صفحه خودش)؛ بررسی هر گروه"><bpmn:incoming>p3_factor_setup_f6</bpmn:incoming><bpmn:incoming>p3_factor_setup_f9</bpmn:incoming><bpmn:outgoing>p3_factor_setup_f10</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="p3_factor_setup_s1" name="نمایش جمع وزن‌های هر گروه و نسبت (تعیین‌شده در تنظیمات)؛ بررسی هر گروه"><bpmn:incoming>p3_factor_setup_f6</bpmn:incoming><bpmn:incoming>p3_factor_setup_f9</bpmn:incoming><bpmn:outgoing>p3_factor_setup_f10</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:endEvent id="p3_factor_setup_e" name="شاخص‌ها برای دوره بعد آماده است"><bpmn:incoming>p3_factor_setup_f10</bpmn:incoming></bpmn:endEvent>
     <bpmn:sequenceFlow id="p3_factor_setup_f0" sourceRef="p3_factor_setup_s" targetRef="p3_factor_setup_g1" />
     <bpmn:sequenceFlow id="p3_factor_setup_f1" name="الف: شاخص‌های اختصاصی" sourceRef="p3_factor_setup_g1" targetRef="p3_factor_setup_a1" />

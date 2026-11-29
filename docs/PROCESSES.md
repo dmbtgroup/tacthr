@@ -68,7 +68,7 @@ Following specification v1.1:
   adjusts their weights (1 to 9, or 0). Effectiveness uses either the 4 standard factors (achieving
   results, key expectations, impact, quality of results), weighted.
 - In both modes the system shows the total of each group's weights, and the efficiency / effectiveness
-  split. The split is set on its own page (default 50 / 50, e.g. 75 / 25) and is only shown here.
+  split. The split is set in Settings (default 50 / 50, e.g. 75 / 25) and is only shown here.
 
 The factors are reviewed every year. Each period keeps its own copy, so later changes never alter it.
 

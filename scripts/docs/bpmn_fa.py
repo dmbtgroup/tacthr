@@ -65,7 +65,7 @@ FA = {
     "Mode B: load the 12 standard efficiency factors (titles locked, default total 60)": "حالت ب: بارگذاری ۱۲ شاخص استاندارد کارایی (عناوین قفل، جمع پیش‌فرض ۶۰)",
     "Adjust the 12 weights 1-9 (0 leaves a factor out)": "تنظیم وزن ۱۲ شاخص، ۱ تا ۹ (صفر = حذف از محاسبه)",
     "Weight the 4 standard factors: results, key expectations, impact, quality": "وزن‌دهی ۴ شاخص استاندارد: تحقق نتیجه، انتظارات کلیدی، تأثیرگذاری، کیفیت",
-    "Show each group's total weight and the split (set on its own page); check every group": "نمایش جمع وزن‌های هر گروه و نسبت (تعیین‌شده در صفحه خودش)؛ بررسی هر گروه",
+    "Show each group's total weight and the split (set in Settings); check every group": "نمایش جمع وزن‌های هر گروه و نسبت (تعیین‌شده در تنظیمات)؛ بررسی هر گروه",
     "Factors ready for the next period": "شاخص‌ها برای دوره بعد آماده است",
     # Process 4
     "20 days before the period ends (10 for monthly)": "۲۰ روز مانده به پایان دوره (ماهانه ۱۰ روز)",
