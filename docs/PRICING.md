@@ -16,7 +16,8 @@ of sign-ins. Prices are in US dollars, **per year**, paid once a year; tax is ad
 | 5 | 251 or more |
 
 Staff means the active staff who have a personnel record in the system. If the company grows into the
-next size, the new price applies from the next subscription year.
+next size, the new price applies from the next subscription year. The company's allowed active staff is
+set from its plan; going above it needs the system administrator.
 
 ## 2. How often staff are evaluated
 | Frequency | Evaluations a year | Price compared with once a year |
@@ -27,7 +28,7 @@ next size, the new price applies from the next subscription year.
 | Every month | 12 | × 2.2 |
 
 More frequent evaluations cost more, but less than in proportion: four evaluations a year cost 1.6 times
-one, not four times as much.
+one, not four times as much. To change the frequency, the company contacts the system administrator.
 
 ## 3. Yearly prices (USD, before tax)
 | Staff | Once a year | Every 6 months | Every 3 months | Every month |
@@ -68,10 +69,3 @@ included.
 | C | 200 | Every 6 months | $2,330 | **$1,631** |
 
 From the second year, each company pays the regular price.
-
-## 8. Questions
-- **Who counts as staff?** The active staff who have a personnel record in the system. The company's
-  allowed active staff is set from its plan; going above it needs the system administrator.
-- **Can we change the frequency?** Yes, by contacting the system administrator.
-- **When do we pay?** Once a year, at the start of each subscription year.
-- **Are taxes included?** No. Tax is added to the invoice.
