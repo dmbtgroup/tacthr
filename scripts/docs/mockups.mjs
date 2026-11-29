@@ -103,7 +103,7 @@ function make(lang) {
   const user = fa ? "مریم توانا" : "Mina Tavana";
   const menuHR = [
     ["home", L("Home", "خانه")], ["staff", L("Staff", "پرسنل")], ["evaluations", L("Evaluations", "ارزیابی‌ها")],
-    ["reports", L("Reports", "گزارش‌ها")], ["factors", L("Factors", "شاخص‌ها")], ["users", L("Users", "کاربران")], ["settings", L("Settings", "تنظیمات")],
+    ["reports", L("Reports", "گزارش‌ها")], ["factors", L("Factors", "شاخص‌ها")], ["users", L("Users", "کاربران")], ["settings", L("Efficiency split", "نسبت کارایی و اثربخشی")],
   ];
   const shell = (on, body, { menu = menuHR, brand = L("Sample Company", "شرکت نمونه"), who = user } = {}) => `
     <div class="shell"><nav class="side"><div class="brand">${brand}</div>
@@ -145,10 +145,10 @@ function make(lang) {
         <div class="sec">${L("First user (HR)", "نخستین کاربر (منابع انسانی)")}</div>
         <div class="grid g3">${field(L("Name", "نام"), user, { req: true })}${field(L("Email", "ایمیل"), "hr@sample.example", { req: true })}${field(L("Password", "رمز عبور"), "••••••••", { req: true })}</div>`,
         L("Create company", "ایجاد شرکت")), { menu: [["platform", L("Companies", "شرکت‌ها")]], brand: L("System administration", "مدیریت سیستم"), who: L("Administrator", "مدیر سیستم") }),
-    "2-settings": shell("settings", `<h1>${L("Settings", "تنظیمات")}</h1><div class="sub">&nbsp;</div><div class="card" style="max-width:760px">
-      <div class="grid g2">${field(L("Company name", "نام شرکت"), L("Sample Company", "شرکت نمونه"), { req: true })}
+    "2-settings": shell("settings", `<h1>${L("Efficiency / effectiveness split", "تعیین نسبت کارایی به اثربخشی")}</h1><div class="sub">&nbsp;</div><div class="card" style="max-width:760px">
+      <div class="grid g2">${field(L("Company name", "نام شرکت"), L("Sample Company", "شرکت نمونه"), { locked: true })}
       <div><label>${L("Efficiency / effectiveness split", "نسبت کارایی / اثربخشی")} ${R}</label><div class="row"><div class="in w">${d(50)}</div>/<div class="in w">${d(50)}</div></div></div>
-      ${field(L("Evaluation frequency", "دفعات ارزیابی"), L("Every 6 months", "هر ۶ ماه"), { req: true, sel: true })}
+      ${field(L("Evaluation frequency", "دفعات ارزیابی"), L("Every 6 months", "هر ۶ ماه"), { locked: true })}
       <div><label>${L("Languages", "زبان‌ها")} ${R}</label><div class="row" style="gap:18px">${check("فارسی", true)}${check("English", true)}</div></div></div>
       <div class="row end" style="margin-top:16px"><span class="btn p">${L("Save", "ذخیره")}</span></div></div>`),
     "3-staff": shell("staff", staffList(people) + modal(L("Edit person", "ویرایش فرد"), `

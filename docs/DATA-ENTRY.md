@@ -27,14 +27,14 @@ The process each page belongs to is described in [Processes](PROCESSES.md).
 | First user: password | رمز عبور | ✓ (new) | 8 characters or more | |
 | Active | فعال | | Yes / no (edit only) | Unticked = suspended: nobody can sign in, data kept |
 
-## 2. Settings (HR / CEO)
-![Settings](screens/en/2-settings.png)
+## 2. Efficiency / effectiveness split (HR / CEO)
+![Efficiency / effectiveness split](screens/en/2-settings.png)
 
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
-| Company name | نام شرکت | ✓ | Text | |
+| Company name | نام شرکت | | Shown only | Set by the system administrator; not editable here |
 | Efficiency / effectiveness split | نسبت کارایی / اثربخشی | ✓ | Default 50 / 50; any split totalling 100 (e.g. 75 / 25) | 75 / 25 while job descriptions are incomplete |
-| Evaluation frequency | دفعات ارزیابی | ✓ | Once a year / every 6 months / every 3 months (seasonal) / every month; default every 6 months | Sets the evaluation periods: the year (Farvardin–Esfand), the two halves, the four seasons, or each month; a change applies from the next period |
+| Evaluation frequency | دفعات ارزیابی | | Shown only | Set by the system administrator; to change it, contact the administrator |
 | Languages | زبان‌ها | ✓ | فارسی, English | |
 
 ## 3. Staff (HR / CEO)
@@ -122,7 +122,7 @@ updated, not added again; new departments are created; a supervisor can be a row
 |---|---|
 | Employee (کارمند) | See their own results |
 | Manager / supervisor (مدیر / سرپرست) | Score the people they are a scorer for; notified of scores still missing; see their team's reports |
-| HR (منابع انسانی) | Staff and their scorers, users, factors, periods and settings; notified each time a scorer completes a person's scoring, and of whatever needs following up; not the board's decisions |
+| HR (منابع انسانی) | Staff and their scorers, users, factors, periods and the efficiency / effectiveness split; notified each time a scorer completes a person's scoring, and of whatever needs following up; not the board's decisions |
 | CEO / board (مدیرعامل / هیئت‌مدیره) | Everything HR can do |
 
 **My account**: current password ✓, new password ✓ (8+).

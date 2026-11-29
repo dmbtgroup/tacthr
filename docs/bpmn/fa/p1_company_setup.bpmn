@@ -23,7 +23,7 @@
     <bpmn:userTask id="p1_company_setup_t1" name="ایجاد شرکت: نام، نشانی ورود، حالت و دفعات ارزیابی، زبان‌ها، نخستین کاربر منابع انسانی"><bpmn:incoming>p1_company_setup_f0</bpmn:incoming><bpmn:outgoing>p1_company_setup_f1</bpmn:outgoing></bpmn:userTask>
     <bpmn:serviceTask id="p1_company_setup_s1" name="ایجاد شرکت با شاخص‌های پیش‌فرض و حساب منابع انسانی"><bpmn:incoming>p1_company_setup_f1</bpmn:incoming><bpmn:outgoing>p1_company_setup_f2</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:manualTask id="p1_company_setup_t2" name="ارسال نشانی ورود و رمز عبور به منابع انسانی"><bpmn:incoming>p1_company_setup_f2</bpmn:incoming><bpmn:outgoing>p1_company_setup_f3</bpmn:outgoing></bpmn:manualTask>
-    <bpmn:userTask id="p1_company_setup_t3" name="ورود، تغییر رمز عبور، بررسی تنظیمات و زبان‌ها"><bpmn:incoming>p1_company_setup_f3</bpmn:incoming><bpmn:outgoing>p1_company_setup_f4</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="p1_company_setup_t3" name="ورود، تغییر رمز عبور، بررسی نسبت کارایی به اثربخشی و زبان‌ها"><bpmn:incoming>p1_company_setup_f3</bpmn:incoming><bpmn:outgoing>p1_company_setup_f4</bpmn:outgoing></bpmn:userTask>
     <bpmn:endEvent id="p1_company_setup_e" name="شرکت آماده است"><bpmn:incoming>p1_company_setup_f4</bpmn:incoming></bpmn:endEvent>
     <bpmn:sequenceFlow id="p1_company_setup_f0" sourceRef="p1_company_setup_s" targetRef="p1_company_setup_t1" />
     <bpmn:sequenceFlow id="p1_company_setup_f1" sourceRef="p1_company_setup_t1" targetRef="p1_company_setup_s1" />

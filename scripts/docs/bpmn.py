@@ -180,7 +180,7 @@ process(
         ("t1", "user", "Create the company: name, sign-in address, evaluation mode and frequency, languages, first HR user", "pa", 1, 0),
         ("s1", "service", "Create the company with the default factors and the HR sign-in", "sys", 2, 0),
         ("t2", "manual", "Send HR the sign-in address and password", "pa", 3, 0),
-        ("t3", "user", "Sign in, change the password, check settings and languages", "hr", 4, 0),
+        ("t3", "user", "Sign in, change the password, check the efficiency / effectiveness split and languages", "hr", 4, 0),
         ("e", "end", "Company ready", "hr", 5, 0),
     ],
     [("s", "t1", ""), ("t1", "s1", ""), ("s1", "t2", ""), ("t2", "t3", ""), ("t3", "e", "")],

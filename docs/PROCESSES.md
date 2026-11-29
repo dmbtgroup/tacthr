@@ -37,7 +37,7 @@ The fields entered at each step are listed in [Data entry, page by page](DATA-EN
    the first user, who gets the HR role.
 2. The system creates the company with the instruction's default factors and the HR sign-in.
 3. The administrator sends HR the sign-in address and password.
-4. HR signs in, changes the password and checks the settings and languages.
+4. HR signs in, changes the password and checks the efficiency / effectiveness split and languages.
 
 ## 2. Staff and user accounts
 ![Process 2](bpmn/p2_staff_and_users.png)

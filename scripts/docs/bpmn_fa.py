@@ -26,7 +26,7 @@ FA = {
     "Demo company?": "شرکت نمایشی؟",
     "Fill with made-up staff, evaluations and salaries": "بارگذاری پرسنل، ارزیابی‌ها و حقوق نمایشی",
     "Send HR the sign-in address and password": "ارسال نشانی ورود و رمز عبور به منابع انسانی",
-    "Sign in, change the password, check settings and languages": "ورود، تغییر رمز عبور، بررسی تنظیمات و زبان‌ها",
+    "Sign in, change the password, check the efficiency / effectiveness split and languages": "ورود، تغییر رمز عبور، بررسی نسبت کارایی به اثربخشی و زبان‌ها",
     "Company ready": "شرکت آماده است",
     # Process 2
     "New staff or yearly update": "پرسنل جدید یا به‌روزرسانی سالانه",
