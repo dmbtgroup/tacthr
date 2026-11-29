@@ -91,7 +91,9 @@ const DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 function make(lang) {
   const fa = lang === "fa";
   const L = (en, f) => (fa ? f : en);
-  const d = (s) => (fa ? String(s).replace(/[0-9]/g, (c) => DIGITS[c]) : String(s));
+  const d = (s) => (fa ? String(s).replace(/[0-9]/g, (c) => DIGITS[c]).replace(/\./g, "٫") : String(s));
+  const pts = (w, sc) => d(Math.round(w * sc * 20) / 100);
+  const of = (p, t) => `${d(p)} ${L("of", "از")} ${d(t)} (${d(Math.round((p / t) * 1000) / 10)}٪)`;
   const R = `<span class="req">*</span>`;
   const field = (lab, val, { req = false, ph = false, sel = false, locked = false, cls = "" } = {}) =>
     `<div class="${cls}"><label>${lab}${req ? " " + R : ""}</label><div class="in${ph ? " ph" : ""}${sel ? " sel" : ""}${locked ? " locked" : ""}">${val}</div></div>`;
@@ -124,8 +126,8 @@ function make(lang) {
     ? [["نظم و انضباط", "رعایت 5S، نظم و انضباط و پاکیزگی محیط کار و وسایل مورد استفاده", 3], ["مدیریت زمان", "وقت‌شناسی، ارزش نهادن به وقت خود و دیگران", 3], ["رعایت قوانین و مقررات", "آگاهی از مقررات و قوانین سازمان و التزام به مصوبات مدیریت", 7], ["تعادل رفتاری", "حسن خلق و رفتار پسندیده، دوری از تنش و حاشیه", 5], ["همدلی و وفاداری به سازمان و تعهد سازمانی", "وفاداری و پایبندی به حضور بلندمدت در سازمان", 8], ["همکاری گروهی", "مشارکت در کارهای تیمی و روحیه تعامل و همکاری", 5], ["تمرکز و دقت", "توجه به جزئیات، عدم فراموشی", 3], ["وظیفه‌شناسی، مسئولیت‌پذیری و پیگیری امور محوله", "قبول مسئولیت و پایبندی به آن", 9], ["سرعت عمل (راندمان)", "تناسب حجم کار با زمان صرف‌شده", 7], ["خلاقیت و ابتکار و مشارکت در نظام پیشنهادات", "ارائه نظرات و پیشنهادات سازنده", 1], ["رضایت مراجعین و همکاران", "برخورد مناسب و برانگیختن احساس خوب در افراد مقابل", 3], ["آموزش‌پذیری و آموزش به دیگران", "اشتیاق برای آموزش و راهنمایی همکاران", 6]]
     : [["Order and discipline", "Following 5S; order and cleanliness of the workplace", 3], ["Time management", "Punctuality; valuing one's own and others' time", 3], ["Following rules and regulations", "Knowing the rules and keeping to management's decisions", 7], ["Behavioural balance", "Good manners; avoiding tension and side issues", 5], ["Loyalty and commitment to the organization", "Loyalty and long-term presence", 8], ["Teamwork", "Taking part in teamwork; cooperation", 5], ["Focus and accuracy", "Attention to detail; not forgetting", 3], ["Conscientiousness and follow-through", "Accepting and keeping to responsibility", 9], ["Speed of work (output)", "Workload in proportion to time spent", 7], ["Creativity and suggestions", "Constructive, useful and innovative ideas", 1], ["Satisfaction of clients and colleagues", "Treating others well", 3], ["Learning and teaching others", "Eagerness to teach and guide colleagues", 6]];
   const EFC = fa
-    ? [["تحقق نتیجه", "میزان دستیابی به اهداف و خروجی‌های مورد انتظار", 3], ["تحقق انتظارات کلیدی", "برآورده‌سازی انتظارات کلیدی تعریف‌شده برای نقش", 3], ["تأثیرگذاری", "اثرگذاری بر فرآیندها، تیم یا اهداف کلان", 2], ["کیفیت نتیجه", "دقت، استاندارد و کیفیت خروجی‌ها", 2]]
-    : [["Achieving results", "Reaching the expected goals and outputs", 3], ["Meeting key expectations", "Meeting the key expectations of the role", 3], ["Impact", "Effect on processes, the team or broader goals", 2], ["Quality of results", "Accuracy, standard and quality of what is delivered", 2]];
+    ? [["تحقق نتیجه", "میزان دستیابی به اهداف و خروجی‌های مورد انتظار", 12], ["تحقق انتظارات کلیدی", "برآورده‌سازی انتظارات کلیدی تعریف‌شده برای نقش", 10], ["تأثیرگذاری", "اثرگذاری بر فرآیندها، تیم یا اهداف کلان", 10], ["کیفیت نتیجه", "دقت، استاندارد و کیفیت خروجی‌ها", 8]]
+    : [["Achieving results", "Reaching the expected goals and outputs", 12], ["Meeting key expectations", "Meeting the key expectations of the role", 10], ["Impact", "Effect on processes, the team or broader goals", 10], ["Quality of results", "Accuracy, standard and quality of what is delivered", 8]];
   const SCALE = fa
     ? [["۱", "محقق نشده"], ["۲", "ضعیف"], ["۳", "قابل قبول"], ["۴", "خوب"], ["۵", "خیلی خوب"]]
     : [["1", "Not achieved"], ["2", "Weak"], ["3", "Acceptable"], ["4", "Good"], ["5", "Excellent"]];
@@ -181,26 +183,28 @@ function make(lang) {
     "5-factors-a": shell("factors", `<div class="row between"><div><h1>${L("Factors", "شاخص‌ها")}</h1><div class="sub">${L("Mode A: the organization's own factors", "حالت الف: شاخص‌های اختصاصی سازمان")}</div></div><span class="btn p">${L("Save", "ذخیره")}</span></div>
       ${[[L("Efficiency factors", "شاخص‌های کارایی"), EFF.slice(0, 4)], [L("Effectiveness factors", "شاخص‌های اثربخشی"), EFC]].map(([t, rows]) => `<div class="card"><div class="row between"><h2>${t}</h2><span class="btn">+ ${L("Add a factor", "افزودن شاخص")}</span></div>
       <table><tr><th>${L("Factor", "شاخص")} ${R}</th><th>${L("Description", "شرح")}</th><th style="width:90px">${L("Weight", "وزن")} ${R}</th><th style="width:30px"></th></tr>
-      ${rows.map(([n, ds, w]) => `<tr><td><div class="in">${n}</div></td><td><div class="in">${ds}</div></td><td><div class="in w">${d(w)}</div></td><td>${bin}</td></tr>`).join("")}</table></div>`).join("")}
+      ${rows.map(([n, ds, w]) => `<tr><td><div class="in">${n}</div></td><td><div class="in">${ds}</div></td><td><div class="in w">${d(w)}</div></td><td>${bin}</td></tr>`).join("")}
+      <tr><td><b>${L("Total", "جمع")}</b></td><td></td><td style="text-align:center"><b>${d(rows.reduce((a, r) => a + r[2], 0))}</b></td><td></td></tr></table></div>`).join("")}
       <div class="card"><label>${L("Efficiency / effectiveness split", "نسبت کارایی / اثربخشی")} ${R}</label><div class="row"><div class="in w">${d(50)}</div>/<div class="in w">${d(50)}</div></div></div>`),
     "5-factors-b": shell("factors", `<div class="row between"><div><h1>${L("Factors", "شاخص‌ها")}</h1><div class="sub">${L("Mode B: the standard factors", "حالت ب: شاخص‌های استاندارد")}</div></div><div class="row"><span class="btn">${L("Restore defaults", "بازگرداندن پیش‌فرض‌ها")}</span><span class="btn p">${L("Save", "ذخیره")}</span></div></div>
       <div class="grid g2" style="align-items:start"><div class="card"><h2>${L("The 12 efficiency factors", "۱۲ شاخص کارایی")}</h2><table><tr><th>${L("Factor", "شاخص")}</th><th style="width:80px">${L("Weight", "وزن")} ${R}</th></tr>
       ${EFF.map(([n, , w]) => `<tr><td><span class="row" style="gap:6px">${lock}${n}</span></td><td><div class="in w">${d(w)}</div></td></tr>`).join("")}
       <tr><td><b>${L("Total", "جمع")}</b></td><td style="text-align:center"><b>${d(60)}</b></td></tr></table></div>
       <div><div class="card"><h2>${L("The 4 effectiveness factors", "۴ شاخص اثربخشی")}</h2><table><tr><th>${L("Factor", "شاخص")}</th><th style="width:80px">${L("Weight", "وزن")} ${R}</th></tr>
-      ${EFC.map(([n, , w]) => `<tr><td><span class="row" style="gap:6px">${lock}${n}</span></td><td><div class="in w">${d(w)}</div></td></tr>`).join("")}</table></div>
+      ${EFC.map(([n, , w]) => `<tr><td><span class="row" style="gap:6px">${lock}${n}</span></td><td><div class="in w">${d(w)}</div></td></tr>`).join("")}
+      <tr><td><b>${L("Total", "جمع")}</b></td><td style="text-align:center"><b>${d(40)}</b></td></tr></table></div>
       <div class="card"><label>${L("Efficiency / effectiveness split", "نسبت کارایی / اثربخشی")} ${R}</label><div class="row"><div class="in w">${d(50)}</div>/<div class="in w">${d(50)}</div></div></div></div></div>`),
     "6-open": shell("evaluations", `<div class="row between"><h1>${L("Evaluations", "ارزیابی‌ها")}</h1><span class="btn p">${L("Open a half-year", "باز کردن نیم‌سال")}</span></div><div class="card" style="height:260px;margin-top:14px"></div>` +
       modal(L("Open a half-year", "باز کردن نیم‌سال"), `<div class="grid" style="max-width:360px">${field(L("Half-year", "نیم‌سال"), half, { req: true, sel: true })}</div>`, L("Open", "باز کردن"))),
     "6-scoring": shell("evaluations", `<div class="row between"><div><div class="muted">${half}</div><h1>${P(2)}</h1><div class="sub">${people[2][2]} · ${people[2][3]} · ${L("Supervisor", "سرپرست")}: ${P(1)}</div></div>
       <div style="text-align:end"><span class="badge">${L("Scoring", "در حال امتیازدهی")}</span><div class="muted" style="margin-top:6px">${L("Deadline", "مهلت")}: ${fa ? "۱۴۰۵/۰۷/۲۰" : "2026-10-12"}</div></div></div>
-      <div class="card"><h2>${L("Efficiency", "کارایی")}</h2><table><tr><th>${L("Factor", "شاخص")}</th><th style="width:60px">${L("Weight", "وزن")}</th><th style="width:560px">${L("Score", "امتیاز")} ${R}</th></tr>
-      ${EFF.slice(0, 4).map(([n, ds, w], i) => `<tr><td><b>${n}</b><div class="muted" style="font-size:11px">${ds}</div></td><td>${d(w)}</td><td>${scale([4, 3, 5, 4][i])}</td></tr>`).join("")}
-      <tr><td colspan="3" class="muted">… ${L("and the other 8 efficiency factors", "و ۸ شاخص کارایی دیگر")}</td></tr></table></div>
-      <div class="card"><h2>${L("Effectiveness", "اثربخشی")}</h2><table><tr><th>${L("Factor", "شاخص")}</th><th style="width:60px">${L("Weight", "وزن")}</th><th style="width:560px">${L("Score", "امتیاز")} ${R}</th></tr>
-      ${EFC.map(([n, ds, w], i) => `<tr><td><b>${n}</b><div class="muted" style="font-size:11px">${ds}</div></td><td>${d(w)}</td><td>${scale([4, 4, 3, 5][i])}</td></tr>`).join("")}</table></div>
+      ${[[L("Efficiency", "کارایی"), EFF.slice(0, 4), [4, 4, 4, 3], 60, 45, L("and the other 8 efficiency factors", "و ۸ شاخص کارایی دیگر")], [L("Effectiveness", "اثربخشی"), EFC, [4, 5, 3, 4], 40, 32, ""]].map(([t, rows, sc, tw, tp, more]) => `
+      <div class="card"><h2>${t}</h2><table><tr><th>${L("Factor", "شاخص")}</th><th style="width:56px">${L("Weight", "وزن")}</th><th style="width:540px">${L("Score", "امتیاز")} ${R}</th><th style="width:110px;text-align:center">${L("Points", "امتیاز کسب‌شده")}</th></tr>
+      ${rows.map(([n, ds, w], i) => `<tr><td><b>${n}</b><div class="muted" style="font-size:11px">${ds}</div></td><td>${d(w)}</td><td>${scale(sc[i])}</td><td style="text-align:center">${pts(w, sc[i])} ${L("of", "از")} ${d(w)}</td></tr>`).join("")}
+      ${more ? `<tr><td colspan="4" class="muted">… ${more}</td></tr>` : ""}
+      <tr><td><b>${L("Total", "جمع")}</b></td><td><b>${d(tw)}</b></td><td></td><td style="text-align:center;white-space:nowrap"><b>${of(tp, tw)}</b></td></tr></table></div>`).join("")}
       <div class="card">${field(L("Notes", "توضیحات"), "&nbsp;")}
-      <div class="row between" style="margin-top:14px"><div class="row" style="gap:42px"><div class="stat">${L("Efficiency", "کارایی")}<b>${d(78)}٪</b></div><div class="stat">${L("Effectiveness", "اثربخشی")}<b>${d(82)}٪</b></div><div class="stat">${L("Total", "کل")}<b>${d(80)}٪</b></div></div>
+      <div class="row between" style="margin-top:14px"><div class="row" style="gap:42px"><div class="stat">${L("Efficiency", "کارایی")}<b>${of(45, 60)}</b></div><div class="stat">${L("Effectiveness", "اثربخشی")}<b>${of(32, 40)}</b></div><div class="stat">${L("Total (50 / 50)", "کل (۵۰/۵۰)")}<b>${d(77.5)}٪</b></div></div>
       <div class="row"><span class="btn">${L("Save", "ذخیره")}</span><span class="btn p">${L("Complete", "تکمیل")}</span></div></div></div>`, { who: P(1), menu: menuHR.filter(([k]) => ["home", "evaluations", "reports"].includes(k)) }),
   };
 }

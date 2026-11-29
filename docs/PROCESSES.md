@@ -67,7 +67,7 @@ Following specification v1.1:
   adjusts their weights (1 to 9, or 0). Effectiveness uses either the 4 standard factors (achieving
   results, key expectations, impact, quality of results), weighted.
 - In both modes HR sets the efficiency / effectiveness split (default 50 / 50, e.g. 75 / 25), and the
-  system normalizes the weights.
+  system shows the total of each group's weights.
 
 The factors are reviewed every year. Each half-year keeps its own copy, so later changes never alter it.
 

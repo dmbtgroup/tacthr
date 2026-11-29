@@ -131,9 +131,9 @@ Process 3. Fields depend on the evaluation mode.
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
 | Efficiency factor | شاخص کارایی | ✓ | Text; as many as needed | |
-| Its weight | وزن | ✓ | Whole number 1-10, or 0 to switch it off | Normalized automatically |
+| Its weight | وزن | ✓ | Whole number 1-10, or 0 to switch it off | The total is shown under the list |
 | Effectiveness factor | شاخص اثربخشی | ✓ | Text, from the job descriptions; as many as needed | |
-| Its weight | وزن | ✓ | Whole number 1-10, or 0 | Normalized within effectiveness |
+| Its weight | وزن | ✓ | Whole number 1-10, or 0 | The total is shown under the list |
 | Description | شرح | | Text | Shown under the factor on the scoring form |
 
 ### Mode B: the standard factors
@@ -141,8 +141,8 @@ Process 3. Fields depend on the evaluation mode.
 
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
-| Weight of each of the 12 efficiency factors | وزن | ✓ | Whole number 1-9, or 0 to leave it out | Titles locked; default weights total 60 (fixed total of 60, or normalized) |
-| Weight of each of the 4 effectiveness factors | وزن | ✓ | Whole number, or 0 to leave it out | Achieving results, key expectations, impact, quality of results; normalized |
+| Weight of each of the 12 efficiency factors | وزن | ✓ | Whole number 1-9, or 0 to leave it out | Titles locked; default weights total 60; the total is shown |
+| Weight of each of the 4 effectiveness factors | وزن | ✓ | Whole number, or 0 to leave it out | Achieving results, key expectations, impact, quality of results; the total is shown |
 
 **Restore defaults** puts back the instruction's factors and weights. A half-year already open keeps its
 own copy.
@@ -164,7 +164,9 @@ own copy.
 | Score per effectiveness factor | امتیاز | ✓ to send | 1-5, each option with its description | |
 | Notes | توضیحات | | Text | |
 
-Shown as you score: the efficiency score, the effectiveness score and the total, each 0-100 %. **Save**
+Shown as you score: each factor's points (weight × score ÷ 5), the efficiency and effectiveness scores as
+points out of the total weight with the percentage in brackets, e.g. 45 of 60 (75 %), and the total score
+(specification, section 4.3). **Save**
 keeps a draft; **Complete** needs every score and notifies HR. No approval follows. The person's
 result is the average of the scorers who completed their scoring by the deadline, factor by factor; the
 supervisor's score alone is enough.

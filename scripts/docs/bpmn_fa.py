@@ -67,7 +67,7 @@ FA = {
     "Adjust the 12 weights 1-9 (0 leaves a factor out)": "تنظیم وزن ۱۲ شاخص، ۱ تا ۹ (صفر = حذف از محاسبه)",
     "Weight the 4 standard factors: results, key expectations, impact, quality": "وزن‌دهی ۴ شاخص استاندارد: تحقق نتیجه، انتظارات کلیدی، تأثیرگذاری، کیفیت",
     "Set the efficiency / effectiveness split (default 50/50, e.g. 75/25)": "تعیین نسبت کارایی به اثربخشی (پیش‌فرض ۵۰/۵۰، مثلاً ۷۵/۲۵)",
-    "Normalize the weights; check every group": "نسبی‌سازی وزن‌ها و بررسی هر گروه",
+    "Show each group's total weight; check every group": "نمایش جمع وزن‌های هر گروه و بررسی هر گروه",
     "Factors ready for the next half-year": "شاخص‌ها برای نیم‌سال بعد آماده است",
     # Process 4
     "Half-year ends (31 Shahrivar / end of Esfand)": "پایان نیم‌سال (۳۱ شهریور / پایان اسفند)",

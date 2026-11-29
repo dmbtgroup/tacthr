@@ -20,12 +20,12 @@ For organizations with their own factors and written job descriptions.
 
 **Efficiency factors**
 1. The user enters the factors: how many, and each one's title.
-2. Each factor gets a weight from **1 to 10**, or **0** to switch it off. The system **normalizes** the
-   weights automatically (each weight ÷ the total).
+2. Each factor gets a weight from **1 to 10**, or **0** to switch it off. The total of the weights is shown
+   under the list.
 
 **Effectiveness factors**
 1. The user enters the factors, usually taken from the job descriptions: how many, and each title.
-2. Each gets a weight from **1 to 10** (or **0**), normalized automatically within effectiveness.
+2. Each gets a weight from **1 to 10** (or **0**); the total of the weights is shown under the list.
 
 ## 3. Mode B: the program's standard factors
 For organizations without written job descriptions or predefined efficiency factors.
@@ -34,8 +34,8 @@ For organizations without written job descriptions or predefined efficiency fact
 - Loaded by default.
 - **Titles are locked**: the user can't rename or remove them.
 - The user only sets each factor's weight: **1 to 9** as in the instruction, or **0** to leave the factor
-  out of the calculation. The workbook's default weights total **60**; the system must support either
-  keeping the fixed total of 60 or normalizing the weights automatically.
+  out of the calculation. The default weights total **60**. The total is always shown, and any total
+  works, since each score is counted out of the total weight (section 4.3).
 
 | # | Factor (locked) | Description (from the instruction) | Default weight |
 |---|---|---|---|
@@ -54,7 +54,8 @@ For organizations without written job descriptions or predefined efficiency fact
 | | **Total** | | **60** |
 
 ### 3.2 Effectiveness in mode B: the 4 standard factors
-The user can change the weights between them, including setting one to 0:
+The user can change the weights between them, including setting one to 0; the total of the weights is
+shown:
 
 1. **تحقق نتیجه (achieving results):** how far the person reaches the expected goals and outputs.
 2. **تحقق انتظارات کلیدی (meeting key expectations):** how far the key expectations defined for the role are met.
@@ -81,12 +82,61 @@ its description**:
 | 2 | ضعیف / کمتر از انتظار (weak) | The factor partly achieved; needs real improvement |
 | 1 | محقق نشده (not achieved) | Not achieved, or far below the minimum standard |
 
-### 4.3 Calculation and required outputs
-For each person the system calculates and shows three separate results, as a percentage from 0 to 100:
-1. **Efficiency score:** Σ (each efficiency factor's score × its normalized weight).
-2. **Effectiveness score:** Σ (each effectiveness factor's score × its normalized weight).
-3. **Total performance score:** efficiency × efficiency share + effectiveness × effectiveness share
-   (e.g. 50 / 50 or 75 / 25), reported from 0 to 100 %.
+### 4.3 Calculating the scores
+Each factor has a weight. The score chosen on the form, 1 to 5, says what share of that weight the person
+earns: the score ÷ 5.
+
+| Score | Level | Share of the weight |
+|---|---|---|
+| 5 | Excellent | 100 % |
+| 4 | Good | 80 % |
+| 3 | Acceptable | 60 % |
+| 2 | Weak | 40 % |
+| 1 | Not achieved | 20 % |
+
+1. **Points on a factor** = weight × score ÷ 5. For example, a factor with weight 8 scored *good* (4) earns
+   80 % of its weight: 8 × 4 ÷ 5 = **6.4 of 8**.
+2. **Efficiency score** = the points on all the efficiency factors added up, out of the total of their
+   weights. It is shown as points out of the total, with the percentage in brackets, e.g.
+   **45 of 60 (75 %)**.
+3. **Effectiveness score** = the same for the effectiveness factors, e.g. **32 of 40 (80 %)**.
+4. **Total performance score** = efficiency % × efficiency share + effectiveness % × effectiveness share.
+   With a 50 / 50 split: 75 × 50 % + 80 × 50 % = **77.5 %**. (With 75 / 25 it would be
+   75 × 75 % + 80 × 25 % = 76.25 %.)
+5. **More than one scorer:** each factor's score is first the average of the scorers' scores; for example
+   4 and 3 give 3.5, which is 70 % of the weight. The calculation then goes on as above.
+6. A factor weighted 0 is left out: it adds nothing to the points or to the total weight.
+
+**Worked example: efficiency** (the 12 standard factors with their default weights)
+
+| # | Factor | Weight | Score | Share of the weight | Points |
+|---|---|---|---|---|---|
+| 1 | Order and discipline | 3 | 4 (good) | 80 % | 2.4 |
+| 2 | Time management | 3 | 4 (good) | 80 % | 2.4 |
+| 3 | Following rules and regulations | 7 | 4 (good) | 80 % | 5.6 |
+| 4 | Behavioural balance | 5 | 3 (acceptable) | 60 % | 3 |
+| 5 | Loyalty and commitment to the organization | 8 | 4 (good) | 80 % | 6.4 |
+| 6 | Teamwork | 5 | 4 (good) | 80 % | 4 |
+| 7 | Focus and accuracy | 3 | 3 (acceptable) | 60 % | 1.8 |
+| 8 | Conscientiousness and follow-through | 9 | 4 (good) | 80 % | 7.2 |
+| 9 | Speed of work (output) | 7 | 3 (acceptable) | 60 % | 4.2 |
+| 10 | Creativity and suggestions | 1 | 4 (good) | 80 % | 0.8 |
+| 11 | Satisfaction of clients and colleagues | 3 | 4 (good) | 80 % | 2.4 |
+| 12 | Learning and teaching others | 6 | 4 (good) | 80 % | 4.8 |
+| | **Total** | **60** | | | **45 of 60 (75 %)** |
+
+**Worked example: effectiveness** (the 4 standard factors, weights 12, 10, 10 and 8)
+
+| # | Factor | Weight | Score | Share of the weight | Points |
+|---|---|---|---|---|---|
+| 1 | Achieving results | 12 | 4 (good) | 80 % | 9.6 |
+| 2 | Meeting key expectations | 10 | 5 (excellent) | 100 % | 10 |
+| 3 | Impact | 10 | 3 (acceptable) | 60 % | 6 |
+| 4 | Quality of results | 8 | 4 (good) | 80 % | 6.4 |
+| | **Total** | **40** | | | **32 of 40 (80 %)** |
+
+**Result** (split 50 / 50): efficiency **45 of 60 (75 %)**, effectiveness **32 of 40 (80 %)**, total
+75 × 50 % + 80 × 50 % = **77.5 %**.
 
 ## 5. The organization's rules
 - **Who is evaluated:** full-time staff with at least **3 months'** service; the system must filter out
@@ -105,19 +155,20 @@ For each person the system calculates and shows three separate results, as a per
 |---|---|---|
 | Efficiency factors | Number and titles entered by the user | The 12 fixed factors (titles locked) |
 | Effectiveness factors | Number and titles from the job descriptions | The 4 standard factors |
-| Factor weights | 1–10 by the user, normalized; 0 allowed | Weights on the fixed factors (default total 60); 0 allowed |
+| Factor weights | 1–10 by the user; 0 allowed; total shown | Weights on the fixed factors (default total 60); 0 allowed; total shown |
 | Efficiency / effectiveness split | 50 / 50 or the user's own | 50 / 50 or the user's own (e.g. 75 / 25 without job descriptions) |
-| Result | Total = efficiency × % efficiency + effectiveness × % effectiveness | The same, from 0 to 100 % |
+| Result | Efficiency and effectiveness as points out of their total weight (with %); total = efficiency % × efficiency share + effectiveness % × effectiveness share | The same |
 
 ## 7. Process flow
 **Mode A**
 1. Enter the number and titles of the efficiency factors.
-2. Weight each efficiency factor (1–10, or 0), normalized.
+2. Weight each efficiency factor (1–10, or 0); the total is shown.
 3. Enter the number and titles of the effectiveness factors (from the job descriptions).
-4. Weight each effectiveness factor (1–10, or 0), normalized.
+4. Weight each effectiveness factor (1–10, or 0); the total is shown.
 5. Set the efficiency / effectiveness split (50 / 50 or custom).
 6. Enter the people and score each on the 5-point scale, with the level descriptions shown.
-7. Output: efficiency score, effectiveness score and total performance score.
+7. Output: efficiency and effectiveness scores as points out of the total weight (with the percentage),
+   and the total performance score (section 4.3).
 
 **Mode B**
 1. Load the 12 fixed efficiency factors (titles locked).
@@ -125,16 +176,8 @@ For each person the system calculates and shows three separate results, as a per
 3. Effectiveness with the 4 standard factors.
 4. Weight the 4 effectiveness factors and set the efficiency / effectiveness split.
 5. Enter the eligible people (3 months' service or more) and score each 1 to 5, with the level descriptions shown.
-6. Output: efficiency score, effectiveness score and total performance score.
-
-## Questions to settle
-1. **Turning 1–5 into a percentage.** v1.1 asks for 0–100 % scores but scores from 1 to 5. Is 5 = 100 %
-   and 1 = 20 % (score ÷ 5), or 1 = 0 % and 5 = 100 % ((score − 1) ÷ 4)?
-2. **The department method** (shared factors plus each department's own, out of 650). v1.1
-   doesn't mention it. Keep it as a third option, fold it into mode A (department factors as the
-   organization's own), or drop it?
-3. **Mode B weights.** Keep the rule that weights total exactly 60, or always normalize (so any total
-   works)? v1.1 asks for both to be possible: is it a per-company choice?
+6. Output: efficiency and effectiveness scores as points out of the total weight (with the percentage),
+   and the total performance score (section 4.3).
 
 <!-- status: kept in the repository, left out of the PDF until the procedures are final -->
 ## Differences from the app today (internal)
@@ -145,11 +188,11 @@ What the app does now (performance part; salary and bonus are outside this spec)
 | Modes | A (own factors) or B (standard) | "Shared factors, out of 100" (close to B) and "Shared and department factors, out of 650" (WI1202, not in v1.1) |
 | Own factors (mode A) | Any number of efficiency and effectiveness factors, entered by the organization | Factors can be added and edited, but effectiveness factors exist only per department in the out-of-650 method |
 | Standard factor titles | Locked | Editable, and factors can be deleted |
-| Weights | 1–10 (A) or 1–9 (B); **0 switches a factor off**; normalized automatically, or fixed total 60 in B | 1–9 (or 1–20 in the out-of-650 method); 0 not allowed; totals must be exactly 60 (or 65 + 65) |
+| Weights | 1–10 (A) or 1–9 (B); **0 switches a factor off**; total shown; scores counted out of the total weight | 1–9 (or 1–20 in the out-of-650 method); 0 not allowed; totals must be exactly 60 (or 65 + 65) |
 | Effectiveness in B | 4 standard factors, weighted | Only a 0–25 band score (to be removed) |
 | Efficiency / effectiveness split | Default 50 / 50; any custom split | 75 / 25 or 50 / 50; default 75 / 25 |
 | Score scale | **1 to 5**, each option with its description on the form | 0 to 5, no descriptions |
-| Scores | Each score shown separately as 0–100 %, total as the weighted mix | Efficiency out of 75 (or its share), effectiveness out of 25, total out of 100 (or out of 650) |
+| Scores | Points out of the total weight (with %), total as the weighted mix (section 4.3) | Efficiency out of 75 (or its share), effectiveness out of 25, total out of 100 (or out of 650) |
 | Eligibility, half-years, 20-day deadline, two halves under 50 % | As in section 5 | Already done |
 | Scorers and approval | Up to 3 scorers per person, averaged; no approval, HR notified | One scorer (the supervisor), then unit manager and board approval |
 

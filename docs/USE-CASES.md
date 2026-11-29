@@ -132,7 +132,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Goal | Decide what people are scored on, and how much each counts |
 | Trigger | Before the first half-year, and at the yearly review |
 | Preconditions | The company's evaluation mode is set |
-| Main steps | 1. Mode A: HR enters the efficiency factors and the effectiveness factors (from the job descriptions) and weights each 1-10.<br>2. Mode B: the system loads the 12 standard efficiency factors and the 4 standard effectiveness factors; HR adjusts their weights.<br>3. HR sets the efficiency / effectiveness split (default 50 / 50).<br>4. The system normalizes the weights and checks every group. |
+| Main steps | 1. Mode A: HR enters the efficiency factors and the effectiveness factors (from the job descriptions) and weights each 1-10.<br>2. Mode B: the system loads the 12 standard efficiency factors and the 4 standard effectiveness factors; HR adjusts their weights.<br>3. HR sets the efficiency / effectiveness split (default 50 / 50).<br>4. The system shows each group's total weight and checks every group. |
 | Alternatives and exceptions | A weight of 0 leaves a factor out. A group with no factor weighted: refused. **Restore defaults** puts back the instruction's factors. |
 | Result | Factors ready for the next half-year; a half-year already open keeps its own copy |
 | Process / page | Process 3 (Setting up the evaluation factors) · Data entry, section 5 (Factors) |
@@ -180,7 +180,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Goal | Turn the scorers' scores into the person's result |
 | Trigger | All the person's scorers are done, or the deadline has passed |
 | Preconditions | The supervisor's scoring is complete |
-| Main steps | 1. For each factor, the system averages the scores of the scorers who completed.<br>2. It calculates the efficiency score, the effectiveness score and the total, each 0-100 %.<br>3. It checks for poor performance (UC-15). |
+| Main steps | 1. For each factor, the system averages the scores of the scorers who completed.<br>2. It calculates each factor's points (weight × score ÷ 5), the efficiency and effectiveness scores as points out of the total weight with the percentage, and the total (specification, section 4.3).<br>3. It checks for poor performance (UC-15). |
 | Alternatives and exceptions | If one or both of the other scorers didn't score, the supervisor's score alone is used. Without the supervisor's score, no result: the supervisor and HR are notified (UC-12). |
 | Result | The person's result for the half-year; each scorer's own scores stay on record for HR |
 | Process / page | Process 4 (Half-year performance evaluation) |
