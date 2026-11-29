@@ -2,12 +2,12 @@
 
 A suggested price list, for discussion. The price depends on two things only: **how many staff** the
 company evaluates, and **how often** it evaluates them. Every plan includes every feature and any number
-of sign-ins. Prices are in US dollars, per month, before tax.
+of sign-ins. Prices are in US dollars, **per year**, paid once a year; tax is added.
 
 ![Pricing page](screens/en/7-pricing.png)
 
 ## 1. Sizes
-| Size | Staff evaluated |
+| Size | Staff |
 |---|---|
 | 1 | 1 to 50 |
 | 2 | 51 to 100 |
@@ -15,37 +15,37 @@ of sign-ins. Prices are in US dollars, per month, before tax.
 | 4 | 151 to 250 |
 | 5 | Over 250: priced with the company |
 
-The size follows the number of active staff in the evaluation. If the company grows into the next size,
-the new price applies from the following month.
+Staff means the active staff who have a personnel record in the system. If the company grows into the
+next size, the new price applies from the next subscription year.
 
 ## 2. How often staff are evaluated
-| Frequency | Evaluations a year | Price compared with every 6 months |
+| Frequency | Evaluations a year | Price compared with once a year |
 |---|---|---|
-| Once a year | 1 | × 0.8 |
-| Every 6 months (as in the instruction) | 2 | × 1 |
-| Every 3 months (seasonal) | 4 | × 1.3 |
-| Every month | 12 | × 1.8 |
+| Once a year | 1 | × 1 |
+| Every 6 months (as in the instruction) | 2 | × 1.25 |
+| Every 3 months (seasonal) | 4 | × 1.6 |
+| Every month | 12 | × 2.2 |
 
-More frequent evaluations cost more, but less than in proportion: four evaluations a year cost 1.3 times
-two, not twice as much.
+More frequent evaluations cost more, but less than in proportion: four evaluations a year cost 1.6 times
+one, not four times as much.
 
-## 3. Monthly prices (USD, before tax)
+## 3. Yearly prices (USD, before tax)
 | Staff | Once a year | Every 6 months | Every 3 months | Every month |
 |---|---|---|---|---|
-| 1 to 50 | $39 | **$49** | $64 | $88 |
-| 51 to 100 | $71 | **$89** | $116 | $160 |
-| 101 to 150 | $103 | **$129** | $168 | $232 |
-| 151 to 250 | $151 | **$189** | $246 | $340 |
+| 1 to 50 | **$490** | $610 | $780 | $1,080 |
+| 51 to 100 | **$880** | $1,100 | $1,410 | $1,940 |
+| 101 to 150 | **$1,270** | $1,590 | $2,040 | $2,800 |
+| 151 to 250 | **$1,860** | $2,330 | $2,980 | $4,100 |
 | Over 250 | Custom | Custom | Custom | Custom |
 
-Per person, at the top of each size and evaluating every 6 months: about **$0.98** (50 staff), **$0.89**
-(100), **$0.86** (150) and **$0.76** (250) a month. The larger the company, the less each person costs.
+Per person, at the top of each size and evaluating every 6 months: about **$12.20** (50 staff),
+**$11.00** (100), **$10.60** (150) and **$9.32** (250) a year. The larger the company, the less each
+person costs.
 
-## 4. Offers
-- **Launch price: 30 % off for the first 12 months** after sign-up. The regular price applies from
-  month 13.
-- **Paying yearly: 12 months for the price of 10.** Not combined with the launch price.
-- Month to month, no commitment.
+## 4. Payment and offers
+- **Paid once a year**, at the start of each subscription year.
+- **Launch price: 30 % off the first year.** The regular price applies from the second year.
+- Tax is added to the invoice.
 
 ## 5. Every plan includes
 - Any number of sign-ins: HR, the CEO, scorers, managers and staff.
@@ -61,18 +61,16 @@ Priced with the company. As a guide: the 151–250 price plus about 20 % for eve
 help setting up and importing the staff included.
 
 ## 7. Examples
-| Company | Staff | Frequency | Regular price | Launch price (−30 %) | First year |
-|---|---|---|---|---|---|
-| A | 40 | Every 6 months | $49 a month | $34.30 a month | 12 × $34.30 = **$411.60** |
-| B | 80 | Every 3 months | $116 a month | $81.20 a month | 12 × $81.20 = **$974.40** |
-| C | 200 | Every 6 months | $189 a month | $132.30 a month | 12 × $132.30 = **$1,587.60** |
+| Company | Staff | Frequency | Regular price a year | First year (−30 %) |
+|---|---|---|---|---|
+| A | 40 | Every 6 months | $610 | **$427** |
+| B | 80 | Every 3 months | $1,410 | **$987** |
+| C | 200 | Every 6 months | $2,330 | **$1,631** |
 
-From the second year, company A pays $49 a month, or $490 a year when paying yearly.
+From the second year, each company pays the regular price.
 
 ## 8. Questions
-- **Who counts as staff?** The active staff included in the evaluation. Scorers and HR who are not
-  evaluated themselves don't count.
-- **Can we change the frequency?** Yes, from the next period; the new price applies from the following month.
-- **When does billing start?** From the first month, at the launch price, month to month; there is
-  nothing to cancel if you stop.
-- **Are taxes included?** No. Prices are before tax; taxes are added to the invoice.
+- **Who counts as staff?** The active staff who have a personnel record in the system.
+- **Can we change the frequency?** Yes, by contacting the system administrator.
+- **When do we pay?** Once a year, at the start of each subscription year.
+- **Are taxes included?** No. Tax is added to the invoice.

@@ -211,23 +211,23 @@ function make(lang) {
     "7-pricing": pricing(),
   };
 
-  /** The suggested pricing page: sizes by staff count, priced for evaluations every 6 months. */
+  /** The suggested pricing page: sizes by staff count, yearly prices, shown for one evaluation a year. */
   function pricing() {
-    const money = (usd, rial) => (fa ? `${d(rial.toLocaleString("en-US")).replace(/,/g, "٬")} <small>ریال</small>` : `$${usd}`);
+    const money = (usd, rial) => (fa ? `${d(rial.toLocaleString("en-US")).replace(/,/g, "٬")} <small>تومان</small>` : `$${usd}`);
     const tiers = [
-      [L("1–50 staff", "۱ تا ۵۰ نفر"), 49, 25000000, L("$0.98", "۵۰۰٬۰۰۰ ریال"), L("at 50 staff", "در ۵۰ نفر")],
-      [L("51–100 staff", "۵۱ تا ۱۰۰ نفر"), 89, 45000000, L("$0.89", "۴۵۰٬۰۰۰ ریال"), L("at 100 staff", "در ۱۰۰ نفر")],
-      [L("101–150 staff", "۱۰۱ تا ۱۵۰ نفر"), 129, 65000000, L("$0.86", "۴۳۳٬۰۰۰ ریال"), L("at 150 staff", "در ۱۵۰ نفر")],
-      [L("151–250 staff", "۱۵۱ تا ۲۵۰ نفر"), 189, 95000000, L("$0.76", "۳۸۰٬۰۰۰ ریال"), L("at 250 staff", "در ۲۵۰ نفر")],
+      [L("1–50 staff", "۱ تا ۵۰ نفر"), "490", 25000000, L("$9.80", "۵۰۰٬۰۰۰ تومان"), L("at 50 staff", "در ۵۰ نفر")],
+      [L("51–100 staff", "۵۱ تا ۱۰۰ نفر"), "880", 45000000, L("$8.80", "۴۵۰٬۰۰۰ تومان"), L("at 100 staff", "در ۱۰۰ نفر")],
+      [L("101–150 staff", "۱۰۱ تا ۱۵۰ نفر"), "1,270", 65000000, L("$8.47", "۴۳۳٬۰۰۰ تومان"), L("at 150 staff", "در ۱۵۰ نفر")],
+      [L("151–250 staff", "۱۵۱ تا ۲۵۰ نفر"), "1,860", 95000000, L("$7.44", "۳۸۰٬۰۰۰ تومان"), L("at 250 staff", "در ۲۵۰ نفر")],
     ];
     const check = `<span style="color:#1488f2;font-weight:900">✓</span>`;
     const card = ([size, usd, rial, per, at], i) => `
       <div class="pc${i === 1 ? " feat" : ""}">${i === 1 ? `<span class="tag">${L("MOST CHOSEN", "پرانتخاب‌ترین")}</span>` : ""}
         <div class="sz">${size}</div>
-        <div class="amt">${money(usd, rial)}</div><div class="per">${L("a month, before tax", "در ماه، بدون مالیات")}</div>
-        <span class="save">${L("−30% for the first 12 months", "۳۰٪ تخفیف تا ۱۲ ماه اول")}</span>
-        <ul><li>${check}${L("Every feature included", "همه امکانات")}</li><li>${check}${L("Unlimited sign-ins", "ورود نامحدود کاربران")}</li><li>${check}${L("2 evaluations a year", "۲ ارزیابی در سال")}</li></ul>
-        <div class="pu">${L("About", "حدود")} <b>${per}</b> ${L("per person a month", "برای هر نفر در ماه")} ${at}</div>
+        <div class="amt">${money(usd, rial)}</div><div class="per">${L("a year, before tax", "در سال، بدون مالیات")}</div>
+        <span class="save">${L("−30% for the first year", "۳۰٪ تخفیف در سال اول")}</span>
+        <ul><li>${check}${L("Every feature included", "همه امکانات")}</li><li>${check}${L("Unlimited sign-ins", "ورود نامحدود کاربران")}</li><li>${check}${L("1 evaluation a year", "۱ ارزیابی در سال")}</li></ul>
+        <div class="pu">${L("About", "حدود")} <b>${per}</b> ${L("per person a year", "برای هر نفر در سال")} ${at}</div>
         <div class="cta">${L("Get started", "شروع کنید")}</div></div>`;
     return `<style>
       .pricing{padding:26px 34px 34px;background:#f8fafc}
@@ -252,8 +252,8 @@ function make(lang) {
       <div class="ph"><img src="${homeLogo}" alt=""><span class="lang"><span class="${fa ? "on" : ""}">فا</span><span class="${fa ? "" : "on"}">EN</span></span></div>
       <div class="hero"><h1>${L("Simple pricing, sized to your company", "قیمت ساده، متناسب با اندازه سازمان شما")}</h1>
         <p>${L("Every feature in every plan. The price depends only on how many staff you evaluate, and how often.", "همه امکانات در همه طرح‌ها. قیمت فقط به تعداد پرسنل و دفعات ارزیابی بستگی دارد.")}</p>
-        <span class="bdg">${L("Launch price −30% for 12 months", "قیمت آغازین: ۳۰٪ تخفیف تا ۱۲ ماه")}</span><span class="bdg">${L("Pay yearly: 12 months for the price of 10", "پرداخت سالانه: ۱۲ ماه به قیمت ۱۰ ماه")}</span></div>
-      <div class="freq"><div><span>${L("Once a year", "سالی یک بار")}</span><span class="on">${L("Every 6 months", "هر ۶ ماه")}</span><span>${L("Every 3 months", "هر ۳ ماه (فصلی)")}</span><span>${L("Every month", "ماهانه")}</span></div></div>
+        <span class="bdg">${L("Launch price −30% for the first year", "قیمت آغازین: ۳۰٪ تخفیف در سال اول")}</span><span class="bdg">${L("Paid once a year · tax added", "پرداخت سالی یک بار · مالیات اضافه می‌شود")}</span></div>
+      <div class="freq"><div><span class="on">${L("Once a year", "سالی یک بار")}</span><span>${L("Every 6 months", "هر ۶ ماه")}</span><span>${L("Every 3 months", "هر ۳ ماه (فصلی)")}</span><span>${L("Every month", "ماهانه")}</span></div></div>
       <div class="cards">${tiers.map(card).join("")}
         <div class="pc custom"><div class="sz">${L("Over 250 staff", "بیش از ۲۵۰ نفر")}</div><div class="amt">${L("Custom", "توافقی")}</div><div class="per">${L("priced with you", "با هماهنگی شما")}</div>
         <ul style="margin-top:14px"><li>${check}${L("Every feature included", "همه امکانات")}</li><li>${check}${L("Unlimited sign-ins", "ورود نامحدود کاربران")}</li><li>${check}${L("Help with setup and import", "کمک در راه‌اندازی و ورود اطلاعات")}</li></ul>
