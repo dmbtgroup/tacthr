@@ -59,7 +59,7 @@ The process each page belongs to is described in [Processes](PROCESSES.md).
 | Third scorer | امتیازدهنده سوم | | From the active staff, not the person or the other scorers | Scores the person separately |
 | Start date | تاریخ شروع به کار | ✓ | Date | Decides eligibility (3 months by the end of the half-year) |
 | Full-time | تمام‌وقت | ✓ | Yes / no (default yes) | Only full-time staff are evaluated |
-| Education level | مدرک تحصیلی | | Diploma or less / associate / bachelor's / master's / doctorate | Used for the salary | <!-- salary -->
+| Education level | مدرک تحصیلی | | Diploma or less / associate / bachelor's / master's / doctorate | |
 | Field of study | رشته تحصیلی | | Text | Helps judge relevant education |
 | Prior relevant experience | سابقه کار مرتبط قبلی | | Whole years, 0 or more | Experience before the start date |
 | Active | فعال | | Yes / no (edit only) | Untick when someone leaves; history stays |

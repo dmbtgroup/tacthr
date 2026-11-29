@@ -56,7 +56,7 @@ label{display:block;font-size:12px;color:#475569;margin-bottom:4px;font-weight:6
 .in.ph{color:#94a3b8}
 .in.sel:after{content:"▾";color:#64748b;font-size:11px}
 .in.locked{background:#f1f5f9}
-.check{display:flex;align-items:center;gap:7px;margin-top:6px}
+.check{display:flex;align-items:center;gap:7px;margin-top:6px;white-space:nowrap}
 .box{width:16px;height:16px;border:1.5px solid #94a3b8;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
 .box.on{background:#1488f2;border-color:#1488f2}
 .radio{width:16px;height:16px;border:1.5px solid #94a3b8;border-radius:50%;display:inline-block;position:relative}
@@ -153,7 +153,7 @@ function make(lang) {
       ${field(L("Email", "ایمیل"), "sara.amini@sample.example", { cls: "" })}${field(L("Home address", "آدرس منزل"), L("12 Sample St., Sample City", "شهر نمونه، خیابان نمونه، پلاک ۱۲"), { cls: "" })}</div>
       <div class="sec">${L("Job", "شغل")}</div>
       <div class="grid g4">${field(L("Personnel no.", "شماره پرسنلی"), d("1003"))}${field(L("Job title", "سمت"), people[2][2])}${field(L("Department", "واحد"), people[2][3], { sel: true })}${field(L("Start date", "تاریخ شروع به کار"), fa ? "۱۴۰۱/۰۲/۱۵" : "2022-05-05", { req: true })}
-      ${field(L("Prior relevant experience (years)", "سابقه کار مرتبط قبلی (سال)"), d(4))}${field(L("Field of study", "رشته تحصیلی"), L("Industrial engineering", "مهندسی صنایع"))}<div><label>&nbsp;</label>${check(L("Full-time", "تمام‌وقت") + " " + R, true)}</div><div><label>&nbsp;</label>${check(L("Active", "فعال"), true)}</div></div>
+      ${field(L("Education level", "مدرک تحصیلی"), L("Bachelor's", "کارشناسی"), { sel: true })}${field(L("Prior experience (years)", "سابقه کار مرتبط قبلی (سال)"), d(4))}${field(L("Field of study", "رشته تحصیلی"), L("Industrial engineering", "مهندسی صنایع"))}<div><label>&nbsp;</label><div class="row" style="gap:24px">${check(L("Full-time", "تمام‌وقت") + " " + R, true)}${check(L("Active", "فعال"), true)}</div></div></div>
       <div class="sec">${L("Scorers", "امتیازدهندگان")}</div>
       <div class="grid g3">${field(L("Supervisor", "سرپرست"), P(1), { req: true, sel: true })}${field(L("Second scorer", "امتیازدهنده دوم"), P(4), { sel: true })}${field(L("Third scorer", "امتیازدهنده سوم"), L("None", "ندارد"), { sel: true, ph: true })}</div>`,
       L("Save", "ذخیره"))),
