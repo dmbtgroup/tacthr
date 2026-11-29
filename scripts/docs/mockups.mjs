@@ -255,9 +255,12 @@ function make(lang) {
         <span class="bdg">${L("Launch price −30% for the first year", "قیمت آغازین: ۳۰٪ تخفیف در سال اول")}</span><span class="bdg">${L("Paid once a year · tax added", "پرداخت سالی یک بار · مالیات اضافه می‌شود")}</span></div>
       <div class="freq"><div><span class="on">${L("Once a year", "سالی یک بار")}</span><span>${L("Every 6 months", "هر ۶ ماه")}</span><span>${L("Every 3 months", "هر ۳ ماه (فصلی)")}</span><span>${L("Every month", "ماهانه")}</span></div></div>
       <div class="cards">${tiers.map(card).join("")}
-        <div class="pc custom"><div class="sz">${L("Over 250 staff", "بیش از ۲۵۰ نفر")}</div><div class="amt">${L("Custom", "توافقی")}</div><div class="per">${L("priced with you", "با هماهنگی شما")}</div>
-        <ul style="margin-top:14px"><li>${check}${L("Every feature included", "همه امکانات")}</li><li>${check}${L("Unlimited sign-ins", "ورود نامحدود کاربران")}</li><li>${check}${L("Help with setup and import", "کمک در راه‌اندازی و ورود اطلاعات")}</li></ul>
-        <div class="cta" style="margin-top:auto">${L("Contact us", "تماس با ما")}</div></div></div>
+        <div class="pc"><div class="sz">${L("251 staff or more", "۲۵۱ نفر و بیشتر")}</div>
+        <div class="amt">${money("2,550", 130000000)}</div><div class="per">${L("a year, before tax", "در سال، بدون مالیات")}</div>
+        <span class="save">${L("−30% for the first year", "۳۰٪ تخفیف در سال اول")}</span>
+        <ul><li>${check}${L("Every feature included", "همه امکانات")}</li><li>${check}${L("Unlimited sign-ins", "ورود نامحدود کاربران")}</li><li>${check}${L("Help with setup and import", "کمک در راه‌اندازی و ورود اطلاعات")}</li></ul>
+        <div class="pu">${L("About", "حدود")} <b>${L("$5.10", "۲۶۰٬۰۰۰ تومان")}</b> ${L("per person a year", "برای هر نفر در سال")} ${L("at 500 staff", "در ۵۰۰ نفر")}</div>
+        <div class="cta">${L("Get started", "شروع کنید")}</div></div></div>
     </div>`;
   }
 }

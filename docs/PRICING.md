@@ -13,7 +13,7 @@ of sign-ins. Prices are in US dollars, **per year**, paid once a year; tax is ad
 | 2 | 51 to 100 |
 | 3 | 101 to 150 |
 | 4 | 151 to 250 |
-| 5 | Over 250: priced with the company |
+| 5 | 251 or more |
 
 Staff means the active staff who have a personnel record in the system. If the company grows into the
 next size, the new price applies from the next subscription year.
@@ -36,10 +36,10 @@ one, not four times as much.
 | 51 to 100 | **$880** | $1,100 | $1,410 | $1,940 |
 | 101 to 150 | **$1,270** | $1,590 | $2,040 | $2,800 |
 | 151 to 250 | **$1,860** | $2,330 | $2,980 | $4,100 |
-| Over 250 | Custom | Custom | Custom | Custom |
+| 251 or more | **$2,550** | $3,190 | $4,080 | $5,610 |
 
 Per person, at the top of each size and evaluating every 6 months: about **$12.20** (50 staff),
-**$11.00** (100), **$10.60** (150) and **$9.32** (250) a year. The larger the company, the less each
+**$11.00** (100), **$10.60** (150), **$9.32** (250) and **$6.38** (500) a year. The larger the company, the less each
 person costs.
 
 ## 4. Payment and offers
@@ -56,9 +56,9 @@ person costs.
 - Persian and English, with Jalali dates in Persian.
 - Staff import from Excel.
 
-## 6. Over 250 staff
-Priced with the company. As a guide: the 151–250 price plus about 20 % for every further 100 staff, with
-help setting up and importing the staff included.
+## 6. 251 staff or more
+One price, whatever the number of staff above 250, with help setting up and importing the staff
+included.
 
 ## 7. Examples
 | Company | Staff | Frequency | Regular price a year | First year (−30 %) |
