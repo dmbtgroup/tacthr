@@ -1,13 +1,11 @@
 // Builds docs/procedures-specification-en.pdf and -fa.pdf for House Of Management Engineering: each a
-// cover, the documents in its language (Persian right to left, in Vazirmatn) and the original
-// specification as an appendix. Parts between <!-- status --> and <!-- /status --> stay out of the PDF.
+// cover and the documents in its language (Persian right to left, in Vazirmatn). Parts between <!-- status --> and <!-- /status --> stay out of the PDF.
 // Usage: node scripts/docs/pdf.mjs <node_modules with marked@12 and vazirmatn@33>
-//   (from: npm i --prefix /some/dir marked@12 vazirmatn@33); needs pdfunite (poppler-utils).
+//   (from: npm i --prefix /some/dir marked@12 vazirmatn@33).
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { execFileSync } from "node:child_process";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -107,14 +105,12 @@ const TEXT = {
     org: "House Of Management Engineering",
     contents: "Contents",
     rows: [
-      "1. Performance evaluation module: specification v1.1 (summary and questions to settle)",
+      "1. Performance evaluation module: specification v1.1 and questions to settle",
       "2. Use cases: actors, diagrams and a card for each use case",
       "3. Processes: five BPMN diagrams with their steps",
       "4. Data entry, page by page",
-      "Appendix: the original specification v1.1 (Persian), as received",
     ],
     note: "The BPMN diagrams are also delivered as <code>.bpmn</code> files that open in Camunda Modeler or bpmn.io.",
-    appendix: ["Appendix", "The original specification v1.1, as received"],
     footer: "House Of Management Engineering · Staff performance evaluation",
     file: "procedures-specification-en.pdf",
   },
@@ -126,14 +122,12 @@ const TEXT = {
     org: "خانه مهندسی مدیریت",
     contents: "فهرست",
     rows: [
-      "۱. ماژول ارزیابی عملکرد: مشخصات نسخه ۱.۱ (خلاصه و پرسش‌ها)",
+      "۱. ماژول ارزیابی عملکرد: مشخصات نسخه ۱.۱ و پرسش‌ها",
       "۲. موارد کاربرد: نقش‌ها، نمودارها و کارت هر مورد کاربرد",
       "۳. فرایندها: پنج نمودار BPMN با گام‌ها",
       "۴. ورود داده، صفحه به صفحه",
-      "پیوست: سند اصلی مشخصات نسخه ۱.۱، بدون تغییر",
     ],
     note: "نمودارهای BPMN به‌صورت فایل <code>.bpmn</code> نیز ارائه شده‌اند که در Camunda Modeler یا bpmn.io باز می‌شوند.",
-    appendix: ["پیوست", "سند اصلی مشخصات نسخه ۱.۱، بدون تغییر"],
     footer: "خانه مهندسی مدیریت · ارزیابی عملکرد پرسنل",
     file: "procedures-specification-fa.pdf",
   },
@@ -157,15 +151,14 @@ for (const [lang, files] of parts) {
       <p>${T.note}</p>
     </section>`,
     files.map(render).join("\n"),
-    `<section class="divider"><div class="t">${T.appendix[0]}</div><div class="s">${T.appendix[1]}</div></section>`,
   ].join("\n");
   const html = `<!doctype html><html lang="${lang}" dir="${T.dir}"><head><meta charset="utf-8"><style>${css}</style></head><body>${body}</body></html>`;
   const page = await browser.newPage();
   await page.setContent(html, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
-  const main = join(docs, `.procedures-${lang}.pdf`);
+  const out = join(docs, T.file);
   await page.pdf({
-    path: main,
+    path: out,
     format: "A4",
     landscape: true,
     printBackground: true,
@@ -175,9 +168,6 @@ for (const [lang, files] of parts) {
     margin: { top: "14mm", bottom: "16mm", left: "14mm", right: "14mm" },
   });
   await page.close();
-  const out = join(docs, T.file);
-  execFileSync("pdfunite", [main, join(docs, "performance-spec-v1.1-fa.pdf"), out]);
-  execFileSync("rm", ["-f", main]);
   console.log("written", out);
 }
 await browser.close();

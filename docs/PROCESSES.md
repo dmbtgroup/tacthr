@@ -5,8 +5,10 @@ The procedures for staff performance evaluation, drawn in BPMN 2.0. Each `.bpmn`
 are pictures of the same diagram. Lanes show who does each step; gear boxes are steps the system does by
 itself, hand boxes are steps done outside the system.
 
+<!-- status: sources, kept in the repository, left out of the PDF -->
 They follow the HR instructions (HR-WI-01, WI1202) and, for the factors,
 specification v1.1 (the [specification summary](PERFORMANCE-SPEC.md)).
+<!-- /status -->
 
 <!-- status: kept in the repository, left out of the PDF -->
 The diagrams are written by `scripts/docs/bpmn.py` and drawn by `scripts/docs/render.mjs`; change the

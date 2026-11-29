@@ -1,17 +1,19 @@
 # Performance evaluation module: specification v1.1
 
+<!-- status: sources, kept in the repository, left out of the PDF -->
 English summary of *سند مشخصات فنی و محصولی جامع — ماژول ارزیابی عملکرد کارکنان (کارایی و اثربخشی)*,
 version 1.1, by House Of Management Engineering (خانه مهندسی مدیریت). The original Persian document
 ([appended in full](performance-spec-v1.1-fa.pdf)) prevails wherever it and this summary differ. References: the workbook "فرم تعیین امتیاز عملکرد پرسنل.xlsx" and the HR-WI-01/00
 performance evaluation instruction.
+<!-- /status -->
 
 ## 1. Purpose
 Evaluate staff on two dimensions, **efficiency** (کارایی) and **effectiveness** (اثربخشی). At the start of
 evaluation the organization chooses one of two modes, according to how mature its processes are:
 
 - **Mode A: the organization's own factors.** It enters its own efficiency and effectiveness factors.
-- **Mode B: the program's standard factors.** It uses the factors built into the software (from the
-  reference workbook and the HR-WI-01 instruction); no written job descriptions are needed.
+- **Mode B: the program's standard factors.** It uses the factors built into the software; no written
+  job descriptions are needed.
 
 ## 2. Mode A: the organization's own factors
 For organizations with their own factors and written job descriptions.
@@ -29,7 +31,7 @@ For organizations with their own factors and written job descriptions.
 For organizations without written job descriptions or predefined efficiency factors.
 
 ### 3.1 The 12 fixed efficiency factors
-- Loaded by default from the workbook's `Weight_Of_Indicators` sheet.
+- Loaded by default.
 - **Titles are locked**: the user can't rename or remove them.
 - The user only sets each factor's weight: **1 to 9** as in the instruction, or **0** to leave the factor
   out of the calculation. The workbook's default weights total **60**; the system must support either
@@ -86,7 +88,7 @@ For each person the system calculates and shows three separate results, as a per
 3. **Total performance score:** efficiency × efficiency share + effectiveness × effectiveness share
    (e.g. 50 / 50 or 75 / 25), reported from 0 to 100 %.
 
-## 5. The organization's rules (HR-WI-01)
+## 5. The organization's rules
 - **Who is evaluated:** full-time staff with at least **3 months'** service; the system must filter out
   or warn about people with less.
 - **Periods:** Farvardin to Esfand in two **half-years**, each evaluated within **20 days** after it ends.
@@ -128,7 +130,7 @@ For each person the system calculates and shows three separate results, as a per
 ## Questions to settle
 1. **Turning 1–5 into a percentage.** v1.1 asks for 0–100 % scores but scores from 1 to 5. Is 5 = 100 %
    and 1 = 20 % (score ÷ 5), or 1 = 0 % and 5 = 100 % ((score − 1) ÷ 4)?
-2. **The department method of WI1202** (shared factors plus each department's own, out of 650). v1.1
+2. **The department method** (shared factors plus each department's own, out of 650). v1.1
    doesn't mention it. Keep it as a third option, fold it into mode A (department factors as the
    organization's own), or drop it?
 3. **Mode B weights.** Keep the rule that weights total exactly 60, or always normalize (so any total
