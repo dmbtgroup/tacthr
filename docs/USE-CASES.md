@@ -37,7 +37,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. The administrator enters the name, sign-in address, evaluation mode (A or B), languages and the first user (name, email, password).<br>2. The system creates the company with the instruction's default factors and the first user with the HR role.<br>3. The administrator sends HR the sign-in address and password. |
 | Alternatives and exceptions | Sign-in address taken or not valid: the system asks for another. A company can later be suspended: nobody signs in, its data is kept. |
 | Result | The company exists with its factors and an HR user |
-| Process / page | Process 1 · Data entry 1 |
+| Process / page | Process 1 (Setting up a client company) · Data entry, section 1 (Companies) |
 
 ### UC-02 · Add or edit a person
 | | |
@@ -49,7 +49,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. HR opens the staff page and adds a person, or chooses the pencil on a row.<br>2. HR enters or changes the details: names, personnel no., job title, department, supervisor, start date, full-time and the other staff fields.<br>3. The system checks the fields and saves. |
 | Alternatives and exceptions | Personnel no. or national ID already used: refused. A supervisor that would make the person their own supervisor, directly or through others: refused. |
 | Result | The person is on the staff list; eligibility for evaluation follows from the start date and full-time |
-| Process / page | Process 2 · Data entry 3 |
+| Process / page | Process 2 (Staff and user accounts) · Data entry, section 3 (Staff) |
 
 ### UC-03 · Import staff from Excel
 | | |
@@ -61,7 +61,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. HR uploads the sheet.<br>2. The system checks every row, adds new people and updates existing ones by personnel no., creates missing departments and links supervisors.<br>3. The system reports what was added and updated. |
 | Alternatives and exceptions | A row in error stops the import and is shown with its reason; HR fixes the sheet and imports it again. |
 | Result | The staff list matches the sheet |
-| Process / page | Process 2 · Data entry 3 (Excel import) |
+| Process / page | Process 2 (Staff and user accounts) · Data entry, section 3 (Staff: Excel import) |
 
 ### UC-04 · Choose a person's scorers
 | | |
@@ -73,7 +73,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. HR opens the person's profile.<br>2. The supervisor is the first scorer; HR may choose a second and a third scorer from the active staff.<br>3. The system saves them. |
 | Alternatives and exceptions | The person themselves, or the same person twice: refused. With no second or third scorer, the supervisor alone scores. |
 | Result | Up to three scorers on the person's profile, used from the next half-year opened |
-| Process / page | Process 2 · Data entry 3 |
+| Process / page | Process 2 (Staff and user accounts) · Data entry, section 3 (Staff) |
 
 ### UC-05 · Set a scorer for everyone
 | | |
@@ -85,7 +85,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. HR chooses **Scorer for everyone** on the staff page.<br>2. HR picks second or third, the scorer, and all active staff or one department, and whether to replace the current scorers.<br>3. The system sets that scorer for everyone in scope except the scorer themselves. |
 | Alternatives and exceptions | Without **Replace the current scorers**, people who already have one keep it and only empty places are filled. |
 | Result | The scorer is set on every profile in scope |
-| Process / page | Process 2 · Data entry 3 (scorer for everyone) |
+| Process / page | Process 2 (Staff and user accounts) · Data entry, section 3 (Staff: scorer for everyone) |
 
 ### UC-06 · Mark a person as left
 | | |
@@ -97,7 +97,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. HR edits the person and unticks **Active**.<br>2. The system keeps all their evaluations. |
 | Alternatives and exceptions | — |
 | Result | The person is no longer added to new half-years; their history stays in the reports |
-| Process / page | Process 2, process 5 · Data entry 3 |
+| Process / page | Process 2 (Staff and user accounts); Process 5 (Poor performance follow-up) · Data entry, section 3 (Staff) |
 
 ### UC-07 · Create a user account
 | | |
@@ -109,7 +109,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. HR enters the name, email, role, staff record and a password.<br>2. The system creates the account.<br>3. HR sends the sign-in address and password. |
 | Alternatives and exceptions | Email already used in the company: refused. Nobody can remove their own access. |
 | Result | The person can sign in with the rights of their role |
-| Process / page | Process 2 · Data entry 4 |
+| Process / page | Process 2 (Staff and user accounts) · Data entry, section 4 (Users) |
 
 ### UC-08 · Sign in and change the password
 | | |
@@ -121,7 +121,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. The user opens the company's sign-in address and signs in.<br>2. On **My account**, the user enters the current password and a new one. |
 | Alternatives and exceptions | Wrong email or password: refused. Suspended account or company: no sign-in. |
 | Result | The user is signed in with their own password |
-| Process / page | Process 2 · Data entry 4 (My account) |
+| Process / page | Process 2 (Staff and user accounts) · Data entry, section 4 (Users: My account) |
 
 ## Factors and half-year evaluation
 
@@ -135,7 +135,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. Mode A: HR enters the efficiency factors and the effectiveness factors (from the job descriptions) and weights each 1-10.<br>2. Mode B: the system loads the 12 standard efficiency factors and the 4 standard effectiveness factors; HR adjusts their weights.<br>3. HR sets the efficiency / effectiveness split (default 50 / 50).<br>4. The system normalizes the weights and checks every group. |
 | Alternatives and exceptions | A weight of 0 leaves a factor out. A group with no factor weighted: refused. **Restore defaults** puts back the instruction's factors. |
 | Result | Factors ready for the next half-year; a half-year already open keeps its own copy |
-| Process / page | Process 3 · Data entry 5 |
+| Process / page | Process 3 (Setting up the evaluation factors) · Data entry, section 5 (Factors) |
 
 ### UC-10 · Open a half-year
 | | |
@@ -147,7 +147,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. HR chooses the half-year and opens it.<br>2. The system copies the factors, adds everyone eligible (full-time, three months' service by the half's end) with their scorers, and sets the deadline 20 days after the half ends. |
 | Alternatives and exceptions | Someone without a supervisor has no scorer: HR sets one (UC-02, UC-04). |
 | Result | Every scorer has the people they score waiting for them |
-| Process / page | Process 4 · Data entry 6 |
+| Process / page | Process 4 (Half-year performance evaluation) · Data entry, section 6 (Evaluations) |
 
 ### UC-11 · Score a person
 | | |
@@ -159,7 +159,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. The scorer opens the person's scoring form.<br>2. The scorer gives 1 to 5 on every efficiency and effectiveness factor, reading each option's description, and may add notes.<br>3. The system shows the efficiency, effectiveness and total scores as the scorer goes.<br>4. The scorer chooses **Complete**. |
 | Alternatives and exceptions | **Save** keeps a draft to finish later. **Complete** needs every score. Each scorer scores separately. |
 | Result | This scorer's scoring of the person is complete; HR is notified (UC-12) |
-| Process / page | Process 4 · Data entry 6 (scoring form) |
+| Process / page | Process 4 (Half-year performance evaluation) · Data entry, section 6 (Evaluations: scoring form) |
 
 ### UC-12 · Send notifications
 | | |
@@ -171,7 +171,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. When a scorer completes a person's scoring, the system notifies HR: "*person*'s scoring has been completed by *scorer*".<br>2. Before the deadline, the system notifies each scorer who hasn't completed, and HR.<br>3. When the scores are due and the supervisor's is missing, the system notifies the supervisor and HR. |
 | Alternatives and exceptions | No reminders once a person's result has been calculated. |
 | Result | HR sees progress without asking; scorers know what is left |
-| Process / page | Process 4 |
+| Process / page | Process 4 (Half-year performance evaluation) |
 
 ### UC-13 · Average and calculate the results
 | | |
@@ -183,7 +183,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. For each factor, the system averages the scores of the scorers who completed.<br>2. It calculates the efficiency score, the effectiveness score and the total, each 0-100 %.<br>3. It checks for poor performance (UC-15). |
 | Alternatives and exceptions | If one or both of the other scorers didn't score, the supervisor's score alone is used. Without the supervisor's score, no result: the supervisor and HR are notified (UC-12). |
 | Result | The person's result for the half-year; each scorer's own scores stay on record for HR |
-| Process / page | Process 4 |
+| Process / page | Process 4 (Half-year performance evaluation) |
 
 ### UC-14 · Close the half-year
 | | |
@@ -195,7 +195,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. HR checks the half-year's progress.<br>2. HR closes the half-year. |
 | Alternatives and exceptions | Results still missing: HR follows them up first. |
 | Result | Results final; they feed the reports and the ranking |
-| Process / page | Process 4 · Data entry 6 |
+| Process / page | Process 4 (Half-year performance evaluation) · Data entry, section 6 (Evaluations) |
 
 ### UC-15 · Follow up poor performance
 | | |
@@ -207,7 +207,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. The system records poor performance.<br>2. If the previous half-year was also under 50 %, the system alerts HR, the supervisor, the unit manager and the CEO.<br>3. HR holds a meeting on continuing the employment.<br>4. HR records the decision and marks the alert done. |
 | Alternatives and exceptions | Decision to continue: an improvement plan is recorded. Decision to end the employment: the person is marked as left (UC-06). |
 | Result | The decision is on record and the alert is closed |
-| Process / page | Process 5 |
+| Process / page | Process 5 (Poor performance follow-up) |
 
 ## Results and reports
 
@@ -248,7 +248,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. The board enters the minimum wage, the maximum salary and the bonus base.<br>2. The system works out A = maximum − minimum. |
 | Alternatives and exceptions | Maximum below the minimum: refused. Changing the figures later needs every salary approved again. |
 | Result | The year's figures are set |
-| Process / page | Process 6 · Data entry 7 |
+| Process / page | Process 6 (Yearly salary and bonus) · Data entry, section 7 (Salaries and bonus) |
 
 ### UC-19 · Open a salary year
 | | |
@@ -260,7 +260,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. HR opens the salary year.<br>2. The system copies each person's salary factors from the year before, with one more year of experience. |
 | Alternatives and exceptions | — |
 | Result | A salary record for every active person |
-| Process / page | Process 6 · Data entry 7 |
+| Process / page | Process 6 (Yearly salary and bonus) · Data entry, section 7 (Salaries and bonus) |
 
 ### UC-20 · Enter a person's salary factors
 | | |
@@ -272,7 +272,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. HR enters or updates education, experience, skill, job difficulty, job rank and sensitivity.<br>2. The system adds last year's average performance, calculates the salary (minimum wage + A × the sum of the seven percentages) and the bonus (base × performance coefficient), and flags a salary above the maximum. |
 | Alternatives and exceptions | A score outside its level's range: refused. Performance under 50 %: no bonus. |
 | Result | The person's salary and bonus are calculated |
-| Process / page | Process 6 · Data entry 7 (salary form) |
+| Process / page | Process 6 (Yearly salary and bonus) · Data entry, section 7 (Salaries and bonus: salary form) |
 
 ### UC-21 · Give the CEO score or probation salary
 | | |
@@ -284,7 +284,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. The CEO gives the CEO score, 0-20 %.<br>2. The system recalculates the salary. |
 | Alternatives and exceptions | Someone on probation: the CEO sets the probation salary instead (not below the minimum wage, no bonus). |
 | Result | The salary is complete and ready for approval |
-| Process / page | Process 6 · Data entry 7 |
+| Process / page | Process 6 (Yearly salary and bonus) · Data entry, section 7 (Salaries and bonus) |
 
 ### UC-22 · Approve salaries and close the year
 | | |
@@ -296,5 +296,5 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Main steps | 1. The board reviews the salaries.<br>2. The board approves them one by one, or all complete ones at once.<br>3. The board closes the salary year. |
 | Alternatives and exceptions | A salary isn't right: HR revises its factors (UC-20) and it comes back for approval. |
 | Result | Salaries and bonuses final, ready to pay |
-| Process / page | Process 6 · Data entry 7 |
+| Process / page | Process 6 (Yearly salary and bonus) · Data entry, section 7 (Salaries and bonus) |
 <!-- /salary -->
