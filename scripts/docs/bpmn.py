@@ -199,8 +199,7 @@ process(
         ("tImp", "user", "Import from Excel", "hr", 3, 1),
         ("sChk", "service", "Check rows; add or update by personnel no.; create departments; link supervisors", "sys", 4, 0),
         ("gErr", "xor", "Errors?", "sys", 5, 0),
-        ("gS", "xor", "Scorers: one person or everyone?", "hr", 6, 0),
-        ("tSc", "user", "In the person's profile, choose up to 3 scorers: the supervisor and up to 2 more", "hr", 7, 0),
+        ("gS", "xor", "Set a second or third scorer?", "hr", 6, 0),
         ("tAll", "user", "Scorer for everyone: choose the person, second or third scorer, everyone or one department", "hr", 7, 1),
         ("gEx", "xor", "Someone in that scope already has one?", "sys", 8, 0),
         ("tRep", "user", "See who is already set (name, second or third, everyone or department) and answer: replace?", "hr", 9, 1),
@@ -215,7 +214,7 @@ process(
         ("e2", "end", "Staff recorded", "hr", 13, 1),
     ],
     [("s", "g1", ""), ("g1", "tAdd", "One person"), ("g1", "tPrep", "From Excel"), ("tPrep", "tImp", ""), ("tImp", "sChk", ""),
-     ("sChk", "gErr", ""), ("gErr", "tPrep", "Yes: fix the rows"), ("gErr", "gS", "No"), ("tAdd", "gS", ""), ("gS", "tSc", "One person"), ("gS", "tAll", "Everyone"), ("tAll", "gEx", ""), ("gEx", "sAll", "No"), ("gEx", "tRep", "Yes"), ("tRep", "gRep", ""), ("gRep", "sAll", "Yes"), ("gRep", "eNo", "No"), ("tSc", "gAcc", ""), ("sAll", "gAcc", ""),
+     ("sChk", "gErr", ""), ("gErr", "tPrep", "Yes: fix the rows"), ("gErr", "gS", "No"), ("tAdd", "gS", ""), ("gS", "tAll", "Yes"), ("gS", "gAcc", "No"), ("tAll", "gEx", ""), ("gEx", "sAll", "No"), ("gEx", "tRep", "Yes"), ("tRep", "gRep", ""), ("gRep", "sAll", "Yes"), ("gRep", "eNo", "No"), ("sAll", "gAcc", ""),
      ("gAcc", "tUser", "Yes"), ("gAcc", "e2", "No"), ("tUser", "tSend", ""), ("tSend", "tSign", ""), ("tSign", "e1", "")],
     "Each person has up to three scorers: the supervisor (always) and up to two more. Managers and employees need a staff record linked to their account; people who leave are marked inactive, not deleted.",
 )

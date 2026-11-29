@@ -46,10 +46,10 @@ The fields entered at each step are listed in [Data entry, page by page](DATA-EN
 2. On import, the system checks every row, adds new people and updates existing ones by personnel
    number, creates missing departments and links supervisors. A row in error stops the import, to be
    fixed and imported again.
-3. In each person's profile, HR or the CEO chooses up to three scorers: the person's supervisor (always)
-   and up to two more people. Each scores the person separately in every period. The second or third
-   scorer can also be set for everyone at once: HR chooses the person and whether it applies to all
-   active staff or one department; the system sets it for each of them except the scorer themselves.
+3. Each person has up to three scorers: their supervisor (always), set in the person's record, and up to
+   two more. Each scores the person separately in every period. The second and third scorers are set
+   only with **Scorer for everyone**, and are shown, not edited, in the person's record: HR chooses the
+   person and whether it applies to all active staff or one department; the system sets it for each of them except the scorer themselves.
    If anyone in that scope already has a second (or third) scorer, the system shows who: the current
    scorer, second or third, and everyone or the department, and asks whether to replace them. If HR
    doesn't replace, nothing changes.

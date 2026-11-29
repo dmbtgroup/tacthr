@@ -13,7 +13,6 @@
         <bpmn:flowNodeRef>p2_staff_and_users_tPrep</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>p2_staff_and_users_tImp</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>p2_staff_and_users_gS</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>p2_staff_and_users_tSc</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>p2_staff_and_users_tAll</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>p2_staff_and_users_tRep</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>p2_staff_and_users_gRep</bpmn:flowNodeRef>
@@ -41,20 +40,19 @@
     <bpmn:userTask id="p2_staff_and_users_tImp" name="ورود از اکسل"><bpmn:incoming>p2_staff_and_users_f3</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f4</bpmn:outgoing></bpmn:userTask>
     <bpmn:serviceTask id="p2_staff_and_users_sChk" name="بررسی ردیف‌ها؛ افزودن یا به‌روزرسانی با شماره پرسنلی؛ ایجاد واحدها؛ اتصال سرپرستان"><bpmn:incoming>p2_staff_and_users_f4</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f5</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="p2_staff_and_users_gErr" name="خطا؟"><bpmn:incoming>p2_staff_and_users_f5</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f6</bpmn:outgoing><bpmn:outgoing>p2_staff_and_users_f7</bpmn:outgoing></bpmn:exclusiveGateway>
-    <bpmn:exclusiveGateway id="p2_staff_and_users_gS" name="امتیازدهنده: یک نفر یا همه؟"><bpmn:incoming>p2_staff_and_users_f7</bpmn:incoming><bpmn:incoming>p2_staff_and_users_f8</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f9</bpmn:outgoing><bpmn:outgoing>p2_staff_and_users_f10</bpmn:outgoing></bpmn:exclusiveGateway>
-    <bpmn:userTask id="p2_staff_and_users_tSc" name="در پروفایل فرد، انتخاب حداکثر ۳ امتیازدهنده: سرپرست و حداکثر ۲ نفر دیگر"><bpmn:incoming>p2_staff_and_users_f9</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f17</bpmn:outgoing></bpmn:userTask>
-    <bpmn:userTask id="p2_staff_and_users_tAll" name="امتیازدهنده برای همه: انتخاب فرد، امتیازدهنده دوم یا سوم، همه یا یک واحد"><bpmn:incoming>p2_staff_and_users_f10</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f11</bpmn:outgoing></bpmn:userTask>
+    <bpmn:exclusiveGateway id="p2_staff_and_users_gS" name="تعیین امتیازدهنده دوم یا سوم؟"><bpmn:incoming>p2_staff_and_users_f7</bpmn:incoming><bpmn:incoming>p2_staff_and_users_f8</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f9</bpmn:outgoing><bpmn:outgoing>p2_staff_and_users_f10</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:userTask id="p2_staff_and_users_tAll" name="امتیازدهنده برای همه: انتخاب فرد، امتیازدهنده دوم یا سوم، همه یا یک واحد"><bpmn:incoming>p2_staff_and_users_f9</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f11</bpmn:outgoing></bpmn:userTask>
     <bpmn:exclusiveGateway id="p2_staff_and_users_gEx" name="کسی در این دامنه از قبل امتیازدهنده دارد؟"><bpmn:incoming>p2_staff_and_users_f11</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f12</bpmn:outgoing><bpmn:outgoing>p2_staff_and_users_f13</bpmn:outgoing></bpmn:exclusiveGateway>
     <bpmn:userTask id="p2_staff_and_users_tRep" name="دیدن امتیازدهنده فعلی (نام، دوم یا سوم، همه یا واحد) و پاسخ: جایگزین شود؟"><bpmn:incoming>p2_staff_and_users_f13</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f14</bpmn:outgoing></bpmn:userTask>
     <bpmn:exclusiveGateway id="p2_staff_and_users_gRep" name="جایگزین شود؟"><bpmn:incoming>p2_staff_and_users_f14</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f15</bpmn:outgoing><bpmn:outgoing>p2_staff_and_users_f16</bpmn:outgoing></bpmn:exclusiveGateway>
     <bpmn:endEvent id="p2_staff_and_users_eNo" name="تغییری انجام نمی‌شود"><bpmn:incoming>p2_staff_and_users_f16</bpmn:incoming></bpmn:endEvent>
-    <bpmn:serviceTask id="p2_staff_and_users_sAll" name="ثبت امتیازدهنده برای همه افراد دامنه به جز خودش"><bpmn:incoming>p2_staff_and_users_f12</bpmn:incoming><bpmn:incoming>p2_staff_and_users_f15</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f18</bpmn:outgoing></bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="p2_staff_and_users_gAcc" name="حساب کاربری لازم است؟"><bpmn:incoming>p2_staff_and_users_f17</bpmn:incoming><bpmn:incoming>p2_staff_and_users_f18</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f19</bpmn:outgoing><bpmn:outgoing>p2_staff_and_users_f20</bpmn:outgoing></bpmn:exclusiveGateway>
-    <bpmn:userTask id="p2_staff_and_users_tUser" name="ایجاد کاربر: نام، ایمیل، نقش، پرونده پرسنلی، رمز عبور"><bpmn:incoming>p2_staff_and_users_f19</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f21</bpmn:outgoing></bpmn:userTask>
-    <bpmn:manualTask id="p2_staff_and_users_tSend" name="ارسال نشانی ورود و رمز عبور"><bpmn:incoming>p2_staff_and_users_f21</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f22</bpmn:outgoing></bpmn:manualTask>
-    <bpmn:userTask id="p2_staff_and_users_tSign" name="ورود و تغییر رمز عبور"><bpmn:incoming>p2_staff_and_users_f22</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f23</bpmn:outgoing></bpmn:userTask>
-    <bpmn:endEvent id="p2_staff_and_users_e1" name="کارمند می‌تواند وارد شود"><bpmn:incoming>p2_staff_and_users_f23</bpmn:incoming></bpmn:endEvent>
-    <bpmn:endEvent id="p2_staff_and_users_e2" name="پرسنل ثبت شد"><bpmn:incoming>p2_staff_and_users_f20</bpmn:incoming></bpmn:endEvent>
+    <bpmn:serviceTask id="p2_staff_and_users_sAll" name="ثبت امتیازدهنده برای همه افراد دامنه به جز خودش"><bpmn:incoming>p2_staff_and_users_f12</bpmn:incoming><bpmn:incoming>p2_staff_and_users_f15</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f17</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="p2_staff_and_users_gAcc" name="حساب کاربری لازم است؟"><bpmn:incoming>p2_staff_and_users_f10</bpmn:incoming><bpmn:incoming>p2_staff_and_users_f17</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f18</bpmn:outgoing><bpmn:outgoing>p2_staff_and_users_f19</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:userTask id="p2_staff_and_users_tUser" name="ایجاد کاربر: نام، ایمیل، نقش، پرونده پرسنلی، رمز عبور"><bpmn:incoming>p2_staff_and_users_f18</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f20</bpmn:outgoing></bpmn:userTask>
+    <bpmn:manualTask id="p2_staff_and_users_tSend" name="ارسال نشانی ورود و رمز عبور"><bpmn:incoming>p2_staff_and_users_f20</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f21</bpmn:outgoing></bpmn:manualTask>
+    <bpmn:userTask id="p2_staff_and_users_tSign" name="ورود و تغییر رمز عبور"><bpmn:incoming>p2_staff_and_users_f21</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f22</bpmn:outgoing></bpmn:userTask>
+    <bpmn:endEvent id="p2_staff_and_users_e1" name="کارمند می‌تواند وارد شود"><bpmn:incoming>p2_staff_and_users_f22</bpmn:incoming></bpmn:endEvent>
+    <bpmn:endEvent id="p2_staff_and_users_e2" name="پرسنل ثبت شد"><bpmn:incoming>p2_staff_and_users_f19</bpmn:incoming></bpmn:endEvent>
     <bpmn:sequenceFlow id="p2_staff_and_users_f0" sourceRef="p2_staff_and_users_s" targetRef="p2_staff_and_users_g1" />
     <bpmn:sequenceFlow id="p2_staff_and_users_f1" name="یک نفر" sourceRef="p2_staff_and_users_g1" targetRef="p2_staff_and_users_tAdd" />
     <bpmn:sequenceFlow id="p2_staff_and_users_f2" name="از اکسل" sourceRef="p2_staff_and_users_g1" targetRef="p2_staff_and_users_tPrep" />
@@ -64,21 +62,20 @@
     <bpmn:sequenceFlow id="p2_staff_and_users_f6" name="بله: اصلاح ردیف‌ها" sourceRef="p2_staff_and_users_gErr" targetRef="p2_staff_and_users_tPrep" />
     <bpmn:sequenceFlow id="p2_staff_and_users_f7" name="خیر" sourceRef="p2_staff_and_users_gErr" targetRef="p2_staff_and_users_gS" />
     <bpmn:sequenceFlow id="p2_staff_and_users_f8" sourceRef="p2_staff_and_users_tAdd" targetRef="p2_staff_and_users_gS" />
-    <bpmn:sequenceFlow id="p2_staff_and_users_f9" name="یک نفر" sourceRef="p2_staff_and_users_gS" targetRef="p2_staff_and_users_tSc" />
-    <bpmn:sequenceFlow id="p2_staff_and_users_f10" name="همه" sourceRef="p2_staff_and_users_gS" targetRef="p2_staff_and_users_tAll" />
+    <bpmn:sequenceFlow id="p2_staff_and_users_f9" name="بله" sourceRef="p2_staff_and_users_gS" targetRef="p2_staff_and_users_tAll" />
+    <bpmn:sequenceFlow id="p2_staff_and_users_f10" name="خیر" sourceRef="p2_staff_and_users_gS" targetRef="p2_staff_and_users_gAcc" />
     <bpmn:sequenceFlow id="p2_staff_and_users_f11" sourceRef="p2_staff_and_users_tAll" targetRef="p2_staff_and_users_gEx" />
     <bpmn:sequenceFlow id="p2_staff_and_users_f12" name="خیر" sourceRef="p2_staff_and_users_gEx" targetRef="p2_staff_and_users_sAll" />
     <bpmn:sequenceFlow id="p2_staff_and_users_f13" name="بله" sourceRef="p2_staff_and_users_gEx" targetRef="p2_staff_and_users_tRep" />
     <bpmn:sequenceFlow id="p2_staff_and_users_f14" sourceRef="p2_staff_and_users_tRep" targetRef="p2_staff_and_users_gRep" />
     <bpmn:sequenceFlow id="p2_staff_and_users_f15" name="بله" sourceRef="p2_staff_and_users_gRep" targetRef="p2_staff_and_users_sAll" />
     <bpmn:sequenceFlow id="p2_staff_and_users_f16" name="خیر" sourceRef="p2_staff_and_users_gRep" targetRef="p2_staff_and_users_eNo" />
-    <bpmn:sequenceFlow id="p2_staff_and_users_f17" sourceRef="p2_staff_and_users_tSc" targetRef="p2_staff_and_users_gAcc" />
-    <bpmn:sequenceFlow id="p2_staff_and_users_f18" sourceRef="p2_staff_and_users_sAll" targetRef="p2_staff_and_users_gAcc" />
-    <bpmn:sequenceFlow id="p2_staff_and_users_f19" name="بله" sourceRef="p2_staff_and_users_gAcc" targetRef="p2_staff_and_users_tUser" />
-    <bpmn:sequenceFlow id="p2_staff_and_users_f20" name="خیر" sourceRef="p2_staff_and_users_gAcc" targetRef="p2_staff_and_users_e2" />
-    <bpmn:sequenceFlow id="p2_staff_and_users_f21" sourceRef="p2_staff_and_users_tUser" targetRef="p2_staff_and_users_tSend" />
-    <bpmn:sequenceFlow id="p2_staff_and_users_f22" sourceRef="p2_staff_and_users_tSend" targetRef="p2_staff_and_users_tSign" />
-    <bpmn:sequenceFlow id="p2_staff_and_users_f23" sourceRef="p2_staff_and_users_tSign" targetRef="p2_staff_and_users_e1" />
+    <bpmn:sequenceFlow id="p2_staff_and_users_f17" sourceRef="p2_staff_and_users_sAll" targetRef="p2_staff_and_users_gAcc" />
+    <bpmn:sequenceFlow id="p2_staff_and_users_f18" name="بله" sourceRef="p2_staff_and_users_gAcc" targetRef="p2_staff_and_users_tUser" />
+    <bpmn:sequenceFlow id="p2_staff_and_users_f19" name="خیر" sourceRef="p2_staff_and_users_gAcc" targetRef="p2_staff_and_users_e2" />
+    <bpmn:sequenceFlow id="p2_staff_and_users_f20" sourceRef="p2_staff_and_users_tUser" targetRef="p2_staff_and_users_tSend" />
+    <bpmn:sequenceFlow id="p2_staff_and_users_f21" sourceRef="p2_staff_and_users_tSend" targetRef="p2_staff_and_users_tSign" />
+    <bpmn:sequenceFlow id="p2_staff_and_users_f22" sourceRef="p2_staff_and_users_tSign" targetRef="p2_staff_and_users_e1" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="p2_staff_and_users_diagram">
     <bpmndi:BPMNPlane id="p2_staff_and_users_plane" bpmnElement="p2_staff_and_users_collab">
@@ -94,7 +91,6 @@
       <bpmndi:BPMNShape id="p2_staff_and_users_sChk_di" bpmnElement="p2_staff_and_users_sChk"><dc:Bounds x="1000.0" y="342.0" width="160" height="96" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="p2_staff_and_users_gErr_di" bpmnElement="p2_staff_and_users_gErr" isMarkerVisible="true"><dc:Bounds x="1270.0" y="365.0" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1225.0" y="319.0" width="140" height="42" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="p2_staff_and_users_gS_di" bpmnElement="p2_staff_and_users_gS" isMarkerVisible="true"><dc:Bounds x="1485.0" y="85.0" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1440.0" y="39.0" width="140" height="42" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="p2_staff_and_users_tSc_di" bpmnElement="p2_staff_and_users_tSc"><dc:Bounds x="1645.0" y="62.0" width="160" height="96" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="p2_staff_and_users_tAll_di" bpmnElement="p2_staff_and_users_tAll"><dc:Bounds x="1645.0" y="202.0" width="160" height="96" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="p2_staff_and_users_gEx_di" bpmnElement="p2_staff_and_users_gEx" isMarkerVisible="true"><dc:Bounds x="1915.0" y="365.0" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1870.0" y="419.0" width="140" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="p2_staff_and_users_tRep_di" bpmnElement="p2_staff_and_users_tRep"><dc:Bounds x="2075.0" y="202.0" width="160" height="96" /></bpmndi:BPMNShape>
@@ -116,21 +112,20 @@
       <bpmndi:BPMNEdge id="p2_staff_and_users_f6_di" bpmnElement="p2_staff_and_users_f6"><di:waypoint x="1295" y="415" /><di:waypoint x="1295" y="616" /><di:waypoint x="620" y="616" /><di:waypoint x="620" y="298" /><bpmndi:BPMNLabel><dc:Bounds x="1301" y="419" width="110" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="p2_staff_and_users_f7_di" bpmnElement="p2_staff_and_users_f7"><di:waypoint x="1320" y="390" /><di:waypoint x="1460" y="390" /><di:waypoint x="1460" y="110" /><di:waypoint x="1485" y="110" /><bpmndi:BPMNLabel><dc:Bounds x="1326" y="372" width="110" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="p2_staff_and_users_f8_di" bpmnElement="p2_staff_and_users_f8"><di:waypoint x="730" y="110" /><di:waypoint x="1485" y="110" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="p2_staff_and_users_f9_di" bpmnElement="p2_staff_and_users_f9"><di:waypoint x="1535" y="110" /><di:waypoint x="1645" y="110" /><bpmndi:BPMNLabel><dc:Bounds x="1541" y="92" width="110" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="p2_staff_and_users_f10_di" bpmnElement="p2_staff_and_users_f10"><di:waypoint x="1510" y="135" /><di:waypoint x="1510" y="250" /><di:waypoint x="1645" y="250" /><bpmndi:BPMNLabel><dc:Bounds x="1516" y="139" width="110" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p2_staff_and_users_f9_di" bpmnElement="p2_staff_and_users_f9"><di:waypoint x="1510" y="135" /><di:waypoint x="1510" y="250" /><di:waypoint x="1645" y="250" /><bpmndi:BPMNLabel><dc:Bounds x="1516" y="139" width="110" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p2_staff_and_users_f10_di" bpmnElement="p2_staff_and_users_f10"><di:waypoint x="1535" y="110" /><di:waypoint x="2775" y="110" /><bpmndi:BPMNLabel><dc:Bounds x="1541" y="92" width="110" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="p2_staff_and_users_f11_di" bpmnElement="p2_staff_and_users_f11"><di:waypoint x="1805" y="250" /><di:waypoint x="1890" y="250" /><di:waypoint x="1890" y="390" /><di:waypoint x="1915" y="390" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="p2_staff_and_users_f12_di" bpmnElement="p2_staff_and_users_f12"><di:waypoint x="1965" y="390" /><di:waypoint x="2505" y="390" /><bpmndi:BPMNLabel><dc:Bounds x="1971" y="372" width="110" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="p2_staff_and_users_f13_di" bpmnElement="p2_staff_and_users_f13"><di:waypoint x="1940" y="365" /><di:waypoint x="1940" y="250" /><di:waypoint x="2075" y="250" /><bpmndi:BPMNLabel><dc:Bounds x="1946" y="345" width="110" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="p2_staff_and_users_f14_di" bpmnElement="p2_staff_and_users_f14"><di:waypoint x="2235" y="250" /><di:waypoint x="2345" y="250" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="p2_staff_and_users_f15_di" bpmnElement="p2_staff_and_users_f15"><di:waypoint x="2370" y="275" /><di:waypoint x="2370" y="390" /><di:waypoint x="2505" y="390" /><bpmndi:BPMNLabel><dc:Bounds x="2376" y="279" width="110" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="p2_staff_and_users_f16_di" bpmnElement="p2_staff_and_users_f16"><di:waypoint x="2395" y="250" /><di:waypoint x="2567" y="250" /><bpmndi:BPMNLabel><dc:Bounds x="2401" y="232" width="110" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="p2_staff_and_users_f17_di" bpmnElement="p2_staff_and_users_f17"><di:waypoint x="1805" y="110" /><di:waypoint x="2775" y="110" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="p2_staff_and_users_f18_di" bpmnElement="p2_staff_and_users_f18"><di:waypoint x="2665" y="390" /><di:waypoint x="2750" y="390" /><di:waypoint x="2750" y="110" /><di:waypoint x="2775" y="110" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="p2_staff_and_users_f19_di" bpmnElement="p2_staff_and_users_f19"><di:waypoint x="2825" y="110" /><di:waypoint x="2935" y="110" /><bpmndi:BPMNLabel><dc:Bounds x="2831" y="92" width="110" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="p2_staff_and_users_f20_di" bpmnElement="p2_staff_and_users_f20"><di:waypoint x="2800" y="135" /><di:waypoint x="2800" y="250" /><di:waypoint x="2997" y="250" /><bpmndi:BPMNLabel><dc:Bounds x="2806" y="139" width="110" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="p2_staff_and_users_f21_di" bpmnElement="p2_staff_and_users_f21"><di:waypoint x="3095" y="110" /><di:waypoint x="3150" y="110" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="p2_staff_and_users_f22_di" bpmnElement="p2_staff_and_users_f22"><di:waypoint x="3310" y="110" /><di:waypoint x="3340" y="110" /><di:waypoint x="3340" y="530" /><di:waypoint x="3365" y="530" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="p2_staff_and_users_f23_di" bpmnElement="p2_staff_and_users_f23"><di:waypoint x="3525" y="530" /><di:waypoint x="3642" y="530" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p2_staff_and_users_f17_di" bpmnElement="p2_staff_and_users_f17"><di:waypoint x="2665" y="390" /><di:waypoint x="2750" y="390" /><di:waypoint x="2750" y="110" /><di:waypoint x="2775" y="110" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p2_staff_and_users_f18_di" bpmnElement="p2_staff_and_users_f18"><di:waypoint x="2825" y="110" /><di:waypoint x="2935" y="110" /><bpmndi:BPMNLabel><dc:Bounds x="2831" y="92" width="110" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p2_staff_and_users_f19_di" bpmnElement="p2_staff_and_users_f19"><di:waypoint x="2800" y="135" /><di:waypoint x="2800" y="250" /><di:waypoint x="2997" y="250" /><bpmndi:BPMNLabel><dc:Bounds x="2806" y="139" width="110" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p2_staff_and_users_f20_di" bpmnElement="p2_staff_and_users_f20"><di:waypoint x="3095" y="110" /><di:waypoint x="3150" y="110" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p2_staff_and_users_f21_di" bpmnElement="p2_staff_and_users_f21"><di:waypoint x="3310" y="110" /><di:waypoint x="3340" y="110" /><di:waypoint x="3340" y="530" /><di:waypoint x="3365" y="530" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p2_staff_and_users_f22_di" bpmnElement="p2_staff_and_users_f22"><di:waypoint x="3525" y="530" /><di:waypoint x="3642" y="530" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

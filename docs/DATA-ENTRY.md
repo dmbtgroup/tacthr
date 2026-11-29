@@ -52,14 +52,14 @@ The process each page belongs to is described in [Processes](PROCESSES.md).
 | Date of birth | تاریخ تولد | | Date | |
 | Marital status | وضعیت تأهل | | Single / married | |
 | Phone | شماره تماس | | Mobile number | |
-| Email | ایمیل | | Email | For sign-in invitations and reminders |
+| Email | ایمیل | ✓ | Email | For sign-in invitations and reminders |
 | Home address | آدرس منزل | | Text | |
-| Personnel no. | شماره پرسنلی | | Text or digits, unique in the company | Matches people on Excel import |
-| Job title | سمت | | Text | |
-| Department | واحد | | From the department list | |
+| Personnel no. | شماره پرسنلی | ✓ | Text or digits, unique in the company | Matches people on Excel import |
+| Job title | سمت | ✓ | Text | |
+| Department | واحد | ✓ | From the department list | |
 | Supervisor | سرپرست | ✓ to be scored | From the active staff | The first scorer, always; nobody can be their own supervisor, directly or through others |
-| Second scorer | امتیازدهنده دوم | | From the active staff, not the person or the supervisor | Scores the person separately |
-| Third scorer | امتیازدهنده سوم | | From the active staff, not the person or the other scorers | Scores the person separately |
+| Second scorer | امتیازدهنده دوم | | Shown only | Set with **Scorer for everyone** (below); scores the person separately |
+| Third scorer | امتیازدهنده سوم | | Shown only | Set with **Scorer for everyone** (below); scores the person separately |
 | Start date | تاریخ شروع به کار | ✓ | Date | Decides eligibility (3 months by the end of the evaluation period) |
 | Full-time | تمام‌وقت | ✓ | Yes / no (default yes) | Only full-time staff are evaluated |
 | Education level | مدرک تحصیلی | | Diploma or less / associate / bachelor's / master's / doctorate | |
@@ -92,9 +92,9 @@ them. **Replace** sets the new scorer for everyone in scope; closing the questio
 ![Already set: replace?](screens/en/3-scorer-replace.png)
 
 ### Excel import
-One person per row under a heading row. Columns, in order: personnel no., first name ✓, last name ✓,
-job title, department, supervisor's personnel no., start date, full-time (yes / no; empty = yes), then the
-other staff fields in the order of the table above. Existing people with the same personnel no. are
+One person per row under a heading row. Columns, in order: personnel no. ✓, first name ✓, last name ✓,
+job title ✓, department ✓, supervisor's personnel no., start date, full-time (yes / no; empty = yes), then the
+other staff fields in the order of the table above (email ✓). Existing people with the same personnel no. are
 updated, not added again; new departments are created; a supervisor can be a row further down.
 
 ### Departments

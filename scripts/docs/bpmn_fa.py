@@ -45,7 +45,7 @@ FA = {
     "Sign in and change the password": "ورود و تغییر رمز عبور",
     "Staff member can sign in": "کارمند می‌تواند وارد شود",
     "Staff recorded": "پرسنل ثبت شد",
-    "Scorers: one person or everyone?": "امتیازدهنده: یک نفر یا همه؟",
+    "Set a second or third scorer?": "تعیین امتیازدهنده دوم یا سوم؟",
     "Everyone": "همه",
     "Scorer for everyone: choose the person, second or third scorer, everyone or one department": "امتیازدهنده برای همه: انتخاب فرد، امتیازدهنده دوم یا سوم، همه یا یک واحد",
     "Someone in that scope already has one?": "کسی در این دامنه از قبل امتیازدهنده دارد؟",
@@ -53,7 +53,6 @@ FA = {
     "Replace?": "جایگزین شود؟",
     "Nothing changes": "تغییری انجام نمی‌شود",
     "Set the scorer for everyone in scope except themselves": "ثبت امتیازدهنده برای همه افراد دامنه به جز خودش",
-    "In the person's profile, choose up to 3 scorers: the supervisor and up to 2 more": "در پروفایل فرد، انتخاب حداکثر ۳ امتیازدهنده: سرپرست و حداکثر ۲ نفر دیگر",
     # Process 3
     "Before the first period (reviewed every year)": "پیش از نخستین دوره (بازنگری سالانه)",
     "Which mode?": "کدام حالت؟",

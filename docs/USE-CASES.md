@@ -10,7 +10,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | System administrator | The provider's administrator | Creates and suspends client companies |
 | HR / CEO | The company's HR, or its CEO | Staff, scorers, users, factors and periods |
 | CEO / board | The CEO or the board | The year's salary figures, the CEO score, probation salaries, salary approval | <!-- salary -->
-| Scorer | The person's supervisor (always) and up to two more people chosen in the profile | Scores the people they are a scorer for |
+| Scorer | The person's supervisor (always) and up to two more people, set for everyone or a department | Scores the people they are a scorer for |
 | Manager / supervisor | Anyone with a team | Sees their team's results and reports |
 | Employee | Any staff member with a sign-in | Sees their own results |
 | Any user | Any of the above | Signs in and changes their password |
@@ -63,16 +63,16 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Result | The staff list matches the sheet |
 | Process / page | Process 2 (Staff and user accounts) · Data entry, section 3 (Staff: Excel import) |
 
-### UC-04 · Choose a person's scorers
+### UC-04 · Choose a person's supervisor
 | | |
 |---|---|
 | Actor | HR / CEO |
-| Goal | Decide who scores a person |
-| Trigger | A person is added, or their scorers change |
-| Preconditions | The person has a supervisor |
-| Main steps | 1. HR opens the person's profile.<br>2. The supervisor is the first scorer; HR may choose a second and a third scorer from the active staff.<br>3. The system saves them. |
-| Alternatives and exceptions | The person themselves, or the same person twice: refused. With no second or third scorer, the supervisor alone scores. |
-| Result | Up to three scorers on the person's profile, used from the next period opened |
+| Goal | Decide who scores a person first |
+| Trigger | A person is added, or their supervisor changes |
+| Preconditions | The supervisor is an active staff member |
+| Main steps | 1. HR opens the person's record.<br>2. HR chooses the supervisor, who is always the first scorer.<br>3. The record also shows the second and third scorers, if any; they are set only with **Scorer for everyone** (UC-05).<br>4. The system saves. |
+| Alternatives and exceptions | Someone who would become their own supervisor, directly or through others: refused. With no second or third scorer, the supervisor alone scores. |
+| Result | The person's first scorer is set, used from the next period opened |
 | Process / page | Process 2 (Staff and user accounts) · Data entry, section 3 (Staff) |
 
 ### UC-05 · Set a scorer for everyone

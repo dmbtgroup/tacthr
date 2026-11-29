@@ -155,12 +155,12 @@ function make(lang) {
       <div class="sec" style="margin-top:0">${L("Personal details", "اطلاعات شخصی")}</div>
       <div class="grid g4">${field(L("First name", "نام"), fa ? "سارا" : "Sara", { req: true })}${field(L("Last name", "نام خانوادگی"), fa ? "امینی" : "Amini", { req: true })}${field(L("Father's name", "نام پدر"), fa ? "کامران" : "Kamran")}${field(L("National ID", "کد ملی"), d("0012345679"))}
       ${field(L("ID card number", "شماره شناسنامه"), d("4521"))}${field(L("Date of birth", "تاریخ تولد"), fa ? "۱۳۷۰/۰۴/۱۲" : "1991-07-03")}${field(L("Marital status", "وضعیت تأهل"), L("Married", "متأهل"), { sel: true })}${field(L("Phone", "شماره تماس"), d("555-0134"))}
-      ${field(L("Email", "ایمیل"), "sara.amini@sample.example", { cls: "" })}${field(L("Home address", "آدرس منزل"), L("12 Sample St., Sample City", "شهر نمونه، خیابان نمونه، پلاک ۱۲"), { cls: "" })}</div>
+      ${field(L("Email", "ایمیل"), "sara.amini@sample.example", { req: true })}${field(L("Home address", "آدرس منزل"), L("12 Sample St., Sample City", "شهر نمونه، خیابان نمونه، پلاک ۱۲"), { cls: "" })}</div>
       <div class="sec">${L("Job", "شغل")}</div>
-      <div class="grid g4">${field(L("Personnel no.", "شماره پرسنلی"), d("1003"))}${field(L("Job title", "سمت"), people[2][2])}${field(L("Department", "واحد"), people[2][3], { sel: true })}${field(L("Start date", "تاریخ شروع به کار"), fa ? "۱۴۰۱/۰۲/۱۵" : "2022-05-05", { req: true })}
+      <div class="grid g4">${field(L("Personnel no.", "شماره پرسنلی"), d("1003"), { req: true })}${field(L("Job title", "سمت"), people[2][2], { req: true })}${field(L("Department", "واحد"), people[2][3], { req: true, sel: true })}${field(L("Start date", "تاریخ شروع به کار"), fa ? "۱۴۰۱/۰۲/۱۵" : "2022-05-05", { req: true })}
       ${field(L("Education level", "مدرک تحصیلی"), L("Bachelor's", "کارشناسی"), { sel: true })}${field(L("Prior experience (years)", "سابقه کار مرتبط قبلی (سال)"), d(4))}${field(L("Field of study", "رشته تحصیلی"), L("Industrial engineering", "مهندسی صنایع"))}<div><label>&nbsp;</label><div class="row" style="gap:24px">${check(L("Full-time", "تمام‌وقت") + " " + R, true)}${check(L("Active", "فعال"), true)}</div></div></div>
       <div class="sec">${L("Scorers", "امتیازدهندگان")}</div>
-      <div class="grid g3">${field(L("Supervisor", "سرپرست"), P(1), { req: true, sel: true })}${field(L("Second scorer", "امتیازدهنده دوم"), P(4), { sel: true })}${field(L("Third scorer", "امتیازدهنده سوم"), L("None", "ندارد"), { sel: true, ph: true })}</div>`,
+      <div class="grid g3">${field(L("Supervisor", "سرپرست"), P(1), { req: true, sel: true })}${field(L("Second scorer", "امتیازدهنده دوم"), P(4), { locked: true })}${field(L("Third scorer", "امتیازدهنده سوم"), L("None", "ندارد"), { locked: true, ph: true })}</div>`,
       L("Save", "ذخیره"))),
     "3-scorer-all": shell("staff", staffList(people) + modal(L("Scorer for everyone", "امتیازدهنده برای همه"), `
       <div class="grid" style="max-width:420px">${field(L("Scorer", "امتیازدهنده"), P(4), { req: true, sel: true })}</div>

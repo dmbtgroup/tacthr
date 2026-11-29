@@ -147,8 +147,8 @@ earns: the score ÷ 5.
   notifies HR to open it, and scoring can start. Each period is scored by **20 days after** it ends
   (**10 days** for monthly evaluation). Changing the frequency applies from the next period.
 - **Eligibility:** three months' service by the end of the period.
-- **Scorers:** each person has up to three scorers, chosen in their profile by HR or the CEO: the
-  supervisor (always) and up to two more. Each scores separately; the person's result is the average of
+- **Scorers:** each person has up to three scorers: the supervisor (always), set in the person's
+  record, and up to two more, set by HR or the CEO for all active staff or for a department. Each scores separately; the person's result is the average of
   the scores given by the deadline, and the supervisor's score alone is enough. There is no approval
   step: HR is notified each time a scorer completes a person's scoring.
 - **Under 50 %:** a total under 50 % is recorded as **poor performance**. Twice in a row, the system
