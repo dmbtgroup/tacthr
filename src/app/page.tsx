@@ -6,6 +6,7 @@ import { LangSwitch } from "@/components/LangSwitch";
 import { db } from "@/lib/db";
 import { SLUG_PATTERN } from "@/lib/session";
 import { Logo } from "@/components/Logo";
+import { Pricing } from "@/components/Pricing";
 
 async function findCompany(form: FormData) {
   "use server";
@@ -31,6 +32,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ n
       <header className="mx-auto flex w-full max-w-5xl items-center gap-4 px-4 py-4">
         <Logo className="h-10 w-auto sm:h-12" />
         <span className="ms-auto" />
+        <a href="#pricing" className="text-sm font-medium text-slate-600 hover:text-brand-700">{t("Pricing")}</a>
         <LangSwitch />
         {user ? (
           <Link className="btn-primary" href={user.isPlatformAdmin ? "/platform" : "/home"}>{t("Open the app")}</Link>
@@ -55,6 +57,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ n
           {notfound && <p className="text-sm text-red-700">{t("No company found. Check the name or address.")}</p>}
         </form>
       </main>
+      <div className="mx-auto w-full max-w-6xl px-4 pb-16">
+        <Pricing />
+      </div>
       <footer className="mx-auto w-full max-w-5xl px-4 py-6 text-sm text-slate-500">
         <Link href="/login" className="hover:text-brand-700">{t("Platform login")}</Link>
         <span className="mx-2">·</span>
