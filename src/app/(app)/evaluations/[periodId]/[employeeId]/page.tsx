@@ -140,8 +140,9 @@ export default async function ScorePage({
                     {done.map((s) => (
                       <th key={s.id} className="text-center">{s.scorer.firstName} {s.scorer.lastName}</th>
                     ))}
-                    <th className="text-center">{t("Average")}</th>
-                    <th className="pe-4 text-end">{t("Points")}</th>
+                    <th className="text-center">{t("Average (of 5)")}</th>
+                    <th className="text-center">{t("Share of the weight")}</th>
+                    <th className="pe-4 text-end">{t("Points (of the weight)")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -156,9 +157,10 @@ export default async function ScorePage({
                         {given.map((g, i) => (
                           <td key={i} className="text-center">{g == null ? "—" : num(t, g)}</td>
                         ))}
-                        <td className="text-center">{avg == null ? "—" : num(t, avg)}</td>
+                        <td className="whitespace-nowrap text-center">{avg == null ? "—" : t("{points} of {max}", { points: num(t, avg), max: num(t, 5) })}</td>
+                        <td className="text-center">{avg == null ? "—" : pct(t, avg * 20)}</td>
                         <td className="whitespace-nowrap pe-4 text-end">
-                          {avg == null ? "—" : `${t("{points} of {max}", { points: num(t, (f.weight * avg) / 5), max: num(t, f.weight) })} (${pct(t, avg * 20)})`}
+                          {avg == null ? "—" : t("{points} of {max}", { points: num(t, (f.weight * avg) / 5), max: num(t, f.weight) })}
                         </td>
                       </tr>
                     );

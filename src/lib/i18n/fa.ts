@@ -740,4 +740,7 @@ export const FA: Record<string, string> = {
   "Choose the department. Only someone without a supervisor can have none.": "واحد را انتخاب کنید. فقط کسی که سرپرست ندارد می‌تواند بدون واحد باشد.",
   "Row {row}: personnel no., job title, start date and email are needed.": "ردیف {row}: شماره پرسنلی، سمت، تاریخ شروع به کار و ایمیل لازم است.",
   "Row {row}: the department is needed for someone with a supervisor.": "ردیف {row}: برای کسی که سرپرست دارد، واحد لازم است.",
+  "Average (of 5)": "میانگین (از ۵)",
+  "Share of the weight": "سهم از وزن",
+  "Points (of the weight)": "امتیاز کسب‌شده (از وزن)",
 };
