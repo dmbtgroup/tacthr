@@ -25,10 +25,9 @@ export function DemoCard({
     <form className="lp-card" method="get" action="/demo/start">
       <input type="hidden" name="lang" value={lang} />
       <div className="lp-card-head">
-        <span className="lp-brand lp-brand-sm" dir="ltr" aria-label="tactHR">
+        <span className="lp-brand lp-brand-sm" dir={lang === "fa" ? "rtl" : "ltr"}>
           <img src="/tacthr-mark.png" alt="" />
-          <span>tact</span>
-          <span className="lp-hr">HR</span>
+          <span className={lang === "fa" ? "lp-name lp-name-fa" : "lp-name"}>{lang === "fa" ? "رصد" : "RASD"}</span>
         </span>
         <b>{company}</b>
         <span className="lp-tag">{text.demo}</span>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { makeT } from "@/lib/i18n";
 import { twinOf, type SiteLang } from "@/lib/site";
 import { jalaliYear } from "@/lib/dates";
+import { APP_FULL_NAME, appName } from "@/lib/brand";
 import "./landing/landing.css";
 
 /**
@@ -13,8 +14,8 @@ export function PublicHeader({ lang, path, active }: { lang: SiteLang; path: str
   return (
     <header className="lp-header">
       <div className="lp-wrap">
-        <Link href={twinOf("/", lang)} className="lp-logo" aria-label="tactHR">
-          <LpBrand />
+        <Link href={twinOf("/", lang)} className="lp-logo" aria-label={appName(lang)}>
+          <LpBrand lang={lang} />
         </Link>
         <nav className="lp-nav">
           <Link href={twinOf("/pricing", lang)} aria-current={active === "pricing" ? "page" : undefined}>{t("Pricing")}</Link>
@@ -29,13 +30,12 @@ export function PublicHeader({ lang, path, active }: { lang: SiteLang; path: str
   );
 }
 
-/** The figures and the wordmark; "tact" takes the text colour, so it reads in light and dark mode. */
-export function LpBrand() {
+/** The figures and the name, in the logo blue (lighter in dark mode). */
+export function LpBrand({ lang }: { lang: SiteLang }) {
   return (
-    <span className="lp-brand" dir="ltr">
+    <span className="lp-brand" dir={lang === "fa" ? "rtl" : "ltr"}>
       <img src="/tacthr-mark.png" alt="" />
-      <span>tact</span>
-      <span className="lp-hr">HR</span>
+      <span className={lang === "fa" ? "lp-name lp-name-fa" : "lp-name"}>{appName(lang)}</span>
     </span>
   );
 }
@@ -45,7 +45,7 @@ export function PublicFooter({ lang }: { lang: SiteLang }) {
   return (
     <footer className="lp-footer">
       <div className="lp-wrap">
-        <span>© {lang === "fa" ? new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(jalaliYear(new Date())) : new Date().getFullYear()} tactHR</span>
+        <span>© {lang === "fa" ? new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(jalaliYear(new Date())) : new Date().getFullYear()} {appName(lang)}{lang === "en" && ` · ${APP_FULL_NAME}`}</span>
         <span><Link href={twinOf("/pricing", lang)}>{t("Pricing")}</Link></span>
         <span><a href="mailto:support@dmbtgroup.com" dir="ltr">support@dmbtgroup.com</a></span>
       </div>

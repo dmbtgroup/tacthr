@@ -37,7 +37,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       links={links}
       brand={
         <Link href="/home" className="flex items-center gap-2">
-          <Logo className="hidden h-7 w-auto sm:block" />
+          <span className="hidden sm:inline-flex"><Logo className="h-7 w-auto" textClassName="text-lg" /></span>
           <span className="truncate font-semibold">{user.org.name}</span>
         </Link>
       }

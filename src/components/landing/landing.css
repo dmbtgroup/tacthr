@@ -87,11 +87,13 @@
   width: auto;
   display: block;
 }
-.lp-brand span + span {
-  margin-inline-start: -7px;
-}
-.lp-brand .lp-hr {
+.lp-brand .lp-name {
   color: var(--lp-accent);
+  letter-spacing: 0.08em;
+}
+.lp-brand .lp-name-fa {
+  letter-spacing: 0;
+  font-family: Vazirmatn, system-ui, sans-serif;
 }
 .lp-brand-sm {
   font-size: 1.2rem;

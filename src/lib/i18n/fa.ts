@@ -551,7 +551,6 @@ export const FA: Record<string, string> = {
   "Fair, clear performance reviews.": "ارزیابی عملکرد، شفاف و منصفانه.",
   "Each person is scored by their supervisor and up to two more scorers on weighted efficiency and effectiveness factors, yearly, every 6 months, every season or every month.": "هر فرد را سرپرستش و حداکثر دو امتیازدهنده دیگر، بر اساس شاخص‌های وزن‌دار کارایی و اثربخشی، سالانه، هر ۶ ماه، فصلی یا ماهانه ارزیابی می‌کنند.",
   "Try the demo": "امتحان نسخه نمایشی",
-  "Try tactHR": "tactHR را امتحان کنید",
   "Choose who you want to be in a sample company with made-up staff and results.": "انتخاب کنید در یک شرکت نمونه با پرسنل و نتایج ساختگی، چه کسی باشید.",
   "Manage staff, scorers, factors and evaluation periods, and follow everyone's results.": "پرسنل، امتیازدهندگان، شاخص‌ها و دوره‌های ارزیابی را مدیریت کنید و نتایج همه را دنبال کنید.",
   "See the whole company's results and reports, and everything HR sees.": "نتایج و گزارش‌های کل شرکت و هر آنچه منابع انسانی می‌بیند را ببینید.",
@@ -712,7 +711,6 @@ export const FA: Record<string, string> = {
   "The scoring form: each factor's weight, a score from 1 to 5 and the points earned": "فرم امتیازدهی: وزن هر شاخص، امتیاز ۱ تا ۵ و امتیاز کسب‌شده",
   "The supervisor and up to two more scorers each score the person from 1 to 5 on every factor, with the meaning of each option in front of them. The result is the average, worked out for you.": "سرپرست و حداکثر دو امتیازدهنده دیگر، هر کدام جداگانه، به هر شاخص از ۱ تا ۵ امتیاز می‌دهند و معنای هر گزینه جلوی چشمشان است. نتیجه، میانگین امتیازهاست که خودکار محاسبه می‌شود.",
   "Up to three scorers per person": "تا سه امتیازدهنده برای هر نفر",
-  "Want tactHR for your company?": "tactHR را برای شرکت خود می‌خواهید؟",
   "We set up your company and import your staff, and you are ready to score.": "شرکت شما را راه‌اندازی و پرسنل را وارد می‌کنیم و آماده امتیازدهی هستید.",
   "Weighted efficiency and effectiveness factors, up to three scorers per person, and clear results for HR, managers and staff, in Persian and English, on any device.": "شاخص‌های وزن‌دار کارایی و اثربخشی، تا سه امتیازدهنده برای هر نفر، و نتایج روشن برای منابع انسانی، مدیران و کارکنان؛ به فارسی و انگلیسی، روی هر دستگاهی.",
   "Yearly to monthly": "سالانه تا ماهانه",
@@ -743,4 +741,6 @@ export const FA: Record<string, string> = {
   "Average (of 5)": "میانگین (از ۵)",
   "Share of the weight": "سهم از وزن",
   "Points (of the weight)": "امتیاز کسب‌شده (از وزن)",
+  "Try RASD": "رصد را امتحان کنید",
+  "Want RASD for your company?": "رصد را برای شرکت خود می‌خواهید؟",
 };

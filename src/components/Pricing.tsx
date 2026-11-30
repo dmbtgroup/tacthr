@@ -125,7 +125,7 @@ export function Pricing() {
                 {t("About {price} per person a year at {n} staff", { price: `${perPerson(s)}${fa ? ` ${t("toman")}` : ""}`, n: new Intl.NumberFormat(t.locale).format(s.top) })}
               </p>
               <a
-                href="mailto:support@dmbtgroup.com?subject=tactHR"
+                href="mailto:support@dmbtgroup.com?subject=RASD"
                 className={`mt-3 rounded-lg px-3 py-2 text-center text-sm font-semibold ${featured ? "bg-brand-500 text-white hover:bg-brand-600" : "border border-ink text-ink hover:bg-slate-50"}`}
               >
                 {t("Get started")}

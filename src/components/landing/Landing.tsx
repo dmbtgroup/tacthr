@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { makeT } from "@/lib/i18n";
+import { APP_FULL_NAME, appName } from "@/lib/brand";
 import { DEMO_SLUG, demoCompany } from "@/lib/demo";
 import { alternatesFor, SITE_URL, twinOf, type SiteLang } from "@/lib/site";
 import { PublicFooter, PublicHeader } from "../PublicFrame";
@@ -10,12 +11,12 @@ import { DemoCard, type DemoPerson } from "./DemoCard";
 /** Titles and descriptions in the words people search for. */
 const SEO = {
   en: {
-    headline: "Staff performance evaluation software | tactHR",
+    headline: "RASD: staff performance evaluation software",
     summary:
       "Evaluate staff on weighted efficiency and effectiveness factors, with up to three scorers per person, automatic averages, reminders and reports. In English and Persian.",
   },
   fa: {
-    headline: "نرم‌افزار ارزیابی عملکرد کارکنان | tactHR",
+    headline: "رصد: نرم‌افزار ارزیابی عملکرد کارکنان",
     summary:
       "ارزیابی عملکرد کارکنان بر اساس شاخص‌های وزن‌دار کارایی و اثربخشی، با حداکثر سه امتیازدهنده برای هر نفر، میانگین خودکار، یادآوری و گزارش. به فارسی و انگلیسی، با تاریخ شمسی.",
   },
@@ -33,7 +34,7 @@ export function landingMetadata(lang: SiteLang): Metadata {
     openGraph: {
       type: "website",
       url: alternatesFor(path).canonical,
-      siteName: "tactHR",
+      siteName: appName(lang),
       title: s.headline,
       description: s.summary,
       locale: lang === "fa" ? "fa_IR" : "en_US",
@@ -51,13 +52,14 @@ function jsonLd(lang: SiteLang) {
       "@type": "Organization",
       name: "DMBT",
       url: SITE_URL,
-      logo: `${SITE_URL}/tacthr-logo.png`,
+      logo: `${SITE_URL}/tacthr-mark.png`,
       email: "support@dmbtgroup.com",
     },
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      name: "tactHR",
+      name: "RASD",
+      alternateName: ["رصد", APP_FULL_NAME],
       url: alternatesFor(twinOf("/", lang)).canonical,
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
@@ -224,7 +226,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
         </section>
 
         <section className="lp-contact">
-          <h2>{t("Want tactHR for your company?")}</h2>
+          <h2>{t("Want RASD for your company?")}</h2>
           <p className="lp-muted">
             {t("We set up your company and import your staff, and you are ready to score.")}{" "}
             <Link href={pricing} className="lp-accent-link" style={{ color: "var(--lp-accent)", fontWeight: 700 }}>

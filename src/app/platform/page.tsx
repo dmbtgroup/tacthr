@@ -85,7 +85,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6">
       <header className="flex flex-wrap items-center gap-3">
-        <Logo className="h-8 w-auto" />
+        <Logo className="h-8 w-auto" textClassName="text-xl" />
         <h1 className="text-xl font-semibold">{t("Platform")}</h1>
         <span className="ms-auto text-sm text-slate-500">{me.name}</span>
         <LangSwitch />

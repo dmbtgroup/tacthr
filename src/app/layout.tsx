@@ -3,11 +3,12 @@ import "./globals.css";
 import { getLang, getT } from "@/lib/i18n/server";
 import { dirOf } from "@/lib/i18n";
 import { I18nProvider } from "@/components/I18nProvider";
+import { appName } from "@/lib/brand";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
-    title: { default: "tactHR", template: "%s · tactHR" },
+    title: { default: appName(t.lang), template: `%s · ${appName(t.lang)}` },
     description: t("Staff performance evaluation, by DMBT"),
   };
 }
