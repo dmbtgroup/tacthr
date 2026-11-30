@@ -676,4 +676,5 @@ export const FA: Record<string, string> = {
   "{n} evaluation a year": "{n} ارزیابی در سال",
   "{n} evaluations a year": "{n} ارزیابی در سال",
   "−30 % in the first year": "۳۰٪ تخفیف در سال اول",
+  "See pricing": "مشاهده قیمت‌ها",
 };
