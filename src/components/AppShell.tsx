@@ -46,13 +46,13 @@ export function AppShell({
   const pathname = usePathname();
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 text-ink backdrop-blur">
+      <header className="sticky top-0 z-20 border-b print:hidden border-slate-200 bg-white/90 text-ink backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2 sm:py-3">
           <div className="min-w-0">{brand}</div>
           <div className="ms-auto flex items-center gap-3 text-sm text-slate-500">{account}</div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-36 pt-6">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-36 pt-6 print:max-w-none print:p-0">{children}</main>
       <nav
         aria-label={t("Menu")}
         className="fixed inset-x-0 bottom-3 z-10 flex justify-center px-2 print:hidden"

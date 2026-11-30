@@ -1,300 +1,409 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { canManage, canScore, requireUser } from "@/lib/auth";
+import { canManage, requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
-import { averageScores, GOOD_FROM, isPoor, round2 } from "@/lib/calc";
-import { num, pct, periodLabel, periodShort } from "@/lib/format";
+import type { T } from "@/lib/i18n";
+import { formatDate, today } from "@/lib/dates";
 import { factorText } from "@/lib/defaults";
+import { num, pct, periodLabel, periodShort, pointsOf } from "@/lib/format";
 import { finalizeDue, teamOf } from "@/lib/evaluations";
-import { BarList, LineChart } from "@/components/Charts";
-import { ScorePct } from "@/components/Score";
+import { BANDS, loadResults, mean, rankOf, type ReportPeriod, type ResultRow } from "@/lib/reports";
+import type { HelpKey } from "@/lib/help";
+import { LineChart, BarList } from "@/components/Charts";
+import { ColumnChart, DEPT, GroupedBars, Legend, ORG, PERSON, POOR, PdfButton, RadarChart } from "@/components/ReportCharts";
+import { AutoSelect } from "@/components/AutoSelect";
 import { Help } from "@/components/Help";
+import { ScorePct } from "@/components/Score";
 
-const avg = (l: number[]) => (l.length ? round2(l.reduce((s, x) => s + x, 0) / l.length) : null);
+type View = "org" | "dept" | "person";
+
+function Card({ t, title, help, children, className = "" }: { t: T; title: string; help: HelpKey; children: React.ReactNode; className?: string }) {
+  return (
+    <section className={`card space-y-3 break-inside-avoid ${className}`}>
+      <h2 className="flex items-center font-semibold">
+        {title}
+        <Help t={t} k={help} />
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function Kpi({ label, value, note }: { label: string; value: React.ReactNode; note?: React.ReactNode }) {
+  return (
+    <div className="card break-inside-avoid">
+      <p className="text-sm text-slate-500">{label}</p>
+      <p className="text-2xl font-semibold">{value}</p>
+      {note && <p className="mt-1 text-xs text-slate-500">{note}</p>}
+    </div>
+  );
+}
+
+/** For each factor of the period, the average share of its weight over these results. */
+function factorMeans(period: ReportPeriod, rows: ResultRow[], kind?: "EFFICIENCY" | "EFFECTIVENESS") {
+  return period.factors.filter((f) => !kind || f.kind === kind).map((f) => mean(rows.map((r) => r.shares.get(f.key))));
+}
 
 /**
- * Results across the company, from final evaluations: departments side by side, the trend over the
- * periods, a ranking of everyone, and each department's average per factor.
+ * Reports at three levels (documentation, Reports chapter): the organization, a department and a person,
+ * each with headline figures and charts, for the chosen period; the person always against their department
+ * and the organization. Colours: blue the person, orange the department, purple the organization.
  */
 export default async function ReportsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ period?: string; dept?: string; trend?: string }>;
+  searchParams: Promise<{ view?: string; period?: string; dept?: string; person?: string }>;
 }) {
-  const user = await requireUser((u) => canScore(u) && u.role !== "EMPLOYEE");
+  const user = await requireUser();
   const t = await getT();
   const sp = await searchParams;
+  const manage = canManage(user);
   await finalizeDue(user.org.id);
-  const team = canManage(user) ? null : await teamOf(user.org.id, user.employeeId);
-  const [periods, departments] = await Promise.all([
-    db.period.findMany({
-      where: { organizationId: user.org.id },
-      orderBy: { end: "asc" },
-      include: {
-        indicators: { where: { weight: { gt: 0 } }, orderBy: { position: "asc" } },
-        evaluations: {
-          where: { final: true, total: { not: null }, ...(team ? { employeeId: { in: [...team] } } : {}) },
-          include: {
-            employee: { include: { department: true } },
-            sheets: { where: { completedAt: { not: null } }, include: { scores: true } },
-          },
-        },
-      },
-    }),
+
+  // What each role may see: HR and the CEO everything; managers their team; everyone their own results.
+  const team = manage ? null : await teamOf(user.org.id, user.employeeId);
+  const mayPerson = (id: string) => manage || id === user.employeeId || !!team?.has(id);
+  const views: View[] = manage ? ["org", "dept", "person"] : team && team.size ? ["dept", "person"] : ["person"];
+  const view: View = views.includes(sp.view as View) ? (sp.view as View) : views[0];
+
+  const [periods, departments, staff] = await Promise.all([
+    loadResults(user.org.id),
     db.department.findMany({ where: { organizationId: user.org.id }, orderBy: { name: "asc" } }),
+    db.employee.findMany({ where: { organizationId: user.org.id }, select: { id: true, firstName: true, lastName: true, departmentId: true } }),
   ]);
-  const withData = periods.filter((p) => p.evaluations.length);
-  if (!withData.length)
+  const header = (
+    <div className="flex flex-wrap items-center gap-3 print:hidden">
+      <h1 className="me-auto flex items-center text-2xl font-semibold">
+        {t("Reports")}
+        <Help t={t} k="reports" />
+      </h1>
+      {views.length > 1 && (
+        <div className="inline-flex overflow-hidden rounded-lg border border-slate-300 bg-white text-sm print:hidden">
+          {views.map((v) => (
+            <Link
+              key={v}
+              href={`/reports?view=${v}${sp.period ? `&period=${sp.period}` : ""}`}
+              className={`px-4 py-2 ${v === view ? "bg-brand-500 font-medium text-white" : "hover:bg-slate-100"}`}
+            >
+              {{ org: t("Organization"), dept: t("Department"), person: t("Person") }[v]}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+  if (!periods.length)
     return (
       <div className="space-y-4">
-        <h1 className="flex items-center text-2xl font-semibold">{t("Reports")}<Help t={t} k="reports" /></h1>
+        {header}
         <p className="text-slate-500">{t("Reports show once results are in.")}</p>
       </div>
     );
-  // By default the latest closed period; else the latest with results.
-  const period =
-    withData.find((p) => p.id === sp.period) ?? [...withData].reverse().find((p) => p.closed) ?? withData[withData.length - 1];
-  const evs = period.evaluations;
-  const label = (p: (typeof withData)[number]) => periodLabel(t, p);
 
-  // ---- Departments in the chosen period
-  const deptRows = departments
-    .map((d) => {
-      const list = evs.filter((e) => e.employee.departmentId === d.id).map((e) => e.total!);
-      return {
-        d,
-        n: list.length,
-        avg: avg(list),
-        max: list.length ? Math.max(...list) : null,
-        min: list.length ? Math.min(...list) : null,
-        good: list.filter((x) => x >= GOOD_FROM).length,
-        poor: list.filter((x) => isPoor(x)).length,
-      };
-    })
-    .filter((r) => r.n > 0)
-    .sort((a, b) => (b.avg ?? 0) - (a.avg ?? 0));
-  const all = evs.map((e) => e.total!);
+  const period = periods.find((p) => p.id === sp.period) ?? periods[periods.length - 1];
+  const upTo = periods.filter((p) => p.end <= period.end);
+  const allRows = period.rows;
+  const deptName = (id: string | null) => departments.find((d) => d.id === id)?.name ?? t("No department");
+  const fname = (f: ReportPeriod["factors"][number]) => factorText(t.lang, f).name;
+  const effFactors = period.factors.filter((f) => f.kind === "EFFICIENCY");
+  const effvFactors = period.factors.filter((f) => f.kind === "EFFECTIVENESS");
+  const orgAvg = mean(allRows.map((r) => r.total));
+  const bandBars = (rows: ResultRow[], color: string) =>
+    BANDS.map(([lo, hi], i) => ({
+      label: i === 0 ? "<50" : `${num(t, lo)}–${num(t, Math.floor(hi))}`,
+      value: rows.filter((r) => r.total >= lo && r.total < hi).length,
+      color: i === 0 ? POOR : color,
+    }));
 
-  // ---- Trend: the company (or team) and one department
-  const trendDept = departments.find((d) => d.id === sp.trend);
-  const series = [
-    { name: team ? t("My team") : t("Company"), values: withData.map((p) => avg(p.evaluations.map((e) => e.total!))) },
-    ...(trendDept
-      ? [{ name: trendDept.name, values: withData.map((p) => avg(p.evaluations.filter((e) => e.employee.departmentId === trendDept.id).map((e) => e.total!))) }]
-      : []),
-  ];
+  // Filters, the PDF button and the heading that only printing shows.
+  const deptChoices = departments.filter((d) => manage || staff.some((e) => e.departmentId === d.id && (team?.has(e.id) || e.id === user.employeeId)));
+  const dept = view === "dept" ? (deptChoices.find((d) => d.id === sp.dept) ?? deptChoices[0]) : undefined;
+  const people = staff
+    .filter((e) => mayPerson(e.id) && periods.some((p) => p.rows.some((r) => r.employeeId === e.id)))
+    .sort((a, b) => `${a.lastName}${a.firstName}`.localeCompare(`${b.lastName}${b.firstName}`, "fa"));
+  const personId = view === "person" ? (people.find((e) => e.id === sp.person)?.id ?? (user.employeeId && people.some((e) => e.id === user.employeeId) ? user.employeeId : people[0]?.id)) : undefined;
+  if (view === "person" && sp.person && !mayPerson(sp.person)) redirect("/reports");
+  const title = { org: t("Organization report"), dept: t("Department report"), person: t("Person report") }[view];
+  const subject = view === "dept" ? dept?.name : view === "person" ? staff.find((e) => e.id === personId) : null;
+  const subjectName = typeof subject === "string" ? subject : subject ? `${subject.firstName} ${subject.lastName}` : "";
 
-  // ---- Ranking in the chosen period
-  const people = new Map<string, { e: (typeof evs)[number]["employee"]; value: number | null }>();
-  for (const e of evs) people.set(e.employeeId, { e: e.employee, value: e.total });
-  const ranking = [...people.values()]
-    .filter((r) => r.value != null && (!sp.dept || r.e.departmentId === sp.dept))
-    .sort((a, b) => b.value! - a.value!);
-  // Equal scores share a rank (1, 2, 2, 4).
-  const ranks = ranking.map((r, i) => (i > 0 && ranking[i - 1].value === r.value ? null : i + 1));
-  for (let i = 0; i < ranks.length; i++) if (ranks[i] == null) ranks[i] = ranks[i - 1];
-
-  // ---- Average score per shared factor and department
-  const factors = period.indicators;
-  const matrixDepts = deptRows.map((r) => r.d);
-  // Each person's averaged score per factor (the mean of their scorers).
-  const personAvg = new Map(
-    evs.map((e) => [e.id, averageScores(e.sheets.map((sh) => new Map(sh.scores.map((x) => [x.indicatorId, x.score]))), factors.map((f) => f.id))]),
-  );
-  const cell = (factorId: string, deptId: string | null) => {
-    const list = evs
-      .filter((e) => deptId == null || e.employee.departmentId === deptId)
-      .map((e) => personAvg.get(e.id)?.get(factorId))
-      .filter((x): x is number => x != null);
-    return avg(list);
-  };
-
-  const query = (extra: Record<string, string | undefined>) => {
-    const q = new URLSearchParams();
-    const merged = { period: period.id, dept: sp.dept, trend: sp.trend, ...extra };
-    for (const [k, v] of Object.entries(merged)) if (v) q.set(k, v);
-    return `?${q}`;
-  };
-
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end gap-3">
-        <h1 className="flex items-center me-auto text-2xl font-semibold">{t("Reports")}<Help t={t} k="reports" /></h1>
-        <form className="flex items-end gap-2">
-          {sp.dept && <input type="hidden" name="dept" value={sp.dept} />}
-          {sp.trend && <input type="hidden" name="trend" value={sp.trend} />}
-          <div>
-            <label className="label">{t("Evaluation period")}</label>
-            <select className="input" name="period" defaultValue={period.id}>
-              {[...withData].reverse().map((p) => (
-                <option key={p.id} value={p.id}>{label(p)}</option>
-              ))}
-            </select>
-          </div>
-          <button className="btn-secondary" type="submit">{t("Show")}</button>
-        </form>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-4">
-        <div className="card">
-          <p className="text-sm text-slate-500">{t("Results in")}</p>
-          <p className="text-3xl font-semibold">{num(t, all.length)}</p>
-        </div>
-        <div className="card">
-          <p className="text-sm text-slate-500">{t("Average")}</p>
-          <p className="text-3xl font-semibold"><ScorePct t={t} value={avg(all)} /></p>
-        </div>
-        <div className="card">
-          <p className="text-sm text-slate-500">{t("75 % and over")}</p>
-          <p className="text-3xl font-semibold text-emerald-700">{num(t, all.filter((x) => x >= GOOD_FROM).length)}</p>
-        </div>
-        <div className="card">
-          <p className="text-sm text-slate-500">{t("Under 50 %")}</p>
-          <p className="text-3xl font-semibold text-red-700">{num(t, all.filter((x) => isPoor(x)).length)}</p>
-        </div>
-      </div>
-
-      {deptRows.length > 0 && (
-        <section className="card space-y-4">
-          <h2 className="font-semibold">{t("Departments in {period}", { period: label(period) })}</h2>
-          <BarList
-            rows={deptRows.map((r) => ({
-              label: r.d.name,
-              value: r.avg ?? 0,
-              text: pct(t, r.avg, 1),
-              detail: t("{n} people · lowest {min} · highest {max}", { n: num(t, r.n), min: pct(t, r.min, 1), max: pct(t, r.max, 1) }),
-            }))}
+  const filters = (
+    <div className="flex flex-wrap items-end gap-3 print:hidden">
+      <form className="flex flex-wrap items-end gap-3">
+        <input type="hidden" name="view" value={view} />
+        <AutoSelect
+          name="period"
+          label={t("Evaluation period")}
+          value={period.id}
+          options={[...periods].reverse().map((p) => ({ value: p.id, label: periodLabel(t, p) }))}
+        />
+        {view === "dept" && dept && (
+          <AutoSelect name="dept" label={t("Department")} value={dept.id} options={deptChoices.map((d) => ({ value: d.id, label: d.name }))} />
+        )}
+        {view === "person" && personId && (
+          <AutoSelect
+            name="person"
+            label={t("Person")}
+            value={personId}
+            options={people.map((e) => ({ value: e.id, label: `${e.firstName} ${e.lastName}` }))}
           />
-          <div className="overflow-x-auto">
-            <table className="table table-stack">
-              <thead>
-                <tr>
-                  <th>{t("Department")}</th>
-                  <th className="text-end">{t("People")}</th>
-                  <th className="text-end">{t("Average")}</th>
-                  <th className="text-end">{t("Highest")}</th>
-                  <th className="text-end">{t("Lowest")}</th>
-                  <th className="text-end">{t("75 % and over")}</th>
-                  <th className="text-end">{t("Under 50 %")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {deptRows.map((r) => (
-                  <tr key={r.d.id}>
-                    <td data-label={t("Department")} className="font-medium">{r.d.name}</td>
-                    <td data-label={t("People")} className="text-end">{num(t, r.n)}</td>
-                    <td data-label={t("Average")} className="text-end"><ScorePct t={t} value={r.avg} /></td>
-                    <td data-label={t("Highest")} className="text-end"><ScorePct t={t} value={r.max} /></td>
-                    <td data-label={t("Lowest")} className="text-end"><ScorePct t={t} value={r.min} /></td>
-                    <td data-label={t("75 % and over")} className="text-end">{num(t, r.good)}</td>
-                    <td data-label={t("Under 50 %")} className="text-end">{num(t, r.poor)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
+        )}
+      </form>
+      <span className="ms-auto" />
+      <PdfButton
+        label={t("Download PDF")}
+        fileName={[user.org.name, title, subjectName, periodLabel(t, period)].filter(Boolean).join(" - ")}
+      />
+    </div>
+  );
+  const printHead = (
+    <div className="hidden border-b border-slate-300 pb-2 print:block">
+      <p className="text-lg font-semibold">{user.org.name} · {title}{subjectName && ` · ${subjectName}`}</p>
+      <p className="text-sm text-slate-600">
+        {periodLabel(t, period)} · {formatDate(today(), t.locale)}
+      </p>
+    </div>
+  );
 
-      {withData.length > 1 && (
-        <section className="card space-y-3">
-          <div className="flex flex-wrap items-end gap-3">
-            <h2 className="me-auto font-semibold">{t("Average over time")}</h2>
-            <form className="flex items-end gap-2">
-              <input type="hidden" name="period" value={period.id} />
-              {sp.dept && <input type="hidden" name="dept" value={sp.dept} />}
-              <select className="input" name="trend" defaultValue={sp.trend ?? ""} aria-label={t("Compare with")}>
-                <option value="">{t("Compare with a department…")}</option>
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>{d.name}</option>
-                ))}
-              </select>
-              <button className="btn-secondary" type="submit">{t("Show")}</button>
-            </form>
-          </div>
-          <LineChart labels={withData.map((p) => periodShort(t, p))} series={series} locale={t.locale} floorLabel={t("50 % floor")} />
-        </section>
-      )}
+  let body: React.ReactNode = null;
 
-      <section className="card space-y-3 p-0">
-        <div className="flex flex-wrap items-end gap-3 px-4 pt-4">
-          <h2 className="me-auto font-semibold">{t("Ranking for {period}", { period: label(period) })}</h2>
-          <form className="flex items-end gap-2">
-            <input type="hidden" name="period" value={period.id} />
-            {sp.trend && <input type="hidden" name="trend" value={sp.trend} />}
-            <select className="input" name="dept" defaultValue={sp.dept ?? ""} aria-label={t("Department")}>
-              <option value="">{t("All departments")}</option>
-              {departments.map((d) => (
-                <option key={d.id} value={d.id}>{d.name}</option>
-              ))}
-            </select>
-            <button className="btn-secondary" type="submit">{t("Show")}</button>
-          </form>
+  if (view === "org") {
+    const prevOf = (employeeId: string) => {
+      const before = upTo.slice(0, -1).reverse().find((p) => p.rows.some((r) => r.employeeId === employeeId));
+      return before?.rows.find((r) => r.employeeId === employeeId)?.total ?? null;
+    };
+    const poor = allRows.filter((r) => r.total < 50);
+    const twoLow = poor.filter((r) => (prevOf(r.employeeId) ?? 100) < 50).length;
+    const deptBars = departments
+      .map((d) => ({ d, avg: mean(allRows.filter((r) => r.departmentId === d.id).map((r) => r.total)), n: allRows.filter((r) => r.departmentId === d.id).length }))
+      .filter((x) => x.avg != null);
+    const fm = factorMeans(period, allRows);
+    body = (
+      <>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
+          <Kpi label={t("Average total")} value={<ScorePct t={t} value={orgAvg} />} />
+          <Kpi label={t("Efficiency")} value={pct(t, mean(allRows.map((r) => r.efficiency)), 1)} />
+          <Kpi label={t("Effectiveness")} value={pct(t, mean(allRows.map((r) => r.effectiveness)), 1)} />
+          <Kpi label={t("People evaluated")} value={num(t, allRows.length)} />
+          <Kpi label={t("Under 50 %")} value={num(t, poor.length)} note={t("2 periods in a row: {n}", { n: num(t, twoLow) })} />
         </div>
-        <table className="table table-stack">
-          <thead>
-            <tr>
-              <th className="ps-4 text-center">{t("Rank")}</th>
-              <th>{t("Name")}</th>
-              <th>{t("Department")}</th>
-              <th>{t("Job title")}</th>
-              <th className="text-end">{t("Total score")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ranking.map((r, i) => (
-              <tr key={r.e.id}>
-                <td data-label={t("Rank")} className="ps-4 text-center font-semibold text-slate-700">{num(t, ranks[i]!)}</td>
-                <td data-label={t("Name")} className="font-medium">
-                  <Link className="text-brand-700 hover:underline" href={`/people/${r.e.id}`}>{r.e.firstName} {r.e.lastName}</Link>
-                </td>
-                <td data-label={t("Department")}>{r.e.department?.name}</td>
-                <td data-label={t("Job title")}>{r.e.jobTitle}</td>
-                <td data-label={t("Total score")} className="text-end"><ScorePct t={t} value={r.value} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+        <div className="grid gap-5 lg:grid-cols-2">
+          <Card t={t} title={t("Organization average over the periods")} help="orgTrend">
+            <LineChart
+              labels={upTo.map((p) => periodShort(t, p))}
+              series={[{ name: t("Organization"), color: ORG, values: upTo.map((p) => mean(p.rows.map((r) => r.total))) }]}
+              locale={t.locale}
+              floorLabel={t("50 % floor")}
+            />
+          </Card>
+          <Card t={t} title={t("Departments compared")} help="deptCompare">
+            <ColumnChart
+              locale={t.locale}
+              reference={orgAvg}
+              bars={deptBars.map((x) => ({ label: x.d.name, value: x.avg!, color: DEPT, detail: t("{n} people", { n: num(t, x.n) }) }))}
+            />
+            <Legend items={[{ label: t("Department average"), color: DEPT }, { label: t("Organization average (dashed)"), color: ORG, dashed: true }]} />
+          </Card>
+          <Card t={t} title={t("People by total score")} help="distribution">
+            <ColumnChart locale={t.locale} counts max={Math.max(4, ...bandBars(allRows, ORG).map((b) => b.value))} bars={bandBars(allRows, ORG)} />
+            <p className="text-xs text-slate-500">{t("Number of people out of the {n} evaluated", { n: num(t, allRows.length) })}</p>
+          </Card>
+          <Card t={t} title={t("Average per factor (% of the weight earned)")} help="factorAvg">
+            <BarList
+              color={ORG}
+              rows={period.factors.map((f, i) => ({ label: fname(f), value: fm[i] ?? 0, text: pct(t, fm[i], 0) }))}
+            />
+          </Card>
+        </div>
+      </>
+    );
+  }
 
-      {factors.length > 0 && matrixDepts.length > 0 && (
-        <section className="card space-y-3 p-0">
-          <h2 className="px-4 pt-4 font-semibold">{t("Average score per factor (0–5) in {period}", { period: label(period) })}</h2>
-          <div className="overflow-x-auto">
+  if (view === "dept" && dept) {
+    const rows = allRows.filter((r) => r.departmentId === dept.id).sort((a, b) => b.total - a.total);
+    const avg = mean(rows.map((r) => r.total));
+    const ranking = departments
+      .map((d) => mean(allRows.filter((r) => r.departmentId === d.id).map((r) => r.total)))
+      .filter((x): x is number => x != null);
+    const rank = avg == null ? null : ranking.filter((x) => x > avg).length + 1;
+    const deptF = (kind?: "EFFICIENCY" | "EFFECTIVENESS") => factorMeans(period, rows, kind);
+    const orgF = (kind?: "EFFICIENCY" | "EFFECTIVENESS") => factorMeans(period, allRows, kind);
+    body = (
+      <>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
+          <Kpi label={t("Department average")} value={<ScorePct t={t} value={avg} />} note={t("Organization: {v}", { v: pct(t, orgAvg, 1) })} />
+          <Kpi label={t("Efficiency")} value={pct(t, mean(rows.map((r) => r.efficiency)), 1)} />
+          <Kpi label={t("Effectiveness")} value={pct(t, mean(rows.map((r) => r.effectiveness)), 1)} />
+          <Kpi label={t("People evaluated")} value={num(t, rows.length)} />
+          <Kpi label={t("Rank among departments")} value={rank ? t("{rank} of {n}", { rank: num(t, rank), n: num(t, ranking.length) }) : "—"} />
+        </div>
+        {rows.length === 0 ? (
+          <p className="text-slate-500">{t("No results for this department in this period.")}</p>
+        ) : (
+          <div className="grid gap-5 lg:grid-cols-2">
+            <Card t={t} title={t("Department and organization over the periods")} help="deptTrend">
+              <LineChart
+                labels={upTo.map((p) => periodShort(t, p))}
+                series={[
+                  { name: dept.name, color: DEPT, values: upTo.map((p) => mean(p.rows.filter((r) => r.departmentId === dept.id).map((r) => r.total))) },
+                  { name: t("Organization"), color: ORG, values: upTo.map((p) => mean(p.rows.map((r) => r.total))) },
+                ]}
+                locale={t.locale}
+                floorLabel={t("50 % floor")}
+              />
+            </Card>
+            <Card t={t} title={t("People in the department")} help="deptPeople">
+              <ColumnChart
+                locale={t.locale}
+                reference={avg}
+                referenceColor={DEPT}
+                bars={rows.map((r) => ({ label: r.name, value: r.total, color: r.total < 50 ? POOR : DEPT, detail: r.jobTitle ?? undefined }))}
+              />
+              <Legend items={[{ label: t("Total score"), color: DEPT }, { label: t("Under 50 %"), color: POOR }, { label: t("Department average (dashed)"), color: DEPT, dashed: true }]} />
+            </Card>
+            <Card t={t} title={t("Efficiency: the 12 factors")} help="deptRadarEfficiency">
+              <RadarChart
+                locale={t.locale}
+                axes={effFactors.map(fname)}
+                series={[
+                  { name: dept.name, color: DEPT, values: deptF("EFFICIENCY") },
+                  { name: t("Organization"), color: ORG, values: orgF("EFFICIENCY") },
+                ]}
+              />
+            </Card>
+            <Card t={t} title={t("Effectiveness: the 4 factors")} help="deptRadarEffectiveness">
+              <RadarChart
+                locale={t.locale}
+                axes={effvFactors.map(fname)}
+                series={[
+                  { name: dept.name, color: DEPT, values: deptF("EFFECTIVENESS") },
+                  { name: t("Organization"), color: ORG, values: orgF("EFFECTIVENESS") },
+                ]}
+              />
+            </Card>
+            <Card t={t} title={t("Factors: department and organization")} help="deptFactors">
+              <GroupedBars
+                locale={t.locale}
+                series={[{ name: dept.name, color: DEPT }, { name: t("Organization"), color: ORG }]}
+                rows={period.factors.map((f, i) => ({ label: fname(f), values: [deptF()[i], orgF()[i]] }))}
+              />
+            </Card>
+            <Card t={t} title={t("People by total score")} help="deptDistribution">
+              <ColumnChart locale={t.locale} counts max={Math.max(4, ...bandBars(rows, DEPT).map((b) => b.value))} bars={bandBars(rows, DEPT)} />
+            </Card>
+          </div>
+        )}
+      </>
+    );
+  }
+
+  if (view === "person" && personId) {
+    const me = allRows.find((r) => r.employeeId === personId);
+    const history = upTo
+      .map((p) => ({ p, row: p.rows.find((r) => r.employeeId === personId) }))
+      .filter((x): x is { p: ReportPeriod; row: ResultRow } => !!x.row);
+    const before = history.length > 1 && me ? history[history.length - 2].row : null;
+    const deptId = me?.departmentId ?? staff.find((e) => e.id === personId)?.departmentId ?? null;
+    const deptRows = allRows.filter((r) => r.departmentId === deptId);
+    const dName = deptName(deptId);
+    const pName = me?.name ?? subjectName;
+    const own = (kind?: "EFFICIENCY" | "EFFECTIVENESS") =>
+      period.factors.filter((f) => !kind || f.kind === kind).map((f) => me?.shares.get(f.key) ?? null);
+    const series3 = (kind?: "EFFICIENCY" | "EFFECTIVENESS") => [
+      { name: pName, color: PERSON, values: own(kind) },
+      { name: dName, color: DEPT, values: factorMeans(period, deptRows, kind) },
+      { name: t("Organization"), color: ORG, values: factorMeans(period, allRows, kind) },
+    ];
+    const change = me && before ? me.total - before.total : null;
+    body = (
+      <>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
+          <Kpi
+            label={t("Total score")}
+            value={<ScorePct t={t} value={me?.total} />}
+            note={change != null && t("{change} since the period before", { change: `${change >= 0 ? "+" : "−"}${num(t, Math.abs(change), 1)}` })}
+          />
+          <Kpi label={t("Efficiency")} value={me ? pointsOf(t, me.efficiencyPoints, me.efficiencyMax, me.efficiency) : "—"} />
+          <Kpi label={t("Effectiveness")} value={me ? pointsOf(t, me.effectivenessPoints, me.effectivenessMax, me.effectiveness) : "—"} />
+          <Kpi
+            label={t("Rank in the department")}
+            value={me ? t("{rank} of {n}", { rank: num(t, rankOf(deptRows, personId)!), n: num(t, deptRows.length) }) : "—"}
+          />
+          <Kpi
+            label={t("Rank in the organization")}
+            value={me ? t("{rank} of {n}", { rank: num(t, rankOf(allRows, personId)!), n: num(t, allRows.length) }) : "—"}
+          />
+        </div>
+        {!me && <p className="text-slate-500">{t("No result for this person in this period.")}</p>}
+        <div className="grid gap-5 lg:grid-cols-2">
+          <Card t={t} title={t("Person, department and organization over the periods")} help="personTrend" className="lg:col-span-2">
+            <LineChart
+              labels={upTo.map((p) => periodShort(t, p))}
+              series={[
+                { name: pName, color: PERSON, values: upTo.map((p) => p.rows.find((r) => r.employeeId === personId)?.total ?? null) },
+                { name: dName, color: DEPT, values: upTo.map((p) => mean(p.rows.filter((r) => r.departmentId === deptId).map((r) => r.total))) },
+                { name: t("Organization"), color: ORG, values: upTo.map((p) => mean(p.rows.map((r) => r.total))) },
+              ]}
+              locale={t.locale}
+              floorLabel={t("50 % floor")}
+            />
+          </Card>
+          <Card t={t} title={t("Results per period")} help="personTable" className="overflow-x-auto lg:col-span-2">
             <table className="table">
               <thead>
                 <tr>
-                  <th className="ps-4">{t("Factor")}</th>
-                  {matrixDepts.map((d) => (
-                    <th key={d.id} className="text-center">{d.name}</th>
-                  ))}
-                  <th className="text-center">{team ? t("My team") : t("Company")}</th>
+                  <th className="ps-0">{t("Evaluation period")}</th>
+                  <th>{t("Efficiency")}</th>
+                  <th>{t("Effectiveness")}</th>
+                  <th className="text-end">{t("Total")}</th>
+                  <th className="text-end">{t("Department")}</th>
+                  <th className="text-end">{t("Organization")}</th>
                 </tr>
               </thead>
               <tbody>
-                {factors.map((f) => (
-                  <tr key={f.id}>
-                    <td className="ps-4">{factorText(t.lang, f).name}</td>
-                    {[...matrixDepts.map((d) => d.id), null].map((dId) => {
-                      const v = cell(f.id, dId);
-                      // One hue, light to dark with the score; the number is always written.
-                      return (
-                        <td
-                          key={dId ?? "all"}
-                          className="text-center"
-                          style={v == null ? undefined : { background: `rgba(20, 136, 242, ${0.06 + (v / 5) * 0.4})` }}
-                        >
-                          {v == null ? "—" : num(t, v, 1)}
-                        </td>
-                      );
-                    })}
+                {[...history].reverse().map(({ p, row }) => (
+                  <tr key={p.id}>
+                    <td className="whitespace-nowrap ps-0">{periodLabel(t, p)}</td>
+                    <td className="whitespace-nowrap">{pointsOf(t, row.efficiencyPoints, row.efficiencyMax, row.efficiency)}</td>
+                    <td className="whitespace-nowrap">{pointsOf(t, row.effectivenessPoints, row.effectivenessMax, row.effectiveness)}</td>
+                    <td className="text-end font-semibold"><ScorePct t={t} value={row.total} /></td>
+                    <td className="text-end">{pct(t, mean(p.rows.filter((r) => r.departmentId === deptId).map((r) => r.total)), 1)}</td>
+                    <td className="text-end">{pct(t, mean(p.rows.map((r) => r.total)), 1)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
-        </section>
-      )}
+          </Card>
+          {me && (
+            <>
+              <Card t={t} title={t("Efficiency: the 12 factors")} help="personRadarEfficiency">
+                <RadarChart locale={t.locale} axes={effFactors.map(fname)} series={series3("EFFICIENCY")} />
+              </Card>
+              <Card t={t} title={t("Effectiveness: the 4 factors")} help="personRadarEffectiveness">
+                <RadarChart locale={t.locale} axes={effvFactors.map(fname)} series={series3("EFFECTIVENESS")} />
+              </Card>
+              <Card t={t} title={t("Factors: person, department and organization")} help="personFactors" className="lg:col-span-2">
+                <GroupedBars
+                  locale={t.locale}
+                  columns={2}
+                  series={series3().map((s) => ({ name: s.name, color: s.color }))}
+                  rows={period.factors.map((f, i) => ({ label: fname(f), values: series3().map((s) => s.values[i]) }))}
+                />
+              </Card>
+            </>
+          )}
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <div className="report space-y-5">
+      {header}
+      {filters}
+      {printHead}
+      {body}
     </div>
   );
 }

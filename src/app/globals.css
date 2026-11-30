@@ -106,3 +106,39 @@
   }
 }
 
+
+/* "Download PDF" prints the report: A4, colours kept, charts not split across pages. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .report .card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  /* Paper is narrower than the screen's breakpoints: keep the screen's columns. */
+  .report .lg\:grid-cols-2,
+  .report .md\:grid-cols-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .report .lg\:col-span-2 {
+    grid-column: span 2 / span 2;
+  }
+  .report .card {
+    padding: 10px;
+  }
+  .report .grid.md\:grid-cols-5 {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+}

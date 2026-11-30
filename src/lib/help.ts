@@ -77,6 +77,57 @@ export const HELP = {
     title: "Notifications",
     text: "What needs your attention: periods to open, scoring to complete, completed scoring and results under 50 %.",
   },
+  orgTrend: {
+    title: "Organization average over the periods",
+    text: "How the average total score of everyone evaluated has changed. The dashed line is 50 %.",
+  },
+  deptCompare: { title: "Departments compared", text: "Each department's average total score; the dashed line is the organization average." },
+  distribution: { title: "People by total score", text: "How many people are in each score band in this period." },
+  factorAvg: {
+    title: "Average per factor",
+    text: "Which factors the organization is strongest and weakest in, as the share of the weight earned.",
+  },
+  deptTrend: {
+    title: "Department and organization over the periods",
+    text: "Whether the department is above or below the organization, and how that has changed.",
+  },
+  deptPeople: {
+    title: "People in the department",
+    text: "Everyone in the department, from the highest total score down. The dashed line is the department average; gray bars are under 50 %.",
+  },
+  deptFactors: {
+    title: "Factors: department and organization",
+    text: "Where the department does better or worse than the organization, factor by factor.",
+  },
+  deptDistribution: { title: "People by total score", text: "How many of the department's people are in each score band." },
+  deptRadarEfficiency: {
+    title: "Efficiency: the 12 factors",
+    text: "The department's profile across the 12 efficiency factors, against the organization's outline.",
+  },
+  deptRadarEffectiveness: {
+    title: "Effectiveness: the 4 factors",
+    text: "The department's profile across the 4 effectiveness factors, against the organization's outline.",
+  },
+  personTrend: {
+    title: "Person, department and organization over the periods",
+    text: "How the person's total score compares with their department and the organization over time.",
+  },
+  personTable: {
+    title: "Results per period",
+    text: "The person's efficiency and effectiveness as points out of the total weight, and the total, for every period.",
+  },
+  personRadarEfficiency: {
+    title: "Efficiency: the 12 factors",
+    text: "The person's profile across the 12 efficiency factors. The further out on a spoke, the higher the share of that factor's weight; the outlines are the department and the organization.",
+  },
+  personRadarEffectiveness: {
+    title: "Effectiveness: the 4 factors",
+    text: "The person's profile across the 4 effectiveness factors, compared with the department and the organization.",
+  },
+  personFactors: {
+    title: "Factors: person, department and organization",
+    text: "The person's strengths and the factors to work on, compared with the department and the organization.",
+  },
 } as const;
 
 export type HelpKey = keyof typeof HELP;

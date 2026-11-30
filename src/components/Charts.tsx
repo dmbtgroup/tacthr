@@ -5,7 +5,7 @@ import { useState } from "react";
 /** The theme blue and the logo grey (dark enough to read on white), told apart by lightness too. */
 export const SERIES = ["#1488f2", "#7a7a7a"] as const;
 
-export type Series = { name: string; values: (number | null)[] };
+export type Series = { name: string; values: (number | null)[]; color?: string };
 
 /**
  * A line chart of percentages over half-years, 0–100 on one axis, with a dashed line at the 50 % floor.
@@ -63,9 +63,9 @@ export function LineChart({
           const d = pts.reduce((acc, p, i) => (p ? `${acc}${acc && pts[i - 1] ? "L" : "M"}${p[0]},${p[1]}` : acc), "");
           return (
             <g key={s.name}>
-              <path d={d} fill="none" stroke={SERIES[si]} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+              <path d={d} fill="none" stroke={(s.color ?? SERIES[si])} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
               {pts.map((p, i) =>
-                p ? <circle key={i} cx={p[0]} cy={p[1]} r={hover === i ? 5 : 4} fill={SERIES[si]} stroke="#fff" strokeWidth={2} /> : null,
+                p ? <circle key={i} cx={p[0]} cy={p[1]} r={hover === i ? 5 : 4} fill={(s.color ?? SERIES[si])} stroke="#fff" strokeWidth={2} /> : null,
               )}
             </g>
           );
@@ -92,7 +92,7 @@ export function LineChart({
           <p className="mb-1 font-medium text-slate-700">{labels[hover].replace("\n", " · ")}</p>
           {series.map((s, si) => (
             <p key={s.name} className="flex items-center gap-2 text-slate-700">
-              <span className="inline-block h-2 w-2 rounded-full" style={{ background: SERIES[si] }} />
+              <span className="inline-block h-2 w-2 rounded-full" style={{ background: (s.color ?? SERIES[si]) }} />
               <span>{s.name}</span>
               <span className="ms-auto ps-3 font-medium">{s.values[hover] == null ? "—" : format(s.values[hover]!)}</span>
             </p>
@@ -103,7 +103,7 @@ export function LineChart({
         <div className="mt-2 flex flex-wrap gap-4 text-xs text-slate-600">
           {series.map((s, si) => (
             <span key={s.name} className="flex items-center gap-1.5">
-              <span className="inline-block h-0.5 w-4" style={{ background: SERIES[si] }} />
+              <span className="inline-block h-0.5 w-4" style={{ background: (s.color ?? SERIES[si]) }} />
               {s.name}
             </span>
           ))}
@@ -114,7 +114,7 @@ export function LineChart({
 }
 
 /** Horizontal bars, one per row, on a 0–100 scale; hovering a row shows its details. */
-export function BarList({ rows }: { rows: { label: string; value: number; text: string; detail?: string }[] }) {
+export function BarList({ rows, color = SERIES[0] }: { rows: { label: string; value: number; text: string; detail?: string }[]; color?: string }) {
   const [hover, setHover] = useState<number | null>(null);
   return (
     <ul className="space-y-2">
@@ -127,7 +127,7 @@ export function BarList({ rows }: { rows: { label: string; value: number; text: 
         >
           <span className="truncate text-slate-700">{r.label}</span>
           <span className="h-4 rounded-e bg-slate-100">
-            <span className="block h-full rounded-e" style={{ width: `${Math.max(0, Math.min(100, r.value))}%`, background: SERIES[0], opacity: hover == null || hover === i ? 1 : 0.5 }} />
+            <span className="block h-full rounded-e" style={{ width: `${Math.max(0, Math.min(100, r.value))}%`, background: color, opacity: hover == null || hover === i ? 1 : 0.5 }} />
           </span>
           <span className="w-16 text-end font-medium text-slate-800">{r.text}</span>
           {hover === i && r.detail && (

@@ -67,7 +67,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       }
     >
       {user.org.slug === DEMO_SLUG && (
-        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-2 text-sm text-brand-800">
+        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-lg border border-brand-200 print:hidden bg-brand-50 px-4 py-2 text-sm text-brand-800">
           <span className="me-auto">{t("Demo company with made-up data. You are signed in as {name}.", { name: user.name })}</span>
           <Link className="font-medium hover:underline" href="/try">{t("Choose another role")}</Link>
         </div>
