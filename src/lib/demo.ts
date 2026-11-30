@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { db } from "./db";
 import type { Frequency } from "@prisma/client";
 import { dateToJalali, jalaliToDate, PER_YEAR, periodRange, today } from "./dates";
-import { opensFrom, openPeriod, recompute } from "./evaluations";
+import { openPeriod, recompute } from "./evaluations";
 import { seedFactors } from "./orgs";
 
 /**
@@ -51,14 +51,15 @@ const EDUCATION = ["DIPLOMA", "ASSOCIATE", "BACHELOR", "BACHELOR", "MASTER"] as 
 /** Six completed periods and the one running now. */
 const PERIODS = 7;
 
-/** The last `n` periods that can be opened (the last one is running now), oldest first. */
+/** The last `n` periods that have started (the last one is running now), oldest first. */
 function recentPeriods(frequency: Frequency, n: number) {
   const now = today();
   const y = dateToJalali(now).jy;
   const all: { year: number; index: number; start: Date; end: Date }[] = [];
   for (let yy = y - 7; yy <= y; yy++)
     for (let i = 1; i <= PER_YEAR[frequency]; i++) all.push({ year: yy, index: i, ...periodRange(yy, frequency, i) });
-  return all.filter((p) => opensFrom(p.end, frequency) <= now).slice(-n);
+  // The demo always has a period being scored: the one running now is opened early if need be.
+  return all.filter((p) => p.start <= now).slice(-n);
 }
 
 /** A repeatable pseudo-random number in [0, 1) from a few integers. */
