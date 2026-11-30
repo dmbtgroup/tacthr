@@ -63,7 +63,9 @@ export async function saveEmployee(form: FormData) {
   const departmentId = text(form, "departmentId") || null;
   const startRaw = text(form, "startDate");
   const startDate = parseDate(startRaw);
-  if (!code || !email || !jobTitle || !departmentId || !startRaw) fail("Fill in every field marked with a star.");
+  if (!code || !email || !jobTitle || !startRaw) fail("Fill in every field marked with a star.");
+  // Everyone has a department except the person at the top, who has no supervisor (the CEO).
+  if (!departmentId && text(form, "managerId")) fail("Choose the department. Only someone without a supervisor can have none.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail("{email} isn't a valid email address.", { email });
   if (!startDate) fail("The start date {date} isn't a valid date.", { date: startRaw });
   const birthRaw = text(form, "birthDate");
@@ -248,8 +250,10 @@ export async function importStaff(form: FormData) {
     const birthDate = date(11);
     if (cell(r, 11) && !birthDate) errors.push(msg("Row {row}: the date of birth {date} isn't valid.", { row: i + 2, date: cell(r, 11) }));
     const email = cell(r, 14).toLowerCase();
-    if (!cell(r, 0) || !email || !cell(r, 3) || !String(r[4] ?? "").trim() || !startDate)
-      errors.push(msg("Row {row}: personnel no., job title, department, start date and email are needed.", { row: i + 2 }));
+    if (!cell(r, 0) || !email || !cell(r, 3) || !startDate)
+      errors.push(msg("Row {row}: personnel no., job title, start date and email are needed.", { row: i + 2 }));
+    else if (!String(r[4] ?? "").trim() && cell(r, 5))
+      errors.push(msg("Row {row}: the department is needed for someone with a supervisor.", { row: i + 2 }));
     const yes = (v: string) => (v ? !NO.includes(v.toLowerCase()) : null);
     const exp = cell(r, 18);
     return {

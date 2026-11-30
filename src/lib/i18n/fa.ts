@@ -737,4 +737,7 @@ export const FA: Record<string, string> = {
   "The department's profile across the effectiveness factors, against the organization's outline.": "وضعیت واحد در شاخص‌های اثربخشی، در مقایسه با خط سازمان.",
   "The person's profile across the efficiency factors. The further out on a spoke, the higher the share of that factor's weight; the outlines are the department and the organization.": "وضعیت فرد در شاخص‌های کارایی. هرچه روی هر محور دورتر از مرکز باشد، سهم بیشتری از وزن آن شاخص کسب شده است؛ خطوط، واحد و سازمان هستند.",
   "The person's profile across the effectiveness factors, compared with the department and the organization.": "وضعیت فرد در شاخص‌های اثربخشی، در مقایسه با واحد و سازمان.",
+  "Choose the department. Only someone without a supervisor can have none.": "واحد را انتخاب کنید. فقط کسی که سرپرست ندارد می‌تواند بدون واحد باشد.",
+  "Row {row}: personnel no., job title, start date and email are needed.": "ردیف {row}: شماره پرسنلی، سمت، تاریخ شروع به کار و ایمیل لازم است.",
+  "Row {row}: the department is needed for someone with a supervisor.": "ردیف {row}: برای کسی که سرپرست دارد، واحد لازم است.",
 };

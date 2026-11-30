@@ -142,7 +142,8 @@ function EmployeeForm({
         </div>
         <div>
           <L t={t} text="Department" req />
-          <select className="input" name="departmentId" defaultValue={e?.departmentId ?? ""} required>
+          {/* Not required in the browser: the person at the top (no supervisor) has no department. */}
+          <select className="input" name="departmentId" defaultValue={e?.departmentId ?? ""}>
             <option value="">—</option>
             {departments.map((d) => (
               <option key={d.id} value={d.id}>{d.name}</option>
