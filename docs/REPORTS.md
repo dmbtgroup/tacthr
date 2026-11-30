@@ -3,7 +3,8 @@
 Results at three levels: the **organization**, a **department** and a **person**. Each level has its own
 page with a few headline figures and charts; a person is always compared with their department and the
 organization. Every report can be filtered by period. **Download PDF** (the green button) saves the report as it is
-shown, with the company name, the period and the date, in the language of the page.
+shown, with the company name, the period and the date, in the language of the page, on A4 pages: the
+browser's print window opens, where **Save as PDF** is chosen.
 
 | Report | Shows | Who sees it |
 |---|---|---|

@@ -23,6 +23,7 @@ const patterns = [
   new RegExp(String.raw`\b(?:error|notice): ${str}`, "g"),
   new RegExp(String.raw`\?(?:[\w=&]*&)?(?:error|notice)=([^"&\`$]+)"`, "g"), // redirect("/x?error=…")
   new RegExp(String.raw`\b(?:label|hint|message|title|text|key): ${str}`, "g"), // { label: "…" }
+  new RegExp(String.raw`<L t=\{t\} text=${str}`, "g"), // <L t={t} text="…" /> field labels
   new RegExp(String.raw`\bgo\([^,]+,\s*"(?:error|notice)",\s*${str}`, "g"), // go(page, "error", "…")
   new RegExp(String.raw`^\s+[A-Z_]+: ${str},?$`, "gm"), // NAMES = { VERY_HIGH: "Very high" }
   new RegExp(String.raw`\b(?:LAST_ADMIN_ERROR|ARCHIVE_HINT) = ${str}`, "g"),

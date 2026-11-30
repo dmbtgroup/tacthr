@@ -650,4 +650,7 @@ export const FA: Record<string, string> = {
   "Which factors the organization is strongest and weakest in, as the share of the weight earned.": "قوی‌ترین و ضعیف‌ترین شاخص‌های سازمان، به‌صورت سهم وزن کسب‌شده.",
   "{n} people": "{n} نفر",
   "{rank} of {n}": "{rank} از {n}",
+  "Apply their scoring to": "امتیاز ایشان برای چه کسانی اعمال شود؟",
+  "As which scorer?": "ایشان چه امتیازدهنده‌ای باشند؟",
+  "Marital status": "وضعیت تأهل",
 };

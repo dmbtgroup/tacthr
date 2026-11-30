@@ -69,15 +69,16 @@ th{background:#0f6cc2;color:#fff;font-weight:600;text-align:start;padding:4px 6p
 td{border-bottom:1px solid #d9dee4;padding:3px 6px;vertical-align:top}
 tr:nth-child(even) td{background:#f4f9fe}
 code{font-family:inherit;background:#f1f3f5;padding:0 3px;border-radius:3px;direction:ltr;unicode-bidi:embed}
+h1,h2,h3,h4{break-after:avoid}
 img{max-width:100%;max-height:150mm;display:block;margin:6px auto 8px;border:1px solid #e5e7eb}
 .diagram{margin:6px 0 10px;direction:ltr}
 .diagram svg{width:100%;height:auto;max-height:150mm;display:block}
 .doc-processes h2{break-before:page}
 .doc-reports h2 ~ h2{break-before:page}
-.doc-reports img{max-height:150mm}
+.doc-reports img{max-height:160mm;width:auto;break-inside:avoid}
 .doc-reports p:has(img){break-after:page}
 .doc-data-entry h2,.doc-data-entry h3,.doc-data-entry h2+p,.doc-data-entry h3+p{break-after:avoid}
-.doc-data-entry img{max-height:92mm;break-inside:avoid;break-after:avoid;border:1px solid #cbd5e1;border-radius:4px}
+.doc-data-entry img{max-height:118mm;break-inside:avoid;break-after:avoid;border:1px solid #cbd5e1;border-radius:4px}
 .doc-use-cases .diagram{break-inside:avoid}
 .doc-use-cases .diagram svg{width:auto;max-width:100%;max-height:150mm;margin:0 auto}
 .doc-use-cases h2 ~ h2{break-before:page}

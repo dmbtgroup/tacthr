@@ -85,8 +85,9 @@ The factors are reviewed every year. Each period keeps its own copy, so later ch
    score is in.
 4. Each time a scorer completes a person's scoring, the system notifies HR: "*person*'s scoring has been
    completed by *scorer*". No approval is needed.
-5. Until the deadline, the system notifies each scorer who hasn't completed (and HR), and HR follows it
-   up. When all the person's scorers are done, or the deadline has passed, the system averages the scores
+5. The system notifies each scorer who hasn't completed when the period opens and again in the last 5
+   days before the deadline; in those days HR is told how many scorings are still missing, and follows
+   them up. When all the person's scorers are done, or the deadline has passed, the system averages the scores
    that were given: each factor's score is the average of the scorers who scored it. If one or two of
    the other scorers didn't score, the supervisor's score alone is enough. Without the supervisor's
    score, the system notifies the supervisor and HR, and HR follows it up.

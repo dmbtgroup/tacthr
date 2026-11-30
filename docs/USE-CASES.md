@@ -168,7 +168,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Goal | Keep HR informed and remind whoever still has something to do |
 | Trigger | A period is about to end, a scoring is completed, or something is missing before the deadline |
 | Preconditions | A period is open |
-| Main steps | 1. 20 days before a period ends (10 for monthly), the system notifies HR that it is time to open it.<br>2. When a scorer completes a person's scoring, the system notifies HR: "*person*'s scoring has been completed by *scorer*".<br>3. Before the deadline, the system notifies each scorer who hasn't completed, and HR.<br>4. When the scores are due and the supervisor's is missing, the system notifies the supervisor and HR. |
+| Main steps | 1. 20 days before a period ends (10 for monthly), the system notifies HR that it is time to open it.<br>2. When a scorer completes a person's scoring, the system notifies HR: "*person*'s scoring has been completed by *scorer*".<br>3. The system notifies each scorer who hasn't completed when the period opens and again in the last 5 days before the deadline; in those days HR is told how many scorings are still missing.<br>4. When the scores are due and the supervisor's is missing, the system notifies the supervisor and HR. |
 | Alternatives and exceptions | No reminders once a person's result has been calculated. |
 | Result | HR sees progress without asking; scorers know what is left |
 | Process / page | Process 4 (Periodic performance evaluation) |

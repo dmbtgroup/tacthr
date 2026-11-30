@@ -8,8 +8,12 @@ after a picture of its page with made-up sample data; fields with a star are req
 The process each page belongs to is described in [Processes](PROCESSES.md).
 
 **Menu.** The pages are reached from a menu at the bottom of the screen, in the style of the macOS Dock:
-one icon and label per page, the current page highlighted in blue. The company name and the signed-in
-user are in the bar at the top.
+one icon and label per page, the current page highlighted in blue. The bar at the top has the company
+name, the bell, the signed-in user, the language and sign out.
+
+**Notifications.** The bell at the top shows how many notifications are unread; it opens the list of
+notifications, newest first. Opening one marks it read and goes to the page it is about, e.g. the
+scoring form of the person to score. Notifications are shown in the app only.
 
 **Help on every page.** Each page title and section heading has an ⓘ beside it. Tapping it opens a small
 window with a short explanation and a × to close it. The help texts are listed under each page below.
