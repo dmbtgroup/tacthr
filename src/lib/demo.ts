@@ -196,6 +196,9 @@ export async function loadDemoData(organizationId: string): Promise<string | nul
   );
 
   await demoEvaluations(organizationId, periods, people);
+  // Replaying the past periods raised an alert per period; keep only the notices of the open alerts.
+  const old = await db.alert.findMany({ where: { organizationId, resolved: true }, select: { key: true } });
+  await db.notification.deleteMany({ where: { organizationId, key: { in: old.map((a) => `low:${a.key}`) } } });
   return null;
 }
 

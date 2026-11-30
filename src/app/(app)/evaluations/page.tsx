@@ -8,6 +8,7 @@ import { finalizeDue, periodChoices, scoredBy, teamOf } from "@/lib/evaluations"
 import { Flash } from "@/components/Flash";
 import { Modal } from "@/components/Modal";
 import { openPeriodAction } from "./actions";
+import { Help } from "@/components/Help";
 
 /** The scoring waiting for the user, then the periods, newest first, with how far each has got. */
 export default async function EvaluationsPage({ searchParams }: { searchParams: Promise<{ error?: string; notice?: string }> }) {
@@ -40,9 +41,9 @@ export default async function EvaluationsPage({ searchParams }: { searchParams: 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="me-auto text-2xl font-semibold">{t("Evaluations")}</h1>
+        <h1 className="flex items-center me-auto text-2xl font-semibold">{t("Evaluations")}<Help t={t} k="evaluations" /></h1>
         {manage && choices.length > 0 && (
-          <Modal buttonLabel={`+ ${t("Open a period")}`} title={t("Open a period")}>
+          <Modal buttonLabel={`+ ${t("Open a period")}`} title={t("Open a period")} titleExtra={<Help t={t} k="openPeriod" />}>
             <form action={openPeriodAction} className="space-y-3">
               <div>
                 <label className="label">{t("Evaluation period")}</label>

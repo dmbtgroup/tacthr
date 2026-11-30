@@ -10,6 +10,7 @@ import { TrashIcon } from "@/components/TrashIcon";
 import { DateField } from "@/components/DateField";
 import { assignScorer, deleteDepartment, deleteEmployee, importStaff, saveDepartment, saveEmployee } from "./actions";
 import { num } from "@/lib/format";
+import { Help } from "@/components/Help";
 
 type Person = {
   id: string;
@@ -55,8 +56,13 @@ function L({ t, text, req }: { t: T; text: string; req?: boolean }) {
   );
 }
 
-function Section({ title }: { title: string }) {
-  return <h3 className="border-b border-slate-200 pb-1 pt-2 text-sm font-semibold text-brand-700">{title}</h3>;
+function Section({ title, help }: { title: string; help?: React.ReactNode }) {
+  return (
+    <h3 className="flex items-center border-b border-slate-200 pb-1 pt-2 text-sm font-semibold text-brand-700">
+      {title}
+      {help}
+    </h3>
+  );
 }
 
 function EmployeeForm({
@@ -77,7 +83,7 @@ function EmployeeForm({
   return (
     <form action={saveEmployee} className="space-y-3 text-start">
       {e && <input type="hidden" name="id" value={e.id} />}
-      <Section title={t("Personal details")} />
+      <Section title={t("Personal details")} help={<Help t={t} k="personal" />} />
       <div className="grid gap-3 sm:grid-cols-4">
         <div>
           <L t={t} text="First name" req />
@@ -124,7 +130,7 @@ function EmployeeForm({
           <input className="input" name="address" defaultValue={e?.address ?? ""} />
         </div>
       </div>
-      <Section title={t("Job")} />
+      <Section title={t("Job")} help={<Help t={t} k="job" />} />
       <div className="grid gap-3 sm:grid-cols-4">
         <div>
           <L t={t} text="Personnel no." req />
@@ -175,7 +181,7 @@ function EmployeeForm({
           )}
         </div>
       </div>
-      <Section title={t("Scorers")} />
+      <Section title={t("Scorers")} help={<Help t={t} k="scorers" />} />
       <div className="grid gap-3 sm:grid-cols-3">
         <div>
           <L t={t} text="Supervisor" req />
@@ -334,7 +340,7 @@ export default async function StaffPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <div className="me-auto">
-          <h1 className="text-2xl font-semibold">{manage ? t("Staff") : t("My team")}</h1>
+          <h1 className="flex items-center text-2xl font-semibold">{manage ? t("Staff") : t("My team")}{manage && <Help t={t} k="staff" />}</h1>
           {manage && (
             <p className="text-sm text-slate-500">
               {t("Active: {n} of {max}", { n: num(t, activeCount), max: num(t, user.org.allowedStaff) })}
@@ -374,10 +380,10 @@ export default async function StaffPage({
                 <button className="btn-primary" type="submit">{t("Import")}</button>
               </form>
             </Modal>
-            <Modal buttonLabel={t("Scorer for everyone")} buttonClassName="btn-secondary" title={t("Scorer for everyone")}>
+            <Modal buttonLabel={t("Scorer for everyone")} buttonClassName="btn-secondary" title={t("Scorer for everyone")} titleExtra={<Help t={t} k="scorerAll" />}>
               <ScorerForAll t={t} departments={departments} people={all} />
             </Modal>
-            <Modal buttonLabel={`+ ${t("New person")}`} title={t("New person")} wide>
+            <Modal buttonLabel={`+ ${t("New person")}`} title={t("New person")} titleExtra={<Help t={t} k="editPerson" />} wide>
               <EmployeeForm t={t} departments={departments} people={all} />
             </Modal>
           </>
@@ -385,7 +391,7 @@ export default async function StaffPage({
       </div>
       <Flash error={sp.error} notice={sp.notice} />
       {replace && (
-        <Modal noButton defaultOpen wide title={replace.slot === 2 ? t("Some people already have a second scorer") : t("Some people already have a third scorer")}>
+        <Modal noButton defaultOpen wide titleExtra={<Help t={t} k="replace" />} title={replace.slot === 2 ? t("Some people already have a second scorer") : t("Some people already have a third scorer")}>
           <div className="space-y-4">
             <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
               {replace.dept
@@ -478,6 +484,7 @@ export default async function StaffPage({
                       buttonAriaLabel={t("Edit")}
                       buttonClassName="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
                       title={t("Edit person")}
+                      titleExtra={<Help t={t} k="editPerson" />}
                       wide
                     >
                       <EmployeeForm t={t} e={e} departments={departments} people={all} />
@@ -505,7 +512,7 @@ export default async function StaffPage({
         <section className="card space-y-3">
           <div className="flex items-center gap-3">
             <h2 className="me-auto text-lg font-semibold">{t("Departments")}</h2>
-            <Modal buttonLabel={`+ ${t("Add")}`} buttonClassName="btn-secondary" title={t("New department")}>
+            <Modal buttonLabel={`+ ${t("Add")}`} buttonClassName="btn-secondary" title={t("New department")} titleExtra={<Help t={t} k="department" />}>
               <form action={saveDepartment} className="flex gap-2">
                 <input className="input" name="name" required />
                 <button className="btn-primary shrink-0" type="submit">{t("Add")}</button>

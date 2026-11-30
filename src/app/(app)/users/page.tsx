@@ -9,6 +9,7 @@ import { EditIcon } from "@/components/EditIcon";
 import { TrashIcon } from "@/components/TrashIcon";
 import { deleteUser, saveUser } from "./actions";
 import { roleName } from "@/lib/roles";
+import { Help } from "@/components/Help";
 
 type U = { id: string; name: string; email: string; role: Role; employeeId: string | null; active: boolean };
 
@@ -76,8 +77,8 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <h1 className="me-auto text-2xl font-semibold">{t("Users")}</h1>
-        <Modal buttonLabel={`+ ${t("New user")}`} title={t("New user")}>
+        <h1 className="flex items-center me-auto text-2xl font-semibold">{t("Users")}<Help t={t} k="users" /></h1>
+        <Modal buttonLabel={`+ ${t("New user")}`} title={t("New user")} titleExtra={<Help t={t} k="newUser" />}>
           <UserForm t={t} people={people} />
         </Modal>
       </div>

@@ -13,7 +13,7 @@ import { SLUG_PATTERN } from "@/lib/session";
 import { latinDigits } from "@/lib/dates";
 
 /** App pages, which no company address may take. */
-const RESERVED = new Set(["login", "try", "platform", "home", "staff", "users", "settings", "factors", "evaluations", "reports", "people", "me", "alerts", "account", "api"]);
+const RESERVED = new Set(["login", "try", "platform", "home", "staff", "users", "settings", "factors", "evaluations", "reports", "people", "me", "alerts", "notifications", "account", "api"]);
 
 const fail = (key: string, vars?: Record<string, string | number>) => redirect(`/platform?error=${encodeURIComponent(msg(key, vars))}`);
 const done = (key: string, vars?: Record<string, string | number>) => redirect(`/platform?notice=${encodeURIComponent(msg(key, vars))}`);

@@ -8,6 +8,7 @@ import { MAX_SCORE, MIN_SCORE, sheetComplete } from "@/lib/calc";
 import { dateToJalali, graceDays, periodRange, today } from "@/lib/dates";
 import { parseNum } from "@/lib/format";
 import { msg } from "@/lib/i18n/message";
+import { notifyCompleted } from "@/lib/notify";
 import { addEligible, factorProblems, openPeriod, periodChoices, recompute, sheetFactors } from "@/lib/evaluations";
 
 type Vars = Record<string, string | number>;
@@ -86,7 +87,10 @@ export async function saveSheet(form: FormData) {
     await tx.sheetScore.deleteMany({ where: { sheetId: sheet.id } });
     if (scores.size) await tx.sheetScore.createMany({ data: [...scores].map(([indicatorId, score]) => ({ sheetId: sheet.id, indicatorId, score })) });
     await tx.scoreSheet.update({ where: { id: sheet.id }, data: { notes, completedAt: complete ? new Date() : null } });
-    if (complete) await recompute(tx, ev.id);
+    if (complete) {
+      await recompute(tx, ev.id);
+      await notifyCompleted(tx, sheet.id);
+    }
   });
   revalidatePath(`/evaluations/${ev.periodId}`);
   if (wantsComplete && !complete) go(page, "error", "Saved. Score every factor before completing.");

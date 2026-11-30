@@ -9,9 +9,11 @@ export function Modal({
   buttonAriaLabel,
   buttonClassName = "btn-primary",
   title,
+  titleExtra,
   defaultOpen = false,
   wide = false,
   noButton = false,
+  small = false,
   children,
 }: {
   buttonLabel?: React.ReactNode;
@@ -19,11 +21,15 @@ export function Modal({
   buttonAriaLabel?: string;
   buttonClassName?: string;
   title: string;
+  /** Shown after the title, e.g. a help (i). */
+  titleExtra?: React.ReactNode;
   defaultOpen?: boolean;
   /** Room for a table, e.g. an import preview. */
   wide?: boolean;
   /** Opened by the page (with defaultOpen), not by a button. */
   noButton?: boolean;
+  /** A short text, e.g. help. */
+  small?: boolean;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -49,14 +55,14 @@ export function Modal({
       <dialog
         ref={ref}
         tabIndex={-1}
-        className={`w-full ${wide ? "max-w-5xl" : "max-w-2xl"} whitespace-normal rounded-lg p-0 text-start font-normal shadow-xl outline-none backdrop:bg-slate-900/40`}
+        className={`w-full ${wide ? "max-w-5xl" : small ? "max-w-md" : "max-w-2xl"} whitespace-normal rounded-lg p-0 text-start font-normal shadow-xl outline-none backdrop:bg-slate-900/40`}
         onClick={(e) => {
           if (e.target === ref.current) ref.current?.close();
         }}
       >
         <div className="p-6">
           <div className="mb-4 flex items-center">
-            <h2 className="text-lg font-semibold">{title}</h2>
+            <h2 className="flex items-center text-lg font-semibold">{title}{titleExtra}</h2>
             <button
               type="button"
               className="ms-auto rounded px-2 text-xl leading-none text-slate-500 outline-none hover:text-slate-900 focus-visible:bg-slate-100 focus-visible:text-slate-900"

@@ -8,10 +8,17 @@ import { num, periodLabel } from "@/lib/format";
 import { finalizeDue, periodChoices, scoredBy, teamOf } from "@/lib/evaluations";
 import { ScorePct } from "@/components/Score";
 
+/** HR records the meeting's decision: an improvement plan, or the end of employment (the person is marked as left). */
 async function resolveAlert(form: FormData) {
   "use server";
   const user = await requireUser(canManage);
-  await db.alert.updateMany({ where: { id: String(form.get("id")), organizationId: user.org.id }, data: { resolved: true } });
+  const alert = await db.alert.findFirst({ where: { id: String(form.get("id")), organizationId: user.org.id } });
+  const decision = String(form.get("decision"));
+  if (!alert || (decision !== "PLAN" && decision !== "END")) return;
+  await db.$transaction(async (tx) => {
+    await tx.alert.update({ where: { id: alert.id }, data: { resolved: true, decision } });
+    if (decision === "END" && alert.employeeId) await tx.employee.update({ where: { id: alert.employeeId }, data: { active: false } });
+  });
   revalidatePath("/home");
 }
 
@@ -129,8 +136,13 @@ export default async function HomePage() {
                     </span>
                   ))}
                 </span>
-                <form action={resolveAlert} className="ms-auto">
+                <form action={resolveAlert} className="ms-auto flex items-center gap-2">
                   <input type="hidden" name="id" value={a.id} />
+                  <select className="input w-auto py-1 text-xs" name="decision" required defaultValue="" aria-label={t("Decision")}>
+                    <option value="" disabled>{t("Decision")}</option>
+                    <option value="PLAN">{t("Improvement plan")}</option>
+                    <option value="END">{t("End of employment")}</option>
+                  </select>
                   <button className="btn-secondary px-2 py-1 text-xs" type="submit">{t("Done")}</button>
                 </form>
               </li>

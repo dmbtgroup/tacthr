@@ -11,6 +11,7 @@ import { EditIcon } from "@/components/EditIcon";
 import { TrashIcon } from "@/components/TrashIcon";
 import { SplitField } from "@/components/SplitField";
 import { deleteFactor, resetFactors, saveFactor, saveWeights } from "./actions";
+import { Help } from "@/components/Help";
 
 type Kind = "EFFICIENCY" | "EFFECTIVENESS";
 type F = { id: string; name: string; description: string | null; weight: number; locked: boolean };
@@ -45,7 +46,7 @@ function OwnGroup({ t, title, kind, factors }: { t: T; title: string; kind: Kind
   return (
     <section className="card space-y-2 p-0">
       <div className="flex items-center gap-3 px-4 pt-4">
-        <h2 className="me-auto text-lg font-semibold">{title}</h2>
+        <h2 className="me-auto flex items-center text-lg font-semibold">{title}<Help t={t} k={kind === "EFFICIENCY" ? "efficiencyFactors" : "effectivenessFactors"} /></h2>
         <Modal buttonLabel={`+ ${t("Add")}`} buttonClassName="btn-secondary" title={t("New factor")}>
           <FactorForm t={t} kind={kind} />
         </Modal>
@@ -160,7 +161,7 @@ export default async function FactorsPage({ searchParams }: { searchParams: Prom
   const header = (
     <div className="flex flex-wrap items-center gap-3">
       <div className="me-auto">
-        <h1 className="text-2xl font-semibold">{t("Factors")}</h1>
+        <h1 className="flex items-center text-2xl font-semibold">{t("Factors")}<Help t={t} k={own ? "factorsOwn" : "factorsStandard"} /></h1>
         <p className="text-sm text-slate-500">{modeName(t, user.org.mode)}</p>
       </div>
       <Modal buttonLabel={t("Restore defaults")} buttonClassName="btn-secondary" title={t("Restore defaults")}>
@@ -176,7 +177,7 @@ export default async function FactorsPage({ searchParams }: { searchParams: Prom
   );
   const split = (
     <section className="card space-y-2">
-      <h2 className="font-semibold">{t("Efficiency / effectiveness split")}</h2>
+      <h2 className="flex items-center font-semibold">{t("Efficiency / effectiveness split")}<Help t={t} k="split" /></h2>
       <SplitField value={user.org.efficiencyShare} />
     </section>
   );

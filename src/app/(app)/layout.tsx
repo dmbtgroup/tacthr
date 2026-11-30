@@ -4,49 +4,66 @@ import { getT } from "@/lib/i18n/server";
 import { AppShell, Icon, type ShellLink } from "@/components/AppShell";
 import { LangSwitch } from "@/components/LangSwitch";
 import { logout } from "../login/actions";
-import { LogoOnDark } from "@/components/Logo";
+import { Logo } from "@/components/Logo";
+import { db } from "@/lib/db";
+import { runRulesSometimes } from "@/lib/notify";
 import { DEMO_SLUG } from "@/lib/demo";
 
 /** Every company page: the menu shows what the user's role may open. */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const t = await getT();
+  // The Dock's order: Home, Staff, Evaluations, Reports, Factors, Users, Settings.
+  const manage = canManage(user);
   const links: ShellLink[] = [{ href: "/home", label: t("Home"), icon: "home" }];
+  if (manage) links.push({ href: "/staff", label: t("Staff"), icon: "staff" });
+  else if (user.role === "MANAGER") links.push({ href: "/staff", label: t("My team"), icon: "staff" });
   if (canScore(user)) links.push({ href: "/evaluations", label: t("Evaluations"), icon: "evaluations" });
   if (user.role !== "EMPLOYEE") links.push({ href: "/reports", label: t("Reports"), icon: "reports" });
-  if (canManage(user)) {
+  if (manage)
     links.push(
-      { href: "/staff", label: t("Staff"), icon: "staff" },
       { href: "/factors", label: t("Factors"), icon: "factors" },
       { href: "/users", label: t("Users"), icon: "users" },
       { href: "/settings", label: t("Settings"), icon: "settings" },
     );
-  } else if (user.role === "MANAGER") links.push({ href: "/staff", label: t("My team"), icon: "staff" });
-  if (user.employeeId) links.push({ href: "/me", label: t("My results"), icon: "home" });
+  if (user.employeeId) links.push({ href: "/me", label: t("My results"), icon: "me" });
   if (user.isPlatformAdmin) links.push({ href: "/platform", label: t("Platform"), icon: "platform" });
+
+  await runRulesSometimes(user.org.id);
+  const unread = await db.notification.count({ where: { userId: user.id, readAt: null } });
 
   return (
     <AppShell
       links={links}
       brand={
-        <Link href="/home" className="block">
-          <span className="mb-2 block"><LogoOnDark /></span>
-          <span className="block truncate font-semibold">{user.org.name}</span>
+        <Link href="/home" className="flex items-center gap-2">
+          <Logo className="hidden h-7 w-auto sm:block" />
+          <span className="truncate font-semibold">{user.org.name}</span>
         </Link>
       }
       account={
         <>
+          <Link
+            href="/notifications"
+            className="relative rounded-full p-1.5 text-slate-600 hover:bg-slate-100 hover:text-ink"
+            aria-label={unread ? t("Notifications ({n} unread)", { n: unread }) : t("Notifications")}
+            title={t("Notifications")}
+          >
+            <Icon name="bell" className="h-5 w-5" />
+            {unread > 0 && (
+              <span className="absolute -end-0.5 -top-0.5 min-w-[1.1rem] rounded-full bg-red-600 px-1 text-center text-[10px] font-semibold leading-[1.1rem] text-white">
+                {new Intl.NumberFormat(t.locale).format(Math.min(unread, 99))}
+              </span>
+            )}
+          </Link>
           <Link href="/account" className="hidden hover:text-brand-700 sm:inline">{user.name}</Link>
           <LangSwitch />
+          <form action={logout}>
+            <button className="rounded-full p-1.5 text-slate-600 hover:bg-slate-100 hover:text-ink" type="submit" aria-label={t("Sign out")} title={t("Sign out")}>
+              <Icon name="signout" className="h-5 w-5 rtl:-scale-x-100" />
+            </button>
+          </form>
         </>
-      }
-      signOut={
-        <form action={logout}>
-          <button className="flex items-center gap-2 text-sm text-slate-300 hover:text-white" type="submit">
-            <Icon name="home" className="h-4 w-4 rtl:-scale-x-100" />
-            {t("Sign out")}
-          </button>
-        </form>
       }
     >
       {user.org.slug === DEMO_SLUG && (

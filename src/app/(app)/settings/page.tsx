@@ -8,6 +8,7 @@ import { validShare } from "@/lib/calc";
 import { frequencyName, modeName, parseNum } from "@/lib/format";
 import { Flash } from "@/components/Flash";
 import { SplitField } from "@/components/SplitField";
+import { Help } from "@/components/Help";
 
 async function saveSettings(form: FormData) {
   "use server";
@@ -31,16 +32,16 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   return (
     <form action={saveSettings} className="max-w-3xl space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="me-auto text-2xl font-semibold">{t("Settings")}</h1>
+        <h1 className="flex items-center me-auto text-2xl font-semibold">{t("Settings")}<Help t={t} k="settings" /></h1>
         <button className="btn-primary" type="submit">{t("Save")}</button>
       </div>
       <Flash {...await searchParams} />
       <section className="card space-y-3">
-        <h2 className="font-semibold">{t("Efficiency / effectiveness split")}</h2>
+        <h2 className="flex items-center font-semibold">{t("Efficiency / effectiveness split")}<Help t={t} k="split" /></h2>
         <SplitField name="efficiencyShare" value={org.efficiencyShare} />
       </section>
       <section className="card space-y-3">
-        <h2 className="font-semibold">{t("Company")}</h2>
+        <h2 className="flex items-center font-semibold">{t("Company")}<Help t={t} k="company" /></h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className="label">{t("Company name")}</label>

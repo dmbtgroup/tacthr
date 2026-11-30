@@ -8,6 +8,7 @@ import { factorText } from "@/lib/defaults";
 import { finalizeDue, teamOf } from "@/lib/evaluations";
 import { BarList, LineChart } from "@/components/Charts";
 import { ScorePct } from "@/components/Score";
+import { Help } from "@/components/Help";
 
 const avg = (l: number[]) => (l.length ? round2(l.reduce((s, x) => s + x, 0) / l.length) : null);
 
@@ -46,7 +47,7 @@ export default async function ReportsPage({
   if (!withData.length)
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-semibold">{t("Reports")}</h1>
+        <h1 className="flex items-center text-2xl font-semibold">{t("Reports")}<Help t={t} k="reports" /></h1>
         <p className="text-slate-500">{t("Reports show once results are in.")}</p>
       </div>
     );
@@ -118,7 +119,7 @@ export default async function ReportsPage({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end gap-3">
-        <h1 className="me-auto text-2xl font-semibold">{t("Reports")}</h1>
+        <h1 className="flex items-center me-auto text-2xl font-semibold">{t("Reports")}<Help t={t} k="reports" /></h1>
         <form className="flex items-end gap-2">
           {sp.dept && <input type="hidden" name="dept" value={sp.dept} />}
           {sp.trend && <input type="hidden" name="trend" value={sp.trend} />}

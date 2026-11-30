@@ -13,6 +13,7 @@ import { LangSwitch } from "@/components/LangSwitch";
 import { logout } from "../login/actions";
 import { addAdmin, addCompany, deleteCompany, demoData, editCompany, reloadDemo, removeAdmin } from "./actions";
 import { Logo } from "@/components/Logo";
+import { Help } from "@/components/Help";
 
 type Company = { id: string; name: string; slug: string; mode: "OWN" | "STANDARD"; frequency: Frequency; allowedStaff: number; languages: string[]; active: boolean };
 
@@ -93,10 +94,10 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
       <section className="card space-y-3">
         <div className="flex items-center gap-3">
           <h2 className="me-auto text-lg font-semibold">{t("Companies")}</h2>
-          <Modal buttonLabel={`+ ${t("New company")}`} title={t("New company")}>
+          <Modal buttonLabel={`+ ${t("New company")}`} title={t("New company")} titleExtra={<Help t={t} k="newCompany" />}>
             <form action={addCompany} className="space-y-3">
               <CompanyFields t={t} />
-              <p className="pt-2 text-sm font-medium text-slate-700">{t("First user (HR)")}</p>
+              <div className="flex items-center pt-2 text-sm font-medium text-slate-700">{t("First user (HR)")}<Help t={t} k="firstUser" /></div>
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>
                   <label className="label">{t("Name")}</label>

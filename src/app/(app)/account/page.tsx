@@ -6,6 +6,7 @@ import { getT } from "@/lib/i18n/server";
 import { msg } from "@/lib/i18n/message";
 import { roleName } from "@/lib/roles";
 import { Flash } from "@/components/Flash";
+import { Help } from "@/components/Help";
 
 async function changePassword(form: FormData) {
   "use server";
@@ -25,7 +26,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const t = await getT();
   return (
     <div className="max-w-lg space-y-6">
-      <h1 className="text-2xl font-semibold">{t("My account")}</h1>
+      <h1 className="flex items-center text-2xl font-semibold">{t("My account")}<Help t={t} k="account" /></h1>
       <Flash {...await searchParams} />
       <div className="card space-y-1 text-sm">
         <p className="font-medium">{user.name}</p>

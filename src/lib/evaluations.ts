@@ -4,6 +4,7 @@ import { db } from "./db";
 import { averageScores, eligible, result, twoLowInARow, type Factor } from "./calc";
 import { graceDays, periodDeadline, periodRange, today } from "./dates";
 import type { OrgUser } from "./auth";
+import { notifyTwoLow } from "./notify";
 
 type Tx = Prisma.TransactionClient;
 
@@ -220,4 +221,5 @@ export async function checkTwoLow(tx: Tx, evaluationId: string) {
     update: {},
     create: { organizationId: ev.period.organizationId, kind: "TWO_LOW_PERIODS", employeeId: ev.employeeId, key },
   });
+  await notifyTwoLow(tx, ev.period.organizationId, ev.employeeId, key);
 }

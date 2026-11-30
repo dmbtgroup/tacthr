@@ -5,6 +5,7 @@ import { useT } from "@/components/I18nProvider";
 import { averageScores, points, result, type Factor } from "@/lib/calc";
 import { num, pct, pointsOf } from "@/lib/format";
 import { saveSheet } from "../../actions";
+import { Help } from "@/components/Help";
 
 export type FormFactor = Factor & { name: string; description: string | null };
 
@@ -44,7 +45,7 @@ export function ScoreForm({
     const list = counted.filter((f) => f.kind === kind);
     return (
       <section className="card space-y-2 p-0">
-        <h2 className="px-4 pt-4 text-lg font-semibold">{title}</h2>
+        <h2 className="flex items-center px-4 pt-4 text-lg font-semibold">{title}<Help t={t} k={kind === "EFFICIENCY" ? "scoreEfficiency" : "scoreEffectiveness"} /></h2>
         <table className="table table-stack">
           <thead>
             <tr>
