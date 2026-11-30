@@ -743,4 +743,6 @@ export const FA: Record<string, string> = {
   "Points (of the weight)": "امتیاز کسب‌شده (از وزن)",
   "Try RASD": "رصد را امتحان کنید",
   "Want RASD for your company?": "رصد را برای شرکت خود می‌خواهید؟",
+  "House Of Management Engineering": "خانه مهندسی مدیریت",
+  "Created by House Of Management Engineering": "ایجاد شده توسط خانه مهندسی مدیریت",
 };

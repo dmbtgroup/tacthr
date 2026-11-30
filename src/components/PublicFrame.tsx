@@ -48,6 +48,10 @@ export function PublicFooter({ lang }: { lang: SiteLang }) {
         <span>© {lang === "fa" ? new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(jalaliYear(new Date())) : new Date().getFullYear()} {appName(lang)}{lang === "en" && ` · ${APP_FULL_NAME}`}</span>
         <span><Link href={twinOf("/pricing", lang)}>{t("Pricing")}</Link></span>
         <span><a href="mailto:support@dmbtgroup.com" dir="ltr">support@dmbtgroup.com</a></span>
+        <div className="lp-made">
+          <img src="/home-logo.webp" width={120} height={59} alt={t("House Of Management Engineering")} />
+          <span>{t("Created by House Of Management Engineering")}</span>
+        </div>
       </div>
     </footer>
   );

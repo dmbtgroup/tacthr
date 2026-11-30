@@ -442,6 +442,22 @@
   content: "·";
   margin: 0 8px;
 }
+.lp-footer .lp-made {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.lp-footer .lp-made img {
+  width: 96px;
+  height: auto;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: #fff;
+}
+.lp-footer .lp-made span::before {
+  content: none;
+}
 
 /* Tablets and phones */
 @media (max-width: 900px) {
