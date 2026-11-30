@@ -75,7 +75,7 @@ export default async function HomePage() {
 
       {waiting > 0 && (
         <section className="card flex flex-wrap items-center gap-3">
-          <p className="me-auto">{t.n(waiting, "{n} person is waiting for your scoring.", "{n} people are waiting for your scoring.")}</p>
+          <p className="me-auto">{t.n(waiting, "{n} person is waiting for your scoring.", "{n} people are waiting for your scoring.", { n: num(t, waiting) })}</p>
           <Link className="btn-primary" href="/evaluations">{t("Score now")}</Link>
         </section>
       )}

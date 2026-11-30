@@ -16,18 +16,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // The Dock's order: Home, Staff, Evaluations, Reports, Factors, Users, Settings.
   const manage = canManage(user);
   const links: ShellLink[] = [{ href: "/home", label: t("Home"), icon: "home" }];
-  if (manage) links.push({ href: "/staff", label: t("Staff"), icon: "staff" });
+  if (manage) links.push({ href: "/staff", label: t("Staff"), icon: "staff", extra: true });
   else if (user.role === "MANAGER") links.push({ href: "/staff", label: t("My team"), icon: "staff" });
   if (canScore(user)) links.push({ href: "/evaluations", label: t("Evaluations"), icon: "evaluations" });
   if (user.role !== "EMPLOYEE") links.push({ href: "/reports", label: t("Reports"), icon: "reports" });
   if (manage)
     links.push(
-      { href: "/factors", label: t("Factors"), icon: "factors" },
-      { href: "/users", label: t("Users"), icon: "users" },
-      { href: "/settings", label: t("Settings"), icon: "settings" },
+      { href: "/factors", label: t("Factors"), icon: "factors", extra: true },
+      { href: "/users", label: t("Users"), icon: "users", extra: true },
+      { href: "/settings", label: t("Settings"), icon: "settings", extra: true },
     );
   if (user.employeeId) links.push({ href: "/me", label: t("My results"), icon: "me" });
-  if (user.isPlatformAdmin) links.push({ href: "/platform", label: t("Platform"), icon: "platform" });
+  if (user.isPlatformAdmin) links.push({ href: "/platform", label: t("Platform"), icon: "platform", extra: true });
 
   await runRulesSometimes(user.org.id);
   const unread = await db.notification.count({ where: { userId: user.id, readAt: null } });

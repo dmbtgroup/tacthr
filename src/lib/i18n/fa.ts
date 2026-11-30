@@ -727,4 +727,5 @@ export const FA: Record<string, string> = {
   "This company has no HR user.": "این شرکت کاربر منابع انسانی ندارد.",
   "{email} is already used in this company.": "{email} در این شرکت قبلاً استفاده شده است.",
   "{name} saved, with the new password.": "{name} با رمز تازه ذخیره شد.",
+  "More": "بیشتر",
 };
