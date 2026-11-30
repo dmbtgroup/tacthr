@@ -5,6 +5,8 @@ import { COMPANY_HEADER, HOME_COOKIE, SESSION_COOKIE, SLUG_PATTERN, verifySessio
 const PROTECTED = /^\/(home|staff|users|settings|factors|evaluations|salaries|reports|people|me|alerts|platform|account|api)(\/|$)/;
 
 export async function middleware(req: NextRequest) {
+  // The nightly demo reset checks its own secret.
+  if (req.nextUrl.pathname.startsWith("/api/cron/")) return NextResponse.next();
   if (!PROTECTED.test(req.nextUrl.pathname)) {
     // A company's sign-in page (e.g. /homeco) is shown in that company's languages.
     const slug = req.nextUrl.pathname.slice(1).toLowerCase();

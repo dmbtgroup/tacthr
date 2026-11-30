@@ -1,26 +1,24 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { canManage, isBoard, requireUser } from "@/lib/auth";
+import { canManage, requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import { msg } from "@/lib/i18n/message";
+import { validShare } from "@/lib/calc";
+import { frequencyName, modeName, parseNum } from "@/lib/format";
 import { Flash } from "@/components/Flash";
+import { SplitField } from "@/components/SplitField";
 
 async function saveSettings(form: FormData) {
   "use server";
   const user = await requireUser(canManage);
-  const name = String(form.get("name") ?? "").trim();
-  if (!name) redirect(`/settings?error=${encodeURIComponent(msg("Enter the company's name."))}`);
+  const share = parseNum(form.get("efficiencyShare"));
+  if (share == null || !validShare(share))
+    redirect(`/settings?error=${encodeURIComponent(msg("The efficiency share is a whole number from 0 to 100."))}`);
   const languages = ["fa", "en"].filter((l) => form.get(`lang_${l}`));
-  const share = Number(form.get("efficiencyShare"));
   await db.organization.update({
     where: { id: user.org.id },
-    data: {
-      name,
-      languages: languages.length ? languages : ["fa"],
-      // The split between efficiency and effectiveness is the board's decision.
-      ...(isBoard(user) && (share === 75 || share === 50) ? { efficiencyShare: share } : {}),
-    },
+    data: { efficiencyShare: share!, languages: languages.length ? languages : ["fa"] },
   });
   revalidatePath("/", "layout");
   redirect(`/settings?notice=${encodeURIComponent(msg("Settings saved."))}`);
@@ -31,36 +29,35 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const t = await getT();
   const org = user.org;
   return (
-    <div className="max-w-2xl space-y-6">
-      <h1 className="text-2xl font-semibold">{t("Settings")}</h1>
+    <form action={saveSettings} className="max-w-3xl space-y-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="me-auto text-2xl font-semibold">{t("Settings")}</h1>
+        <button className="btn-primary" type="submit">{t("Save")}</button>
+      </div>
       <Flash {...await searchParams} />
-      <form action={saveSettings} className="card space-y-4">
+      <section className="card space-y-3">
+        <h2 className="font-semibold">{t("Efficiency / effectiveness split")}</h2>
+        <SplitField name="efficiencyShare" value={org.efficiencyShare} />
+      </section>
+      <section className="card space-y-3">
+        <h2 className="font-semibold">{t("Company")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className="label">{t("Company name")}</label>
-            <input className="input" name="name" defaultValue={org.name} required />
+            <p className="input bg-slate-50">{org.name}</p>
           </div>
           <div>
             <label className="label">{t("Sign-in address")}</label>
-            <p className="py-2 text-sm" dir="ltr">tacthr.dmbtgroup.com/{org.slug}</p>
+            <p className="input bg-slate-50 text-start" dir="ltr">tacthr.dmbtgroup.com/{org.slug}</p>
           </div>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="label">{t("Evaluation method")}</label>
-            <p className="py-2 text-sm">
-              {org.method === "CURRENT" ? t("Shared factors, out of 100") : t("Shared and department factors, out of 650")}
-            </p>
+            <label className="label">{t("Evaluation mode")}</label>
+            <p className="input bg-slate-50">{modeName(t, org.mode)}</p>
           </div>
-          {org.method === "CURRENT" && (
-            <div>
-              <label className="label">{t("Efficiency / effectiveness")}</label>
-              <select className="input" name="efficiencyShare" defaultValue={org.efficiencyShare} disabled={!isBoard(user)}>
-                <option value={75}>75 / 25</option>
-                <option value={50}>50 / 50</option>
-              </select>
-            </div>
-          )}
+          <div>
+            <label className="label">{t("Evaluation frequency")}</label>
+            <p className="input bg-slate-50">{frequencyName(t, org.frequency)}</p>
+          </div>
         </div>
         <div>
           <label className="label">{t("Languages")}</label>
@@ -73,8 +70,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             </label>
           </div>
         </div>
-        <button className="btn-primary" type="submit">{t("Save")}</button>
-      </form>
-    </div>
+      </section>
+    </form>
   );
 }

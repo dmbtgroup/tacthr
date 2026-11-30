@@ -1,109 +1,172 @@
 import "server-only";
-import type { EvalMethod, Prisma } from "@prisma/client";
+import type { Frequency, Prisma } from "@prisma/client";
 import { db } from "./db";
-import { coefficient, currentScore, CURRENT_WEIGHT_TOTAL, departmentScore, DEPT_WEIGHT_TOTAL, eligible, twoLowInARow } from "./calc";
-import { evaluationDeadline, halfRange } from "./dates";
+import { averageScores, eligible, result, twoLowInARow, type Factor } from "./calc";
+import { graceDays, periodDeadline, periodRange, today } from "./dates";
 import type { OrgUser } from "./auth";
 
 type Tx = Prisma.TransactionClient;
 
-/** The half-year before (year, half). */
-export function previousHalf(year: number, half: number) {
-  return half === 2 ? { year, half: 1 } : { year: year - 1, half: 2 };
-}
-
-/** Problems that stop a half-year from opening: weights not adding up. Returns message keys with values. */
-export async function factorProblems(orgId: string, method: EvalMethod) {
-  const [factors, departments] = await Promise.all([
-    db.indicator.findMany({ where: { organizationId: orgId } }),
-    db.department.findMany({ where: { organizationId: orgId } }),
-  ]);
-  const sum = (l: { weight: number }[]) => l.reduce((s, f) => s + f.weight, 0);
-  const problems: { key: string; vars: Record<string, string | number> }[] = [];
-  const shared = factors.filter((f) => !f.departmentId);
-  const need = method === "CURRENT" ? CURRENT_WEIGHT_TOTAL : DEPT_WEIGHT_TOTAL;
-  if (sum(shared) !== need) problems.push({ key: "The shared factors' weights total {sum}, not {total}.", vars: { sum: sum(shared), total: need } });
-  if (method === "DEPARTMENT")
-    for (const d of departments) {
-      const own = factors.filter((f) => f.departmentId === d.id);
-      if (own.length && sum(own) !== DEPT_WEIGHT_TOTAL)
-        problems.push({ key: "{department}'s factor weights total {sum}, not {total}.", vars: { department: d.name, sum: sum(own), total: DEPT_WEIGHT_TOTAL } });
-    }
+/** Problems that stop a period from opening: a group with no weighted factor. Returns message keys. */
+export async function factorProblems(orgId: string) {
+  const factors = await db.indicator.findMany({ where: { organizationId: orgId } });
+  const problems: { key: string; vars?: Record<string, string | number> }[] = [];
+  if (!factors.some((f) => f.kind === "EFFICIENCY" && f.weight > 0)) problems.push({ key: "Give at least one efficiency factor a weight." });
+  if (!factors.some((f) => f.kind === "EFFECTIVENESS" && f.weight > 0)) problems.push({ key: "Give at least one effectiveness factor a weight." });
   return problems;
 }
 
-/** Adds an evaluation for every active, eligible person not yet in the period. Returns how many were added. */
+type Staff = { id: string; managerId: string | null; scorer2Id: string | null; scorer3Id: string | null };
+
+/** A person's scorers by slot: 1 the supervisor, 2 and 3 the others. Nobody scores themselves or twice. */
+export function scorersOf(p: Staff): { slot: number; scorerId: string }[] {
+  const out: { slot: number; scorerId: string }[] = [];
+  const seen = new Set<string>([p.id]);
+  [p.managerId, p.scorer2Id, p.scorer3Id].forEach((id, i) => {
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      out.push({ slot: i + 1, scorerId: id });
+    }
+  });
+  return out;
+}
+
+/** Adds an evaluation, with a score sheet for each scorer, for every active, eligible person with a scorer not yet in the period. */
 export async function addEligible(tx: Tx, periodId: string) {
   const period = await tx.period.findUniqueOrThrow({ where: { id: periodId }, include: { evaluations: { select: { employeeId: true } } } });
-  const { end } = halfRange(period.year, period.half as 1 | 2);
   const have = new Set(period.evaluations.map((e) => e.employeeId));
   const staff = await tx.employee.findMany({ where: { organizationId: period.organizationId, active: true } });
-  const add = staff.filter((e) => !have.has(e.id) && eligible(e.startDate, e.fullTime, end));
-  if (add.length) await tx.evaluation.createMany({ data: add.map((e) => ({ periodId, employeeId: e.id })) });
+  // Someone with no supervisor or scorer (the CEO, say) has nobody to score them.
+  const add = staff.filter((e) => !have.has(e.id) && eligible(e.startDate, e.fullTime, period.end) && scorersOf(e).length > 0);
+  for (const e of add) {
+    await tx.evaluation.create({ data: { periodId, employeeId: e.id, sheets: { create: scorersOf(e) } } });
+  }
   return add.length;
 }
 
 /**
- * Opens a half-year: copies the company's factors (so later changes never alter it) and adds everyone
- * eligible: full-time, with three months' service by the half's end.
+ * Brings the open periods' score sheets in line with the staff records after a scorer changes. Sheets
+ * already completed stay; an unfinished sheet moves to the new scorer or goes.
  */
-export async function openPeriod(orgId: string, year: number, half: 1 | 2) {
+export async function syncSheets(tx: Tx, orgId: string, employeeIds?: string[]) {
+  const evs = await tx.evaluation.findMany({
+    where: { final: false, period: { organizationId: orgId, closed: false }, ...(employeeIds ? { employeeId: { in: employeeIds } } : {}) },
+    include: { sheets: true, employee: true },
+  });
+  for (const ev of evs) {
+    const want = scorersOf(ev.employee);
+    for (const s of ev.sheets) {
+      if (s.completedAt) continue;
+      const w = want.find((x) => x.slot === s.slot);
+      if (!w) await tx.scoreSheet.delete({ where: { id: s.id } });
+      else if (w.scorerId !== s.scorerId) {
+        await tx.sheetScore.deleteMany({ where: { sheetId: s.id } });
+        await tx.scoreSheet.update({ where: { id: s.id }, data: { scorerId: w.scorerId, notes: null } });
+      }
+    }
+    for (const w of want) {
+      if (!ev.sheets.some((s) => s.slot === w.slot)) await tx.scoreSheet.create({ data: { evaluationId: ev.id, ...w } });
+    }
+  }
+}
+
+/** The periods a company can open now: ended, or ending within 20 days (10 for monthly), and not yet opened. */
+export function periodChoices(frequency: Frequency, year: number, opened: Set<string>) {
+  const per = { YEARLY: 1, HALF: 2, QUARTER: 4, MONTH: 12 }[frequency];
+  const now = today();
+  const out: { year: number; index: number }[] = [];
+  for (const y of [year, year - 1])
+    for (let i = per; i >= 1; i--)
+      if (opensFrom(periodRange(y, frequency, i).end, frequency) <= now && !opened.has(`${y}-${frequency}-${i}`)) out.push({ year: y, index: i });
+  return out;
+}
+
+/** The first day a period can be opened: 20 days before its end (10 for monthly). */
+export function opensFrom(end: Date, frequency: Frequency) {
+  const d = new Date(end);
+  d.setUTCDate(d.getUTCDate() - graceDays(frequency));
+  return d;
+}
+
+/** Opens a period: copies the company's factors (so later changes never alter it) and adds everyone eligible. */
+export async function openPeriod(orgId: string, year: number, index: number) {
   const org = await db.organization.findUniqueOrThrow({ where: { id: orgId } });
   const factors = await db.indicator.findMany({ where: { organizationId: orgId }, orderBy: { position: "asc" } });
+  const { start, end } = periodRange(year, org.frequency, index);
   return db.$transaction(
     async (tx) => {
       const period = await tx.period.create({
         data: {
           organizationId: orgId,
           year,
-          half,
-          method: org.method,
+          frequency: org.frequency,
+          index,
+          start,
+          end,
           efficiencyShare: org.efficiencyShare,
-          deadline: evaluationDeadline(year, half),
+          deadline: periodDeadline(end, org.frequency),
         },
       });
       await tx.periodIndicator.createMany({
-        data: factors.map((f) => ({
-          periodId: period.id,
-          kind: f.kind,
-          departmentId: f.departmentId,
-          name: f.name,
-          description: f.description,
-          weight: f.weight,
-          position: f.position,
-        })),
+        data: factors.map((f) => ({ periodId: period.id, kind: f.kind, name: f.name, description: f.description, weight: f.weight, position: f.position })),
       });
       await addEligible(tx, period.id);
       return period;
     },
-    { timeout: 30_000 },
+    { timeout: 60_000 },
   );
 }
 
-/** The factors a person is scored on in a period: shared ones, plus their department's in the department method. */
-export function factorsFor<F extends { departmentId: string | null }>(factors: F[], method: EvalMethod, departmentId: string | null) {
-  if (method === "CURRENT") return { shared: factors.filter((f) => !f.departmentId), own: [] as F[] };
-  return { shared: factors.filter((f) => !f.departmentId), own: factors.filter((f) => f.departmentId && f.departmentId === departmentId) };
-}
-
-/** Recomputes and stores an evaluation's results from its scores. */
+/**
+ * Recomputes an evaluation from its completed score sheets (each factor the average of the scorers) and
+ * makes it final once the supervisor has completed and the others have too, or the deadline has passed.
+ */
 export async function recompute(tx: Tx, evaluationId: string) {
   const ev = await tx.evaluation.findUniqueOrThrow({
     where: { id: evaluationId },
-    include: { scores: true, employee: true, period: { include: { indicators: true } } },
+    include: { sheets: { include: { scores: true } }, period: { include: { indicators: true } } },
   });
-  const byId = new Map(ev.scores.map((s) => [s.indicatorId, s.score]));
-  const { shared, own } = factorsFor(ev.period.indicators, ev.period.method, ev.employee.departmentId);
-  const item = (f: { id: string; weight: number }) => ({ weight: f.weight, score: byId.get(f.id) ?? null });
-  let data: Prisma.EvaluationUpdateInput;
-  if (ev.period.method === "CURRENT") {
-    const r = currentScore(shared.map(item), ev.effectivenessBand, ev.effectivenessScore, ev.period.efficiencyShare);
-    data = { efficiency: r.efficiency, effectiveness: r.effectiveness, total: r.total, percent: r.total, coefficient: r.total == null ? null : coefficient(r.total) };
-  } else {
-    const r = departmentScore(shared.map(item), own.map(item));
-    data = { efficiency: r.efficiency, effectiveness: r.effectiveness, total: r.total, percent: r.percent, coefficient: r.percent == null ? null : coefficient(r.percent) };
-  }
-  return tx.evaluation.update({ where: { id: evaluationId }, data });
+  const factors: Factor[] = ev.period.indicators.map((f) => ({ id: f.id, kind: f.kind, weight: f.weight }));
+  const done = ev.sheets.filter((s) => s.completedAt);
+  const avg = averageScores(
+    done.map((s) => new Map(s.scores.map((x) => [x.indicatorId, x.score]))),
+    factors.map((f) => f.id),
+  );
+  const r = done.length ? result(factors, avg, ev.period.efficiencyShare) : null;
+  const supervisor = ev.sheets.find((s) => s.slot === 1);
+  const leadDone = supervisor ? !!supervisor.completedAt : done.length > 0;
+  const allDone = ev.sheets.length > 0 && ev.sheets.every((s) => s.completedAt);
+  const final = !!r && r.total != null && leadDone && (allDone || ev.period.deadline < today());
+  const updated = await tx.evaluation.update({
+    where: { id: evaluationId },
+    data: {
+      efficiencyPoints: r?.efficiency.points ?? null,
+      efficiencyMax: r?.efficiency.max ?? null,
+      efficiency: r?.efficiency.pct ?? null,
+      effectivenessPoints: r?.effectiveness.points ?? null,
+      effectivenessMax: r?.effectiveness.max ?? null,
+      effectiveness: r?.effectiveness.pct ?? null,
+      total: r?.total ?? null,
+      final,
+      finalizedAt: final ? (ev.finalizedAt ?? new Date()) : null,
+    },
+  });
+  if (final && !ev.final) await checkTwoLow(tx, evaluationId);
+  return updated;
+}
+
+/** Past the deadline, evaluations whose supervisor has completed become final without the other scorers. */
+export async function finalizeDue(orgId: string) {
+  const due = await db.evaluation.findMany({
+    where: { final: false, period: { organizationId: orgId, deadline: { lt: today() } }, sheets: { some: { completedAt: { not: null } } } },
+    select: { id: true },
+  });
+  for (const e of due) await db.$transaction((tx) => recompute(tx, e.id));
+}
+
+/** The factors as the calculation needs them. */
+export function sheetFactors(indicators: { id: string; kind: "EFFICIENCY" | "EFFECTIVENESS"; weight: number }[]): Factor[] {
+  return indicators.map((f) => ({ id: f.id, kind: f.kind, weight: f.weight }));
 }
 
 /** Everyone below a person in the supervisor chain. */
@@ -120,43 +183,33 @@ export async function teamOf(orgId: string, employeeId: string | null): Promise<
   return team;
 }
 
-export type Person = { id: string; managerId: string | null; manager?: { managerId: string | null } | null };
-
-/** HR, the CEO and the person's direct supervisor score; nobody scores themselves. */
-export function mayScore(user: OrgUser, p: Person) {
-  if (p.id === user.employeeId) return false;
-  return user.role === "HR" || user.role === "CEO" || (!!user.employeeId && p.managerId === user.employeeId);
+/** The people a user is a scorer for (any slot). */
+export async function scoredBy(orgId: string, employeeId: string | null): Promise<Set<string>> {
+  if (!employeeId) return new Set();
+  const list = await db.employee.findMany({
+    where: { organizationId: orgId, OR: [{ managerId: employeeId }, { scorer2Id: employeeId }, { scorer3Id: employeeId }] },
+    select: { id: true },
+  });
+  return new Set(list.map((e) => e.id));
 }
 
-/** The unit manager (the supervisor's supervisor) approves after the supervisor; the CEO can stand in. */
-export function mayManagerApprove(user: OrgUser, p: Person) {
-  if (p.id === user.employeeId) return false;
-  if (user.role === "CEO") return true;
-  const unitManager = p.manager?.managerId ?? null;
-  return !!user.employeeId && unitManager === user.employeeId;
-}
-
-/** The board gives the final approval. */
-export function mayBoardApprove(user: OrgUser, p: Person) {
-  return user.role === "CEO" && p.id !== user.employeeId;
-}
-
-/** Who may see a person's results: HR, the CEO, anyone above them, and (once approved) the person. */
+/** Who may see a person's results: HR, the CEO, anyone above them, their scorers, and the person. */
 export async function maySee(user: OrgUser, employeeId: string) {
   if (user.role === "HR" || user.role === "CEO") return true;
   if (employeeId === user.employeeId) return true;
-  return (await teamOf(user.org.id, user.employeeId)).has(employeeId);
+  if ((await teamOf(user.org.id, user.employeeId)).has(employeeId)) return true;
+  return (await scoredBy(user.org.id, user.employeeId)).has(employeeId);
 }
 
-/** After a board approval: two half-years in a row under 50 % raise an alert for HR. */
+/** Two periods in a row under 50 % raise an alert for HR: the previous final result before this period. */
 export async function checkTwoLow(tx: Tx, evaluationId: string) {
   const ev = await tx.evaluation.findUniqueOrThrow({ where: { id: evaluationId }, include: { period: true } });
-  const prev = previousHalf(ev.period.year, ev.period.half);
   const before = await tx.evaluation.findFirst({
-    where: { employeeId: ev.employeeId, status: "APPROVED", period: { organizationId: ev.period.organizationId, year: prev.year, half: prev.half } },
+    where: { employeeId: ev.employeeId, final: true, period: { organizationId: ev.period.organizationId, end: { lt: ev.period.start } } },
+    orderBy: { period: { end: "desc" } },
   });
-  if (!twoLowInARow(before?.percent, ev.percent)) return;
-  const key = `${ev.period.year}-${ev.period.half}:${ev.employeeId}`;
+  if (!twoLowInARow(before?.total, ev.total)) return;
+  const key = `${ev.periodId}:${ev.employeeId}`;
   // One alert per person: a newer pair replaces the open one.
   await tx.alert.updateMany({
     where: { organizationId: ev.period.organizationId, kind: "TWO_LOW_PERIODS", employeeId: ev.employeeId, resolved: false, NOT: { key } },

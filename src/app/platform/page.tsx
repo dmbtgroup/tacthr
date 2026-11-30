@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { requirePlatformAdmin } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import type { T } from "@/lib/i18n";
+import type { Frequency } from "@prisma/client";
+import { frequencyName, modeName, num } from "@/lib/format";
 import { Flash } from "@/components/Flash";
 import { Modal } from "@/components/Modal";
 import { EditIcon } from "@/components/EditIcon";
@@ -12,7 +14,7 @@ import { logout } from "../login/actions";
 import { addAdmin, addCompany, deleteCompany, demoData, editCompany, reloadDemo, removeAdmin } from "./actions";
 import { Logo } from "@/components/Logo";
 
-type Company = { id: string; name: string; slug: string; method: string; languages: string[]; active: boolean };
+type Company = { id: string; name: string; slug: string; mode: "OWN" | "STANDARD"; frequency: Frequency; allowedStaff: number; languages: string[]; active: boolean };
 
 function CompanyFields({ t, c }: { t: T; c?: Company }) {
   return (
@@ -30,14 +32,28 @@ function CompanyFields({ t, c }: { t: T; c?: Company }) {
           </div>
         </div>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-3">
         <div>
-          <label className="label">{t("Evaluation method")}</label>
-          <select className="input" name="method" defaultValue={c?.method ?? "CURRENT"}>
-            <option value="CURRENT">{t("Shared factors, out of 100")}</option>
-            <option value="DEPARTMENT">{t("Shared and department factors, out of 650")}</option>
+          <label className="label">{t("Evaluation mode")}</label>
+          <select className="input" name="mode" defaultValue={c?.mode ?? "STANDARD"}>
+            <option value="OWN">{modeName(t, "OWN")}</option>
+            <option value="STANDARD">{modeName(t, "STANDARD")}</option>
           </select>
         </div>
+        <div>
+          <label className="label">{t("Evaluation frequency")}</label>
+          <select className="input" name="frequency" defaultValue={c?.frequency ?? "HALF"}>
+            {(["YEARLY", "HALF", "QUARTER", "MONTH"] as const).map((f) => (
+              <option key={f} value={f}>{frequencyName(t, f)}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="label">{t("Allowed active staff")}</label>
+          <input className="input" name="allowedStaff" inputMode="numeric" defaultValue={c?.allowedStaff ?? 50} required />
+        </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label className="label">{t("Languages")}</label>
           <div className="flex gap-4 py-2 text-sm">
@@ -58,7 +74,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
   const me = await requirePlatformAdmin();
   const t = await getT();
   const [companies, admins] = await Promise.all([
-    db.organization.findMany({ orderBy: { name: "asc" }, include: { _count: { select: { employees: true, users: true } } } }),
+    db.organization.findMany({ orderBy: { name: "asc" }, include: { _count: { select: { employees: { where: { active: true } }, users: true } } } }),
     db.user.findMany({ where: { isPlatformAdmin: true }, orderBy: { name: "asc" } }),
   ]);
   return (
@@ -104,7 +120,8 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
             <tr>
               <th>{t("Company")}</th>
               <th>{t("Address")}</th>
-              <th>{t("Method")}</th>
+              <th>{t("Mode")}</th>
+              <th>{t("Evaluation frequency")}</th>
               <th>{t("Staff")}</th>
               <th>{t("Users")}</th>
               <th />
@@ -119,8 +136,9 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                 <td data-label={t("Address")} dir="ltr" className="text-start">
                   <Link className="text-brand-700 hover:underline" href={`/${c.slug}`}>/{c.slug}</Link>
                 </td>
-                <td data-label={t("Method")}>{c.method === "CURRENT" ? t("Out of 100") : t("Out of 650")}</td>
-                <td data-label={t("Staff")}>{c._count.employees}</td>
+                <td data-label={t("Mode")}>{c.mode === "OWN" ? t("Mode A") : t("Mode B")}</td>
+                <td data-label={t("Evaluation frequency")}>{frequencyName(t, c.frequency)}</td>
+                <td data-label={t("Staff")}>{t("Active: {n} of {max}", { n: num(t, c._count.employees), max: num(t, c.allowedStaff) })}</td>
                 <td data-label={t("Users")}>{c._count.users}</td>
                 <td className="whitespace-nowrap text-end">
                   <div className="inline-flex items-center gap-1">
@@ -165,7 +183,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                       <form action={deleteCompany} className="space-y-3 text-start">
                         <input type="hidden" name="id" value={c.id} />
                         <p className="text-sm text-slate-600">
-                          {t("This deletes the company and all its staff, scores and salaries for good. Type its name to confirm.")}
+                          {t("This deletes the company and all its staff and scores for good. Type its name to confirm.")}
                         </p>
                         <input className="input" name="confirm" placeholder={c.name} required />
                         <button className="btn-danger" type="submit">{t("Delete")}</button>
@@ -177,7 +195,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
             ))}
             {companies.length === 0 && (
               <tr>
-                <td colSpan={6} className="text-slate-500">{t("No companies yet.")}</td>
+                <td colSpan={7} className="text-slate-500">{t("No companies yet.")}</td>
               </tr>
             )}
           </tbody>

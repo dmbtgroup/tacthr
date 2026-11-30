@@ -8,20 +8,56 @@ import { Modal } from "@/components/Modal";
 import { EditIcon } from "@/components/EditIcon";
 import { TrashIcon } from "@/components/TrashIcon";
 import { DateField } from "@/components/DateField";
-import { deleteDepartment, deleteEmployee, importStaff, saveDepartment, saveEmployee } from "./actions";
+import { assignScorer, deleteDepartment, deleteEmployee, importStaff, saveDepartment, saveEmployee } from "./actions";
+import { num } from "@/lib/format";
 
 type Person = {
   id: string;
   code: string | null;
   firstName: string;
   lastName: string;
+  fatherName: string | null;
+  nationalId: string | null;
+  idCardNo: string | null;
+  birthDate: Date | null;
+  married: boolean | null;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
   jobTitle: string | null;
   departmentId: string | null;
   managerId: string | null;
+  scorer2Id: string | null;
+  scorer3Id: string | null;
   startDate: Date | null;
   fullTime: boolean;
+  education: string | null;
+  fieldOfStudy: string | null;
+  priorExperience: number | null;
   active: boolean;
 };
+
+const EDUCATION = [
+  { value: "DIPLOMA", label: "Diploma or less" },
+  { value: "ASSOCIATE", label: "Associate degree" },
+  { value: "BACHELOR", label: "Bachelor's" },
+  { value: "MASTER", label: "Master's" },
+  { value: "DOCTORATE", label: "Doctorate or higher" },
+];
+
+/** A field label, with a red star when the field is required. */
+function L({ t, text, req }: { t: T; text: string; req?: boolean }) {
+  return (
+    <label className="label">
+      {t(text)}
+      {req && <span className="ms-0.5 text-red-600" aria-hidden>*</span>}
+    </label>
+  );
+}
+
+function Section({ title }: { title: string }) {
+  return <h3 className="border-b border-slate-200 pb-1 pt-2 text-sm font-semibold text-brand-700">{title}</h3>;
+}
 
 function EmployeeForm({
   t,
@@ -34,31 +70,73 @@ function EmployeeForm({
   departments: { id: string; name: string }[];
   people: Person[];
 }) {
+  const nameOf = (id: string | null) => {
+    const p = id ? people.find((x) => x.id === id) : null;
+    return p ? `${p.firstName} ${p.lastName}` : "";
+  };
   return (
     <form action={saveEmployee} className="space-y-3 text-start">
       {e && <input type="hidden" name="id" value={e.id} />}
-      <div className="grid gap-3 sm:grid-cols-3">
+      <Section title={t("Personal details")} />
+      <div className="grid gap-3 sm:grid-cols-4">
         <div>
-          <label className="label">{t("First name")}</label>
+          <L t={t} text="First name" req />
           <input className="input" name="firstName" defaultValue={e?.firstName} required />
         </div>
         <div>
-          <label className="label">{t("Last name")}</label>
+          <L t={t} text="Last name" req />
           <input className="input" name="lastName" defaultValue={e?.lastName} required />
         </div>
         <div>
-          <label className="label">{t("Personnel no.")}</label>
-          <input className="input" name="code" defaultValue={e?.code ?? ""} dir="ltr" />
+          <L t={t} text="Father's name" />
+          <input className="input" name="fatherName" defaultValue={e?.fatherName ?? ""} />
+        </div>
+        <div>
+          <L t={t} text="National ID" />
+          <input className="input text-start" name="nationalId" defaultValue={e?.nationalId ?? ""} inputMode="numeric" dir="ltr" />
+        </div>
+        <div>
+          <L t={t} text="ID card number" />
+          <input className="input text-start" name="idCardNo" defaultValue={e?.idCardNo ?? ""} inputMode="numeric" dir="ltr" />
+        </div>
+        <div>
+          <L t={t} text="Date of birth" />
+          <DateField name="birthDate" value={e?.birthDate} lang={t.lang} />
+        </div>
+        <div>
+          <L t={t} text="Marital status" />
+          <select className="input" name="married" defaultValue={e?.married == null ? "" : e.married ? "yes" : "no"}>
+            <option value="">—</option>
+            <option value="no">{t("Single")}</option>
+            <option value="yes">{t("Married")}</option>
+          </select>
+        </div>
+        <div>
+          <L t={t} text="Phone" />
+          <input className="input text-start" name="phone" defaultValue={e?.phone ?? ""} inputMode="tel" dir="ltr" />
+        </div>
+        <div>
+          <L t={t} text="Email" req />
+          <input className="input text-start" name="email" type="email" defaultValue={e?.email ?? ""} dir="ltr" required />
+        </div>
+        <div className="sm:col-span-2">
+          <L t={t} text="Home address" />
+          <input className="input" name="address" defaultValue={e?.address ?? ""} />
         </div>
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <Section title={t("Job")} />
+      <div className="grid gap-3 sm:grid-cols-4">
         <div>
-          <label className="label">{t("Job title")}</label>
-          <input className="input" name="jobTitle" defaultValue={e?.jobTitle ?? ""} />
+          <L t={t} text="Personnel no." req />
+          <input className="input text-start" name="code" defaultValue={e?.code ?? ""} dir="ltr" required />
         </div>
         <div>
-          <label className="label">{t("Department")}</label>
-          <select className="input" name="departmentId" defaultValue={e?.departmentId ?? ""}>
+          <L t={t} text="Job title" req />
+          <input className="input" name="jobTitle" defaultValue={e?.jobTitle ?? ""} required />
+        </div>
+        <div>
+          <L t={t} text="Department" req />
+          <select className="input" name="departmentId" defaultValue={e?.departmentId ?? ""} required>
             <option value="">—</option>
             {departments.map((d) => (
               <option key={d.id} value={d.id}>{d.name}</option>
@@ -66,7 +144,41 @@ function EmployeeForm({
           </select>
         </div>
         <div>
-          <label className="label">{t("Supervisor")}</label>
+          <L t={t} text="Start date" req />
+          <DateField name="startDate" value={e?.startDate} lang={t.lang} required />
+        </div>
+        <div>
+          <L t={t} text="Education level" />
+          <select className="input" name="education" defaultValue={e?.education ?? ""}>
+            <option value="">—</option>
+            {EDUCATION.map((x) => (
+              <option key={x.value} value={x.value}>{t(x.label)}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <L t={t} text="Prior experience (years)" />
+          <input className="input" name="priorExperience" type="number" min={0} step={1} defaultValue={e?.priorExperience ?? ""} />
+        </div>
+        <div>
+          <L t={t} text="Field of study" />
+          <input className="input" name="fieldOfStudy" defaultValue={e?.fieldOfStudy ?? ""} />
+        </div>
+        <div className="flex items-end gap-4 pb-2 text-sm">
+          <label className="flex items-center gap-1.5">
+            <input type="checkbox" name="fullTime" defaultChecked={e?.fullTime ?? true} /> {t("Full-time")}
+          </label>
+          {e && (
+            <label className="flex items-center gap-1.5">
+              <input type="checkbox" name="active" defaultChecked={e.active} /> {t("Active")}
+            </label>
+          )}
+        </div>
+      </div>
+      <Section title={t("Scorers")} />
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div>
+          <L t={t} text="Supervisor" req />
           <select className="input" name="managerId" defaultValue={e?.managerId ?? ""}>
             <option value="">—</option>
             {people
@@ -76,22 +188,73 @@ function EmployeeForm({
               ))}
           </select>
         </div>
-      </div>
-      <div className="grid items-end gap-3 sm:grid-cols-3">
         <div>
-          <label className="label">{t("Start date")}</label>
-          <DateField name="startDate" value={e?.startDate} lang={t.lang} />
+          <L t={t} text="Second scorer" />
+          <p className="input bg-slate-50">{nameOf(e?.scorer2Id ?? null) || <span className="text-slate-400">{t("None")}</span>}</p>
         </div>
-        <label className="flex items-center gap-2 py-2 text-sm">
-          <input type="checkbox" name="fullTime" defaultChecked={e?.fullTime ?? true} /> {t("Full-time")}
-        </label>
-        {e && (
-          <label className="flex items-center gap-2 py-2 text-sm">
-            <input type="checkbox" name="active" defaultChecked={e.active} /> {t("Active")}
-          </label>
-        )}
+        <div>
+          <L t={t} text="Third scorer" />
+          <p className="input bg-slate-50">{nameOf(e?.scorer3Id ?? null) || <span className="text-slate-400">{t("None")}</span>}</p>
+        </div>
       </div>
-      <button className="btn-primary" type="submit">{t("Save")}</button>
+      <div className="flex justify-end">
+        <button className="btn-primary" type="submit">{t("Save")}</button>
+      </div>
+    </form>
+  );
+}
+
+/** Second or third scorer for all active staff or one department. */
+function ScorerForAll({ t, departments, people }: { t: T; departments: { id: string; name: string }[]; people: Person[] }) {
+  return (
+    <form action={assignScorer} className="space-y-3 text-start">
+      <div>
+        <L t={t} text="Scorer" req />
+        <select className="input" name="scorerId" required defaultValue="">
+          <option value="" disabled>—</option>
+          {people
+            .filter((p) => p.active)
+            .map((p) => (
+              <option key={p.id} value={p.id}>{p.firstName} {p.lastName}</option>
+            ))}
+        </select>
+      </div>
+      <div>
+        <L t={t} text="As which scorer?" req />
+        <div className="flex gap-4 py-1 text-sm">
+          <label className="flex items-center gap-1.5">
+            <input type="radio" name="slot" value="2" defaultChecked /> {t("Second scorer")}
+          </label>
+          <label className="flex items-center gap-1.5">
+            <input type="radio" name="slot" value="3" /> {t("Third scorer")}
+          </label>
+        </div>
+      </div>
+      <div className="grid items-end gap-3 sm:grid-cols-2">
+        <div>
+          <L t={t} text="Apply their scoring to" req />
+          <div className="flex flex-col gap-1 py-1 text-sm">
+            <label className="flex items-center gap-1.5">
+              <input type="radio" name="scope" value="all" defaultChecked /> {t("All active staff")}
+            </label>
+            <label className="flex items-center gap-1.5">
+              <input type="radio" name="scope" value="department" /> {t("One department")}
+            </label>
+          </div>
+        </div>
+        <div>
+          <L t={t} text="Department" />
+          <select className="input" name="departmentId" defaultValue="">
+            <option value="">—</option>
+            {departments.map((d) => (
+              <option key={d.id} value={d.id}>{d.name}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div className="flex justify-end">
+        <button className="btn-primary" type="submit">{t("Save")}</button>
+      </div>
     </form>
   );
 }
@@ -99,7 +262,7 @@ function EmployeeForm({
 export default async function StaffPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; notice?: string; dept?: string; left?: string }>;
+  searchParams: Promise<{ error?: string; notice?: string; dept?: string; left?: string; replace?: string; slot?: string }>;
 }) {
   const user = await requireUser(canScore);
   const t = await getT();
@@ -130,10 +293,54 @@ export default async function StaffPage({
     (e) => (sp.left ? !e.active : e.active) && (!sp.dept || (sp.dept === "none" ? !e.departmentId : e.departmentId === sp.dept)),
   );
 
+  const activeCount = all.filter((e) => e.active).length;
+
+  // After "Scorer for everyone": who already has a scorer in that place, grouped by the current scorer.
+  let replace: {
+    scorer: Person;
+    slot: 2 | 3;
+    dept: { id: string; name: string } | null;
+    rows: { name: string; setFor: string; count: number }[];
+  } | null = null;
+  const replacer = manage && sp.replace ? all.find((e) => e.id === sp.replace) : undefined;
+  if (replacer) {
+    const slot = sp.slot === "3" ? 3 : 2;
+    const dept = sp.dept ? (departments.find((d) => d.id === sp.dept) ?? null) : null;
+    const key = slot === 2 ? "scorer2Id" : "scorer3Id";
+    const activeAll = all.filter((e) => e.active);
+    const inScope = activeAll.filter((e) => e.id !== replacer.id && (!dept || e.departmentId === dept.id));
+    const byScorer = new Map<string, typeof all>();
+    for (const e of inScope) {
+      const cur = e[key];
+      if (cur && cur !== replacer.id) byScorer.set(cur, [...(byScorer.get(cur) ?? []), e]);
+    }
+    const rows = [...byScorer.entries()].map(([id, list]) => {
+      const s = all.find((e) => e.id === id);
+      // Where this scorer is set: everyone, a whole department, or some people.
+      const everywhere = activeAll.filter((e) => e[key] === id);
+      const depts = [...new Set(everywhere.map((e) => e.departmentId))];
+      const whole = activeAll.filter((e) => e.id !== id).every((e) => e[key] === id);
+      const setFor = whole
+        ? t("All active staff")
+        : depts.length === 1 && depts[0] && activeAll.filter((e) => e.departmentId === depts[0] && e.id !== id).every((e) => e[key] === id)
+          ? t("{department} department", { department: departments.find((d) => d.id === depts[0])?.name ?? "" })
+          : t("Some people");
+      return { name: s ? `${s.firstName} ${s.lastName}` : "", setFor, count: list.length };
+    });
+    if (rows.length) replace = { scorer: replacer, slot, dept, rows };
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="me-auto text-2xl font-semibold">{manage ? t("Staff") : t("My team")}</h1>
+        <div className="me-auto">
+          <h1 className="text-2xl font-semibold">{manage ? t("Staff") : t("My team")}</h1>
+          {manage && (
+            <p className="text-sm text-slate-500">
+              {t("Active: {n} of {max}", { n: num(t, activeCount), max: num(t, user.org.allowedStaff) })}
+            </p>
+          )}
+        </div>
         {manage && (
           <>
             <Modal buttonLabel={t("Import from Excel")} buttonClassName="btn-secondary" title={t("Import staff from Excel")}>
@@ -150,19 +357,77 @@ export default async function StaffPage({
                   <li>{t("Supervisor's personnel no.")}</li>
                   <li>{t("Start date (e.g. 1399/11/08)")}</li>
                   <li>{t("Full-time (yes / no)")}</li>
+                  <li>{t("Father's name")}</li>
+                  <li>{t("National ID")}</li>
+                  <li>{t("ID card number")}</li>
+                  <li>{t("Date of birth")}</li>
+                  <li>{t("Married (yes / no)")}</li>
+                  <li>{t("Phone")}</li>
+                  <li>{t("Email")}</li>
+                  <li>{t("Home address")}</li>
+                  <li>{t("Education level")}</li>
+                  <li>{t("Field of study")}</li>
+                  <li>{t("Prior experience (years)")}</li>
                 </ol>
                 <p className="text-sm text-slate-600">{t("People already here with the same personnel no. are updated.")}</p>
                 <input className="input" type="file" name="file" accept=".xlsx" required />
                 <button className="btn-primary" type="submit">{t("Import")}</button>
               </form>
             </Modal>
-            <Modal buttonLabel={`+ ${t("New person")}`} title={t("New person")}>
+            <Modal buttonLabel={t("Scorer for everyone")} buttonClassName="btn-secondary" title={t("Scorer for everyone")}>
+              <ScorerForAll t={t} departments={departments} people={all} />
+            </Modal>
+            <Modal buttonLabel={`+ ${t("New person")}`} title={t("New person")} wide>
               <EmployeeForm t={t} departments={departments} people={all} />
             </Modal>
           </>
         )}
       </div>
       <Flash error={sp.error} notice={sp.notice} />
+      {replace && (
+        <Modal noButton defaultOpen wide title={replace.slot === 2 ? t("Some people already have a second scorer") : t("Some people already have a third scorer")}>
+          <div className="space-y-4">
+            <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              {replace.dept
+                ? t(replace.slot === 2 ? "In the {department} department, these second scorers are already set:" : "In the {department} department, these third scorers are already set:", { department: replace.dept.name })
+                : t(replace.slot === 2 ? "These second scorers are already set:" : "These third scorers are already set:")}
+            </p>
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>{t("Current scorer")}</th>
+                  <th>{t("Scorer")}</th>
+                  <th>{t("Set for")}</th>
+                  <th className="text-end">{t("People")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {replace.rows.map((r) => (
+                  <tr key={r.name}>
+                    <td>{r.name}</td>
+                    <td>{replace.slot === 2 ? t("Second scorer") : t("Third scorer")}</td>
+                    <td>{r.setFor}</td>
+                    <td className="text-end">{num(t, r.count)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <form action={assignScorer} className="flex flex-wrap items-center gap-3">
+              <input type="hidden" name="scorerId" value={replace.scorer.id} />
+              <input type="hidden" name="slot" value={replace.slot} />
+              <input type="hidden" name="scope" value={replace.dept ? "department" : "all"} />
+              <input type="hidden" name="departmentId" value={replace.dept?.id ?? ""} />
+              <input type="hidden" name="confirm" value="1" />
+              <p className="me-auto text-sm font-medium">
+                {t(replace.slot === 2 ? "Do you want {name} to replace them as second scorer?" : "Do you want {name} to replace them as third scorer?", {
+                  name: `${replace.scorer.firstName} ${replace.scorer.lastName}`,
+                })}
+              </p>
+              <button className="btn-primary" type="submit">{t("Replace")}</button>
+            </form>
+          </div>
+        </Modal>
+      )}
 
       <form className="flex flex-wrap items-end gap-3">
         <div>
@@ -212,7 +477,8 @@ export default async function StaffPage({
                       buttonLabel={<EditIcon />}
                       buttonAriaLabel={t("Edit")}
                       buttonClassName="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-                      title={`${e.firstName} ${e.lastName}`}
+                      title={t("Edit person")}
+                      wide
                     >
                       <EmployeeForm t={t} e={e} departments={departments} people={all} />
                     </Modal>

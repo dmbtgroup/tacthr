@@ -2,36 +2,41 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { canManage, canScore, requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
-import { coefficient, GOOD_FROM, isPoor, round2, yearlyPercent } from "@/lib/calc";
-import { num, pct, periodLabel, periodShort, year } from "@/lib/format";
-import { teamOf } from "@/lib/evaluations";
+import { averageScores, GOOD_FROM, isPoor, round2 } from "@/lib/calc";
+import { num, pct, periodLabel, periodShort } from "@/lib/format";
+import { factorText } from "@/lib/defaults";
+import { finalizeDue, teamOf } from "@/lib/evaluations";
 import { BarList, LineChart } from "@/components/Charts";
 import { ScorePct } from "@/components/Score";
 
 const avg = (l: number[]) => (l.length ? round2(l.reduce((s, x) => s + x, 0) / l.length) : null);
 
 /**
- * Results across the company, from approved evaluations: departments side by side, the trend over
- * half-years, a ranking of everyone, and each department's average per factor.
+ * Results across the company, from final evaluations: departments side by side, the trend over the
+ * periods, a ranking of everyone, and each department's average per factor.
  */
 export default async function ReportsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ period?: string; scope?: string; dept?: string; trend?: string }>;
+  searchParams: Promise<{ period?: string; dept?: string; trend?: string }>;
 }) {
-  const user = await requireUser(canScore);
+  const user = await requireUser((u) => canScore(u) && u.role !== "EMPLOYEE");
   const t = await getT();
   const sp = await searchParams;
+  await finalizeDue(user.org.id);
   const team = canManage(user) ? null : await teamOf(user.org.id, user.employeeId);
   const [periods, departments] = await Promise.all([
     db.period.findMany({
       where: { organizationId: user.org.id },
-      orderBy: [{ year: "asc" }, { half: "asc" }],
+      orderBy: { end: "asc" },
       include: {
-        indicators: { where: { departmentId: null }, orderBy: { position: "asc" } },
+        indicators: { where: { weight: { gt: 0 } }, orderBy: { position: "asc" } },
         evaluations: {
-          where: { status: "APPROVED", percent: { not: null }, ...(team ? { employeeId: { in: [...team] } } : {}) },
-          include: { employee: { include: { department: true } }, scores: true },
+          where: { final: true, total: { not: null }, ...(team ? { employeeId: { in: [...team] } } : {}) },
+          include: {
+            employee: { include: { department: true } },
+            sheets: { where: { completedAt: { not: null } }, include: { scores: true } },
+          },
         },
       },
     }),
@@ -42,19 +47,19 @@ export default async function ReportsPage({
     return (
       <div className="space-y-4">
         <h1 className="text-2xl font-semibold">{t("Reports")}</h1>
-        <p className="text-slate-500">{t("Reports show once evaluations are approved.")}</p>
+        <p className="text-slate-500">{t("Reports show once results are in.")}</p>
       </div>
     );
-  // By default the latest closed half-year, whose scores are final; else the latest with results.
+  // By default the latest closed period; else the latest with results.
   const period =
     withData.find((p) => p.id === sp.period) ?? [...withData].reverse().find((p) => p.closed) ?? withData[withData.length - 1];
   const evs = period.evaluations;
-  const label = (p: { year: number; half: number }) => periodLabel(t, p.year, p.half);
+  const label = (p: (typeof withData)[number]) => periodLabel(t, p);
 
-  // ---- Departments in the chosen half-year
+  // ---- Departments in the chosen period
   const deptRows = departments
     .map((d) => {
-      const list = evs.filter((e) => e.employee.departmentId === d.id).map((e) => e.percent!);
+      const list = evs.filter((e) => e.employee.departmentId === d.id).map((e) => e.total!);
       return {
         d,
         n: list.length,
@@ -67,28 +72,20 @@ export default async function ReportsPage({
     })
     .filter((r) => r.n > 0)
     .sort((a, b) => (b.avg ?? 0) - (a.avg ?? 0));
-  const all = evs.map((e) => e.percent!);
+  const all = evs.map((e) => e.total!);
 
   // ---- Trend: the company (or team) and one department
   const trendDept = departments.find((d) => d.id === sp.trend);
   const series = [
-    { name: team ? t("My team") : t("Company"), values: withData.map((p) => avg(p.evaluations.map((e) => e.percent!))) },
+    { name: team ? t("My team") : t("Company"), values: withData.map((p) => avg(p.evaluations.map((e) => e.total!))) },
     ...(trendDept
-      ? [{ name: trendDept.name, values: withData.map((p) => avg(p.evaluations.filter((e) => e.employee.departmentId === trendDept.id).map((e) => e.percent!))) }]
+      ? [{ name: trendDept.name, values: withData.map((p) => avg(p.evaluations.filter((e) => e.employee.departmentId === trendDept.id).map((e) => e.total!))) }]
       : []),
   ];
 
-  // ---- Ranking: the half-year, or the year's average of both halves
-  const byYear = sp.scope === "year";
+  // ---- Ranking in the chosen period
   const people = new Map<string, { e: (typeof evs)[number]["employee"]; value: number | null }>();
-  if (byYear) {
-    for (const p of withData.filter((p) => p.year === period.year))
-      for (const e of p.evaluations) people.set(e.employeeId, { e: e.employee, value: null });
-    for (const [id, row] of people) {
-      const halves = [1, 2].map((h) => withData.find((p) => p.year === period.year && p.half === h)?.evaluations.find((e) => e.employeeId === id)?.percent ?? null);
-      row.value = yearlyPercent(halves);
-    }
-  } else for (const e of evs) people.set(e.employeeId, { e: e.employee, value: e.percent });
+  for (const e of evs) people.set(e.employeeId, { e: e.employee, value: e.total });
   const ranking = [...people.values()]
     .filter((r) => r.value != null && (!sp.dept || r.e.departmentId === sp.dept))
     .sort((a, b) => b.value! - a.value!);
@@ -99,17 +96,21 @@ export default async function ReportsPage({
   // ---- Average score per shared factor and department
   const factors = period.indicators;
   const matrixDepts = deptRows.map((r) => r.d);
+  // Each person's averaged score per factor (the mean of their scorers).
+  const personAvg = new Map(
+    evs.map((e) => [e.id, averageScores(e.sheets.map((sh) => new Map(sh.scores.map((x) => [x.indicatorId, x.score]))), factors.map((f) => f.id))]),
+  );
   const cell = (factorId: string, deptId: string | null) => {
     const list = evs
       .filter((e) => deptId == null || e.employee.departmentId === deptId)
-      .map((e) => e.scores.find((s) => s.indicatorId === factorId)?.score)
+      .map((e) => personAvg.get(e.id)?.get(factorId))
       .filter((x): x is number => x != null);
     return avg(list);
   };
 
   const query = (extra: Record<string, string | undefined>) => {
     const q = new URLSearchParams();
-    const merged = { period: period.id, scope: sp.scope, dept: sp.dept, trend: sp.trend, ...extra };
+    const merged = { period: period.id, dept: sp.dept, trend: sp.trend, ...extra };
     for (const [k, v] of Object.entries(merged)) if (v) q.set(k, v);
     return `?${q}`;
   };
@@ -119,11 +120,10 @@ export default async function ReportsPage({
       <div className="flex flex-wrap items-end gap-3">
         <h1 className="me-auto text-2xl font-semibold">{t("Reports")}</h1>
         <form className="flex items-end gap-2">
-          {sp.scope && <input type="hidden" name="scope" value={sp.scope} />}
           {sp.dept && <input type="hidden" name="dept" value={sp.dept} />}
           {sp.trend && <input type="hidden" name="trend" value={sp.trend} />}
           <div>
-            <label className="label">{t("Half-year")}</label>
+            <label className="label">{t("Evaluation period")}</label>
             <select className="input" name="period" defaultValue={period.id}>
               {[...withData].reverse().map((p) => (
                 <option key={p.id} value={p.id}>{label(p)}</option>
@@ -136,7 +136,7 @@ export default async function ReportsPage({
 
       <div className="grid gap-4 sm:grid-cols-4">
         <div className="card">
-          <p className="text-sm text-slate-500">{t("Approved evaluations")}</p>
+          <p className="text-sm text-slate-500">{t("Results in")}</p>
           <p className="text-3xl font-semibold">{num(t, all.length)}</p>
         </div>
         <div className="card">
@@ -201,7 +201,6 @@ export default async function ReportsPage({
             <h2 className="me-auto font-semibold">{t("Average over time")}</h2>
             <form className="flex items-end gap-2">
               <input type="hidden" name="period" value={period.id} />
-              {sp.scope && <input type="hidden" name="scope" value={sp.scope} />}
               {sp.dept && <input type="hidden" name="dept" value={sp.dept} />}
               <select className="input" name="trend" defaultValue={sp.trend ?? ""} aria-label={t("Compare with")}>
                 <option value="">{t("Compare with a department…")}</option>
@@ -212,26 +211,15 @@ export default async function ReportsPage({
               <button className="btn-secondary" type="submit">{t("Show")}</button>
             </form>
           </div>
-          <LineChart labels={withData.map((p) => periodShort(t, p.year, p.half))} series={series} locale={t.locale} floorLabel={t("50 % floor")} />
+          <LineChart labels={withData.map((p) => periodShort(t, p))} series={series} locale={t.locale} floorLabel={t("50 % floor")} />
         </section>
       )}
 
       <section className="card space-y-3 p-0">
         <div className="flex flex-wrap items-end gap-3 px-4 pt-4">
-          <h2 className="me-auto font-semibold">
-            {byYear ? t("Ranking for {year}", { year: year(t, period.year) }) : t("Ranking for {period}", { period: label(period) })}
-          </h2>
-          <div className="inline-flex overflow-hidden rounded-md border border-slate-300 text-sm">
-            <Link href={query({ scope: undefined })} className={`px-3 py-1.5 ${!byYear ? "bg-ink text-white" : "bg-white hover:bg-slate-100"}`}>
-              {t("Half-year")}
-            </Link>
-            <Link href={query({ scope: "year" })} className={`border-s border-slate-300 px-3 py-1.5 ${byYear ? "bg-ink text-white" : "bg-white hover:bg-slate-100"}`}>
-              {t("Year")}
-            </Link>
-          </div>
+          <h2 className="me-auto font-semibold">{t("Ranking for {period}", { period: label(period) })}</h2>
           <form className="flex items-end gap-2">
             <input type="hidden" name="period" value={period.id} />
-            {sp.scope && <input type="hidden" name="scope" value={sp.scope} />}
             {sp.trend && <input type="hidden" name="trend" value={sp.trend} />}
             <select className="input" name="dept" defaultValue={sp.dept ?? ""} aria-label={t("Department")}>
               <option value="">{t("All departments")}</option>
@@ -249,8 +237,7 @@ export default async function ReportsPage({
               <th>{t("Name")}</th>
               <th>{t("Department")}</th>
               <th>{t("Job title")}</th>
-              <th className="text-end">{byYear ? t("Yearly average") : t("Percent")}</th>
-              <th className="text-end">{t("Coefficient")}</th>
+              <th className="text-end">{t("Total score")}</th>
             </tr>
           </thead>
           <tbody>
@@ -262,8 +249,7 @@ export default async function ReportsPage({
                 </td>
                 <td data-label={t("Department")}>{r.e.department?.name}</td>
                 <td data-label={t("Job title")}>{r.e.jobTitle}</td>
-                <td data-label={byYear ? t("Yearly average") : t("Percent")} className="text-end"><ScorePct t={t} value={r.value} /></td>
-                <td data-label={t("Coefficient")} className="text-end">{num(t, coefficient(r.value!))}</td>
+                <td data-label={t("Total score")} className="text-end"><ScorePct t={t} value={r.value} /></td>
               </tr>
             ))}
           </tbody>
@@ -287,7 +273,7 @@ export default async function ReportsPage({
               <tbody>
                 {factors.map((f) => (
                   <tr key={f.id}>
-                    <td className="ps-4">{f.name}</td>
+                    <td className="ps-4">{factorText(t.lang, f).name}</td>
                     {[...matrixDepts.map((d) => d.id), null].map((dId) => {
                       const v = cell(f.id, dId);
                       // One hue, light to dark with the score; the number is always written.

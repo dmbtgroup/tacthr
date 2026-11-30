@@ -2,12 +2,21 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import type { EvalMethod, Role } from "@prisma/client";
+import type { EvalMode, Frequency, Role } from "@prisma/client";
 import { db } from "./db";
 import { BASE_PATH } from "./paths";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS, signSession, verifySession } from "./session";
 
-export type OrgInfo = { id: string; slug: string; name: string; method: EvalMethod; efficiencyShare: number; languages: string[] };
+export type OrgInfo = {
+  id: string;
+  slug: string;
+  name: string;
+  mode: EvalMode;
+  frequency: Frequency;
+  allowedStaff: number;
+  efficiencyShare: number;
+  languages: string[];
+};
 
 export type SessionUser = {
   id: string;
@@ -30,7 +39,7 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
     where: { id: userId },
     include: {
       organization: {
-        select: { id: true, slug: true, name: true, method: true, efficiencyShare: true, languages: true, active: true },
+        select: { id: true, slug: true, name: true, mode: true, frequency: true, allowedStaff: true, efficiencyShare: true, languages: true, active: true },
       },
     },
   });
@@ -45,7 +54,16 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
     role: user.role,
     employeeId: user.employeeId,
     org: o
-      ? { id: o.id, slug: o.slug, name: o.name, method: o.method, efficiencyShare: o.efficiencyShare, languages: o.languages }
+      ? {
+          id: o.id,
+          slug: o.slug,
+          name: o.name,
+          mode: o.mode,
+          frequency: o.frequency,
+          allowedStaff: o.allowedStaff,
+          efficiencyShare: o.efficiencyShare,
+          languages: o.languages,
+        }
       : null,
   };
 });
@@ -55,14 +73,9 @@ export function canManage(u: SessionUser) {
   return u.role === "HR" || u.role === "CEO";
 }
 
-/** The CEO/board gives the final approvals, the CEO score and the salary figures. */
-export function isBoard(u: SessionUser) {
-  return u.role === "CEO";
-}
-
-/** Who scores staff: managers (their own reports), HR and the CEO. */
+/** Anyone linked to a staff record can be a scorer; managers, HR and the CEO also follow their people. */
 export function canScore(u: SessionUser) {
-  return u.role !== "EMPLOYEE";
+  return u.role !== "EMPLOYEE" || !!u.employeeId;
 }
 
 /** Requires a signed-in member of a company; `allowed` gates the page or action. */

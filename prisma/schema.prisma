@@ -8,38 +8,40 @@ datasource db {
   directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
-/// How a company scores its staff.
-enum EvalMethod {
-  /// 12 shared factors (weights total 60), efficiency out of 75 + effectiveness band out of 25 = 100 (HR-WI-01).
-  CURRENT
-  /// Shared factors + each department's own factors (weights 65 + 65), out of 650 (WI1202).
-  DEPARTMENT
+/// Which factors a company scores on (specification v1.1).
+enum EvalMode {
+  /// Mode A: the organization's own efficiency and effectiveness factors, weights 1–10 (0 switches one off).
+  OWN
+  /// Mode B: the 12 standard efficiency factors and the 4 standard effectiveness factors, titles locked.
+  STANDARD
+}
+
+/// How often staff are evaluated; each period is a stretch of the Persian year.
+enum Frequency {
+  /// Once a year: Farvardin to Esfand.
+  YEARLY
+  /// Every 6 months: the two halves of the year (the instruction's default).
+  HALF
+  /// Every 3 months: the four seasons.
+  QUARTER
+  /// Every month.
+  MONTH
 }
 
 enum Role {
-  /// Human resources: staff, users, periods, factors and settings.
+  /// Human resources: staff, scorers, users, periods, factors and settings.
   HR
-  /// CEO / board: everything HR does, plus the board approval, the CEO score and the salary figures.
+  /// CEO / board: everything HR does.
   CEO
-  /// Supervisor or unit manager: scores their own staff and approves their supervisors' scores.
+  /// Supervisor or unit manager: scores the people they are a scorer for; sees their team.
   MANAGER
-  /// Sees their own approved results.
+  /// Sees their own results.
   EMPLOYEE
 }
 
 enum IndicatorKind {
   EFFICIENCY
   EFFECTIVENESS
-}
-
-enum EvalStatus {
-  DRAFT
-  /// Scored by the supervisor.
-  SUBMITTED
-  /// Approved by the unit manager.
-  MANAGER_APPROVED
-  /// Approved by the board; final.
-  APPROVED
 }
 
 enum EducationLevel {
@@ -50,50 +52,46 @@ enum EducationLevel {
   DOCTORATE
 }
 
-enum JobRank {
-  EMPLOYEE
-  EXPERT
-  SENIOR_EXPERT
-  SUPERVISOR
-  MANAGER
-}
-
 model Organization {
-  id                 String       @id @default(cuid())
+  id              String       @id @default(cuid())
   /// Sign-in address, e.g. "homeco" for tacthr.dmbtgroup.com/homeco.
-  slug               String       @unique
-  name               String
-  method             EvalMethod   @default(CURRENT)
-  /// Efficiency's share of the 100 in the current method: 75 now, 50 once effectiveness is measured properly.
-  efficiencyShare    Int          @default(75)
+  slug            String       @unique
+  name            String
+  mode            EvalMode     @default(STANDARD)
+  frequency       Frequency    @default(HALF)
+  /// The most active staff the company's plan allows.
+  allowedStaff    Int          @default(50)
+  /// Efficiency's share of the total, out of 100; effectiveness has the rest.
+  efficiencyShare Int          @default(50)
   /// Languages offered: "fa", "en".
-  languages          String[]     @default(["fa", "en"])
-  active             Boolean      @default(true)
-  createdAt          DateTime     @default(now())
-  users              User[]
-  departments        Department[]
-  employees          Employee[]
-  indicators         Indicator[]
-  periods            Period[]
-  salaryYears        SalaryYear[]
-  alerts             Alert[]
+  languages       String[]     @default(["fa", "en"])
+  active          Boolean      @default(true)
+  createdAt       DateTime     @default(now())
+  users           User[]
+  departments     Department[]
+  employees       Employee[]
+  indicators      Indicator[]
+  periods         Period[]
+  alerts          Alert[]
+  notifications   Notification[]
 }
 
 model User {
-  id             String        @id @default(cuid())
+  id              String         @id @default(cuid())
   /// Null only for platform admins.
-  organizationId String?
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  name           String
-  email          String
-  passwordHash   String
-  role           Role          @default(EMPLOYEE)
-  isPlatformAdmin Boolean      @default(false)
-  active         Boolean       @default(true)
-  /// The staff record this account belongs to (what a manager scores, what an employee sees).
-  employeeId     String?       @unique
-  employee       Employee?     @relation(fields: [employeeId], references: [id], onDelete: SetNull)
-  createdAt      DateTime      @default(now())
+  organizationId  String?
+  organization    Organization?  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name            String
+  email           String
+  passwordHash    String
+  role            Role           @default(EMPLOYEE)
+  isPlatformAdmin Boolean        @default(false)
+  active          Boolean        @default(true)
+  /// The staff record this account belongs to (who they score as, what they see as their own).
+  employeeId      String?        @unique
+  employee        Employee?      @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  createdAt       DateTime       @default(now())
+  notifications   Notification[]
 
   @@unique([organizationId, email])
   @@index([email])
@@ -106,194 +104,164 @@ model Department {
   name           String
   createdAt      DateTime     @default(now())
   employees      Employee[]
-  indicators     Indicator[]
-  periodIndicators PeriodIndicator[]
 
   @@unique([organizationId, name])
 }
 
 model Employee {
-  id             String       @id @default(cuid())
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  /// Personnel number, optional.
-  code           String?
-  firstName      String
-  lastName       String
-  jobTitle       String?
-  departmentId   String?
-  department     Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  /// Direct supervisor, who scores this person.
-  managerId      String?
-  manager        Employee?    @relation("Reports", fields: [managerId], references: [id], onDelete: SetNull)
-  reports        Employee[]   @relation("Reports")
-  startDate      DateTime?    @db.Date
-  fullTime       Boolean      @default(true)
-  active         Boolean      @default(true)
-  createdAt      DateTime     @default(now())
-  user           User?
-  evaluations    Evaluation[]
-  salaries       SalaryRecord[]
-  alerts         Alert[]
+  id              String          @id @default(cuid())
+  organizationId  String
+  organization    Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// Personnel number.
+  code            String?
+  firstName       String
+  lastName        String
+  fatherName      String?
+  nationalId      String?
+  idCardNo        String?
+  birthDate       DateTime?       @db.Date
+  married         Boolean?
+  phone           String?
+  email           String?
+  address         String?
+  jobTitle        String?
+  departmentId    String?
+  department      Department?     @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  /// Direct supervisor: always the first scorer.
+  managerId       String?
+  manager         Employee?       @relation("Reports", fields: [managerId], references: [id], onDelete: SetNull)
+  reports         Employee[]      @relation("Reports")
+  /// Second and third scorers, set with "Scorer for everyone".
+  scorer2Id       String?
+  scorer2         Employee?       @relation("Scorer2", fields: [scorer2Id], references: [id], onDelete: SetNull)
+  scorer2For      Employee[]      @relation("Scorer2")
+  scorer3Id       String?
+  scorer3         Employee?       @relation("Scorer3", fields: [scorer3Id], references: [id], onDelete: SetNull)
+  scorer3For      Employee[]      @relation("Scorer3")
+  startDate       DateTime?       @db.Date
+  fullTime        Boolean         @default(true)
+  education       EducationLevel?
+  fieldOfStudy    String?
+  /// Years of relevant experience before joining.
+  priorExperience Int?
+  active          Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  user            User?
+  evaluations     Evaluation[]
+  sheets          ScoreSheet[]
+  alerts          Alert[]
 
   @@unique([organizationId, code])
 }
 
-/// A company's current list of factors. Each period takes a copy, so later changes never alter past results.
+/// A company's current factors. Each period takes a copy, so later changes never alter past results.
 model Indicator {
   id             String        @id @default(cuid())
   organizationId String
   organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   kind           IndicatorKind
-  /// Department factors (department method) only.
-  departmentId   String?
-  department     Department?   @relation(fields: [departmentId], references: [id], onDelete: Cascade)
   name           String
   description    String?
+  /// 0 leaves the factor out.
   weight         Int
+  /// Standard factors (mode B): the title can't be changed or removed.
+  locked         Boolean       @default(false)
   position       Int           @default(0)
 }
 
-/// Half-year evaluation period on the Persian year.
+/// One evaluation period, a stretch of the Persian year at the company's frequency.
 model Period {
-  id             String       @id @default(cuid())
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  id              String            @id @default(cuid())
+  organizationId  String
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   /// Jalali year, e.g. 1404.
-  year           Int
-  /// 1 = Farvardin–Shahrivar, 2 = Mehr–Esfand.
-  half           Int
-  method         EvalMethod
-  efficiencyShare Int         @default(75)
-  /// Last day for evaluations: 20 days after the half ends.
-  deadline       DateTime     @db.Date
-  closed         Boolean      @default(false)
-  createdAt      DateTime     @default(now())
-  indicators     PeriodIndicator[]
-  evaluations    Evaluation[]
+  year            Int
+  frequency       Frequency
+  /// Which period of the year: 1 for a yearly one, 1–2 halves, 1–4 seasons, 1–12 months.
+  index           Int
+  start           DateTime          @db.Date
+  end             DateTime          @db.Date
+  efficiencyShare Int               @default(50)
+  /// Last day for scoring: 20 days after the period ends (10 for monthly evaluation).
+  deadline        DateTime          @db.Date
+  closed          Boolean           @default(false)
+  createdAt       DateTime          @default(now())
+  indicators      PeriodIndicator[]
+  evaluations     Evaluation[]
 
-  @@unique([organizationId, year, half])
+  @@unique([organizationId, year, frequency, index])
 }
 
 model PeriodIndicator {
-  id           String        @id @default(cuid())
-  periodId     String
-  period       Period        @relation(fields: [periodId], references: [id], onDelete: Cascade)
-  kind         IndicatorKind
-  departmentId String?
-  department   Department?   @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  name         String
-  description  String?
-  weight       Int
-  position     Int           @default(0)
-  scores       EvaluationScore[]
+  id          String        @id @default(cuid())
+  periodId    String
+  period      Period        @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  kind        IndicatorKind
+  name        String
+  description String?
+  weight      Int
+  position    Int           @default(0)
+  scores      SheetScore[]
 }
 
+/// One person in one period. The result is the average of their scorers, factor by factor.
 model Evaluation {
-  id                 String       @id @default(cuid())
-  periodId           String
-  period             Period       @relation(fields: [periodId], references: [id], onDelete: Cascade)
-  employeeId         String
-  employee           Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  /// Current method: the chosen band (VERY_HIGH … VERY_LOW) and the number inside it (0–25).
-  effectivenessBand  String?
-  effectivenessScore Float?
-  /// Results, kept in step with the scores (lib/calc.ts).
-  efficiency         Float?
-  effectiveness      Float?
-  /// Out of 100 (current) or 650 (department).
-  total              Float?
-  /// 0–100.
-  percent            Float?
-  /// Department method: total ÷ 540, at most 1.2.
-  coefficient        Float?
-  status             EvalStatus   @default(DRAFT)
-  notes              String?
-  scoredByName       String?
-  submittedAt        DateTime?
-  managerApprovedByName String?
-  managerApprovedAt  DateTime?
-  approvedByName     String?
-  approvedAt         DateTime?
-  updatedAt          DateTime     @updatedAt
-  scores             EvaluationScore[]
+  id                  String       @id @default(cuid())
+  periodId            String
+  period              Period       @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  employeeId          String
+  employee            Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  /// Points out of the total weight, and the percentages (lib/calc.ts).
+  efficiencyPoints    Float?
+  efficiencyMax       Float?
+  efficiency          Float?
+  effectivenessPoints Float?
+  effectivenessMax    Float?
+  effectiveness       Float?
+  /// The total score, 0–100 %.
+  total               Float?
+  /// The result is in: the supervisor has completed, and the others have too or the deadline has passed.
+  final               Boolean      @default(false)
+  finalizedAt         DateTime?
+  updatedAt           DateTime     @updatedAt
+  sheets              ScoreSheet[]
 
   @@unique([periodId, employeeId])
 }
 
-model EvaluationScore {
-  id           String          @id @default(cuid())
+/// One scorer's scores for one person: slot 1 is the supervisor, 2 and 3 the other scorers.
+model ScoreSheet {
+  id           String       @id @default(cuid())
   evaluationId String
-  evaluation   Evaluation      @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
-  indicatorId  String
-  indicator    PeriodIndicator @relation(fields: [indicatorId], references: [id], onDelete: Cascade)
-  score        Int
+  evaluation   Evaluation   @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  scorerId     String
+  scorer       Employee     @relation(fields: [scorerId], references: [id], onDelete: Cascade)
+  slot         Int
+  notes        String?
+  completedAt  DateTime?
+  /// When the last reminder to complete was sent.
+  remindedAt   DateTime?
+  updatedAt    DateTime     @updatedAt
+  scores       SheetScore[]
 
-  @@unique([evaluationId, indicatorId])
+  @@unique([evaluationId, slot])
 }
 
-/// One Persian year's salary figures, set by the board.
-model SalaryYear {
-  id             String       @id @default(cuid())
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  year           Int
-  /// Rials.
-  minWage        BigInt
-  maxSalary      BigInt
-  /// Bonus base amount; the bonus is base × performance coefficient.
-  bonusBase      BigInt       @default(0)
-  /// Salaries are due by 31 Farvardin of this year.
-  deadline       DateTime     @db.Date
-  closed         Boolean      @default(false)
-  createdAt      DateTime     @default(now())
-  records        SalaryRecord[]
+model SheetScore {
+  id          String          @id @default(cuid())
+  sheetId     String
+  sheet       ScoreSheet      @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  indicatorId String
+  indicator   PeriodIndicator @relation(fields: [indicatorId], references: [id], onDelete: Cascade)
+  /// 1–5: not achieved, weak, acceptable, good, excellent.
+  score       Int
 
-  @@unique([organizationId, year])
-}
-
-model SalaryRecord {
-  id               String          @id @default(cuid())
-  salaryYearId     String
-  salaryYear       SalaryYear      @relation(fields: [salaryYearId], references: [id], onDelete: Cascade)
-  employeeId       String
-  employee         Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  education        EducationLevel?
-  /// Percent points, e.g. 5 for 5 %.
-  educationPct     Float?
-  experienceYears  Int?
-  skillLevel       Int?
-  physical         Int?
-  environment      Int?
-  mental           Int?
-  risk             Int?
-  rank             JobRank?
-  rankPct          Float?
-  /// 0–5 (none … very high).
-  sensitivity      Int?
-  ceoPct           Float?
-  /// On probation: the CEO sets the salary, never below the minimum wage.
-  probation        Boolean         @default(false)
-  probationSalary  BigInt?
-  notes            String?
-  approvedByName   String?
-  approvedAt       DateTime?
-  updatedAt        DateTime        @updatedAt
-
-  @@unique([salaryYearId, employeeId])
+  @@unique([sheetId, indicatorId])
 }
 
 enum AlertKind {
-  /// Two half-years in a row under 50 %: HR meeting on continuing employment.
+  /// Two periods in a row under 50 %: meeting on continuing employment.
   TWO_LOW_PERIODS
-  /// Evaluation deadline close or passed.
-  EVAL_DEADLINE
-  /// Salary deadline (31 Farvardin) close or passed.
-  SALARY_DEADLINE
-  /// Salary above the maximum.
-  SALARY_ABOVE_MAX
-  /// Yearly review of the factors.
-  REVIEW_FACTORS
 }
 
 model Alert {
@@ -303,10 +271,31 @@ model Alert {
   kind           AlertKind
   employeeId     String?
   employee       Employee?    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  /// What it is about, e.g. "1404-2:<employee id>"; one alert per kind and key.
+  /// What it is about, e.g. "<period id>:<employee id>"; one alert per kind and key.
   key            String
+  /// HR's decision: an improvement plan, or the end of employment.
+  decision       String?
   resolved       Boolean      @default(false)
   createdAt      DateTime     @default(now())
 
   @@unique([organizationId, kind, key])
+}
+
+/// A message to one user, shown under the bell.
+model Notification {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The message, as an English key with its values (lib/i18n/message.ts), translated when shown.
+  message        String
+  link           String?
+  /// Sends each notification once, e.g. "open:<period>".
+  key            String
+  readAt         DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@unique([userId, key])
+  @@index([userId, readAt])
 }

@@ -3,16 +3,17 @@
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import type { EvalMethod } from "@prisma/client";
+import type { EvalMode, Frequency } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requirePlatformAdmin } from "@/lib/auth";
 import { createCompany, seedFactors } from "@/lib/orgs";
 import { loadDemoData, reloadDemoData } from "@/lib/demo";
 import { msg } from "@/lib/i18n/message";
 import { SLUG_PATTERN } from "@/lib/session";
+import { latinDigits } from "@/lib/dates";
 
 /** App pages, which no company address may take. */
-const RESERVED = new Set(["login", "platform", "home", "staff", "users", "settings", "factors", "evaluations", "salaries", "reports", "people", "me", "alerts", "account", "api"]);
+const RESERVED = new Set(["login", "try", "platform", "home", "staff", "users", "settings", "factors", "evaluations", "reports", "people", "me", "alerts", "account", "api"]);
 
 const fail = (key: string, vars?: Record<string, string | number>) => redirect(`/platform?error=${encodeURIComponent(msg(key, vars))}`);
 const done = (key: string, vars?: Record<string, string | number>) => redirect(`/platform?notice=${encodeURIComponent(msg(key, vars))}`);
@@ -20,9 +21,12 @@ const done = (key: string, vars?: Record<string, string | number>) => redirect(`
 function readCompany(form: FormData) {
   const name = String(form.get("name") ?? "").trim();
   const slug = String(form.get("slug") ?? "").trim().toLowerCase();
-  const method: EvalMethod = form.get("method") === "DEPARTMENT" ? "DEPARTMENT" : "CURRENT";
+  const mode: EvalMode = form.get("mode") === "OWN" ? "OWN" : "STANDARD";
+  const f = String(form.get("frequency"));
+  const frequency: Frequency = f === "YEARLY" || f === "QUARTER" || f === "MONTH" ? f : "HALF";
+  const allowedStaff = Number(latinDigits(String(form.get("allowedStaff") ?? "")));
   const languages = ["fa", "en"].filter((l) => form.get(`lang_${l}`));
-  return { name, slug, method, languages: languages.length ? languages : ["fa"] };
+  return { name, slug, mode, frequency, allowedStaff, languages: languages.length ? languages : ["fa"] };
 }
 
 export async function addCompany(form: FormData) {
@@ -34,6 +38,7 @@ export async function addCompany(form: FormData) {
     password: String(form.get("adminPassword") ?? ""),
   };
   if (!c.name) fail("Enter the company's name.");
+  if (!Number.isInteger(c.allowedStaff) || c.allowedStaff < 1) fail("Allowed active staff is a whole number, 1 or more.");
   if (!SLUG_PATTERN.test(c.slug) || RESERVED.has(c.slug))
     fail("The address may use small letters, digits and dashes only.");
   if (await db.organization.findUnique({ where: { slug: c.slug } })) fail("The address {slug} is taken.", { slug: c.slug });
@@ -51,6 +56,7 @@ export async function editCompany(form: FormData) {
   const org = await db.organization.findUnique({ where: { id } });
   if (!org) fail("Company not found.");
   if (!c.name) fail("Enter the company's name.");
+  if (!Number.isInteger(c.allowedStaff) || c.allowedStaff < 1) fail("Allowed active staff is a whole number, 1 or more.");
   if (!SLUG_PATTERN.test(c.slug)) fail("The address may use small letters, digits and dashes only.");
   const taken = await db.organization.findFirst({ where: { slug: c.slug, NOT: { id } } });
   if (taken) fail("The address {slug} is taken.", { slug: c.slug });
@@ -59,8 +65,8 @@ export async function editCompany(form: FormData) {
       where: { id },
       data: { ...c, active: !!form.get("active") },
     });
-    // A new method brings its own default factors; periods already opened keep theirs.
-    if (org!.method !== c.method) await seedFactors(tx, id, c.method);
+    // A new mode brings its own default factors; periods already opened keep theirs.
+    if (org!.mode !== c.mode) await seedFactors(tx, id, c.mode);
   });
   revalidatePath("/platform");
   done("Company {name} saved.", { name: c.name });

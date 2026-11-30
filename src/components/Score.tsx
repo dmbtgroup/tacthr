@@ -1,4 +1,3 @@
-import type { EvalStatus } from "@prisma/client";
 import type { T } from "@/lib/i18n";
 import { GOOD_FROM, POOR_BELOW } from "@/lib/calc";
 import { pct } from "@/lib/format";
@@ -21,17 +20,14 @@ export function ScorePct({ t, value }: { t: T; value: number | null | undefined 
   return <span>{pct(t, value)}</span>;
 }
 
-export function statusName(t: T, s: EvalStatus) {
-  return { DRAFT: t("Being scored"), SUBMITTED: t("Waiting for manager"), MANAGER_APPROVED: t("Waiting for board"), APPROVED: t("Approved") }[s];
+/** Being scored, or the result is in. */
+export function StatusBadge({ t, final, done, total }: { t: T; final: boolean; done?: number; total?: number }) {
+  if (final) return <span className="inline-block whitespace-nowrap rounded bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">{t("Final")}</span>;
+  return (
+    <span className="inline-block whitespace-nowrap rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
+      {total ? t("Scored {done} of {total}", { done: pct0(t, done ?? 0), total: pct0(t, total) }) : t("Being scored")}
+    </span>
+  );
 }
 
-const STYLE: Record<EvalStatus, string> = {
-  DRAFT: "bg-slate-100 text-slate-700",
-  SUBMITTED: "bg-amber-50 text-amber-800",
-  MANAGER_APPROVED: "bg-sky-50 text-sky-800",
-  APPROVED: "bg-emerald-50 text-emerald-800",
-};
-
-export function StatusBadge({ t, status }: { t: T; status: EvalStatus }) {
-  return <span className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-xs font-medium ${STYLE[status]}`}>{statusName(t, status)}</span>;
-}
+const pct0 = (t: T, n: number) => new Intl.NumberFormat(t.locale).format(n);

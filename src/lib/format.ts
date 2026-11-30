@@ -13,12 +13,6 @@ export function pct(t: T, n: number | null | undefined, digits = 2): string {
   return new Intl.NumberFormat(t.locale, { style: "percent", maximumFractionDigits: digits }).format(n / 100);
 }
 
-/** Rials with thousands separators. */
-export function rials(t: T, n: bigint | null | undefined): string {
-  if (n == null) return "";
-  return `${new Intl.NumberFormat(t.locale).format(n)} ${t("rials")}`;
-}
-
 /** Reads a typed number (Persian digits and separators allowed); null when empty or not a number. */
 export function parseNum(v: FormDataEntryValue | null): number | null {
   if (v == null) return null;
@@ -28,25 +22,65 @@ export function parseNum(v: FormDataEntryValue | null): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-/** Reads a typed rial amount (whole number). */
-export function parseRials(v: FormDataEntryValue | null): bigint | null {
-  if (v == null) return null;
-  const s = latinDigits(String(v)).replace(/\s/g, "");
-  if (!/^\d+$/.test(s)) return null;
-  return BigInt(s);
-}
-
 /** A year as written, without a thousands separator: ۱۴۰۴ / 1404. */
 export function year(t: T, y: number): string {
   return new Intl.NumberFormat(t.locale, { useGrouping: false }).format(y);
 }
 
-/** "First half 1404" / "نیمه اول ۱۴۰۴". */
-export function periodLabel(t: T, y: number, half: number): string {
-  return t(half === 1 ? "First half {year}" : "Second half {year}", { year: year(t, y) });
+const MONTH_NAMES = Object.values({
+  FARVARDIN: "Farvardin",
+  ORDIBEHESHT: "Ordibehesht",
+  KHORDAD: "Khordad",
+  TIR: "Tir",
+  MORDAD: "Mordad",
+  SHAHRIVAR: "Shahrivar",
+  MEHR: "Mehr",
+  ABAN: "Aban",
+  AZAR: "Azar",
+  DEY: "Dey",
+  BAHMAN: "Bahman",
+  ESFAND: "Esfand",
+});
+const SEASONS = Object.values({
+  SPRING: "Spring",
+  SUMMER: "Summer",
+  AUTUMN: "Autumn",
+  WINTER: "Winter",
+});
+
+type Freq = "YEARLY" | "HALF" | "QUARTER" | "MONTH";
+
+/** The part of the year a period covers: "First half", "Summer", "Mehr"; empty for a yearly one. */
+export function periodPart(t: T, freq: Freq, index: number): string {
+  if (freq === "HALF") return t(index === 1 ? "First half" : "Second half");
+  if (freq === "QUARTER") return t(SEASONS[index - 1]);
+  if (freq === "MONTH") return t(MONTH_NAMES[index - 1]);
+  return "";
 }
 
-/** A short two-line label for chart axes: "1404" over "1st half". */
-export function periodShort(t: T, y: number, half: number): string {
-  return `${year(t, y)}\n${t(half === 1 ? "1st half" : "2nd half")}`;
+/** "First half 1404", "Summer 1404", "Mehr 1404" or "1404". */
+export function periodLabel(t: T, p: { year: number; frequency: Freq; index: number }): string {
+  const part = periodPart(t, p.frequency, p.index);
+  return part ? `${part} ${year(t, p.year)}` : year(t, p.year);
+}
+
+/** A short two-line label for chart axes: "1404" over "First half". */
+export function periodShort(t: T, p: { year: number; frequency: Freq; index: number }): string {
+  const part = periodPart(t, p.frequency, p.index);
+  return part ? `${year(t, p.year)}\n${part}` : year(t, p.year);
+}
+
+/** "45 of 60 (75 %)". */
+export function pointsOf(t: T, points: number | null | undefined, max: number | null | undefined, percent: number | null | undefined): string {
+  if (points == null || max == null) return "";
+  const base = t("{points} of {max}", { points: num(t, points), max: num(t, max) });
+  return percent == null ? base : `${base} (${pct(t, percent)})`;
+}
+
+export function frequencyName(t: T, f: Freq): string {
+  return { YEARLY: t("Once a year"), HALF: t("Every 6 months"), QUARTER: t("Every 3 months"), MONTH: t("Every month") }[f];
+}
+
+export function modeName(t: T, m: "OWN" | "STANDARD"): string {
+  return m === "OWN" ? t("Mode A: own factors") : t("Mode B: standard factors");
 }

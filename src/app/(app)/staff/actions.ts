@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { canManage, requireUser } from "@/lib/auth";
 import { parseDate, latinDigits } from "@/lib/dates";
 import { msg } from "@/lib/i18n/message";
+import { syncSheets } from "@/lib/evaluations";
 
 const back = (kind: "error" | "notice", key: string, vars?: Record<string, string | number>) =>
   redirect(`/staff?${kind}=${encodeURIComponent(msg(key, vars))}`);
@@ -32,6 +33,23 @@ async function createsLoop(orgId: string, employeeId: string, managerId: string 
   return false;
 }
 
+const EDUCATION = ["DIPLOMA", "ASSOCIATE", "BACHELOR", "MASTER", "DOCTORATE"] as const;
+type Education = (typeof EDUCATION)[number];
+
+/** Iranian national ID: 10 digits with a check digit. */
+function validNationalId(id: string) {
+  if (!/^\d{10}$/.test(id) || /^(\d)\1{9}$/.test(id)) return false;
+  const sum = [...id.slice(0, 9)].reduce((s, d, i) => s + Number(d) * (10 - i), 0) % 11;
+  const check = Number(id[9]);
+  return sum < 2 ? check === sum : check === 11 - sum;
+}
+
+/** Refuses to go over the active staff the company's plan allows. */
+async function checkLimit(orgId: string, allowed: number, adding: number) {
+  const active = await db.employee.count({ where: { organizationId: orgId, active: true } });
+  if (active + adding > allowed) fail("Your plan allows {max} active staff. Contact the system administrator to raise it.", { max: allowed });
+}
+
 export async function saveEmployee(form: FormData) {
   const user = await manager();
   const orgId = user.org.id;
@@ -40,36 +58,106 @@ export async function saveEmployee(form: FormData) {
   const lastName = text(form, "lastName");
   if (!firstName || !lastName) fail("Enter the first and last name.");
   const code = latinDigits(text(form, "code")) || null;
+  const email = text(form, "email").toLowerCase();
+  const jobTitle = text(form, "jobTitle");
+  const departmentId = text(form, "departmentId") || null;
   const startRaw = text(form, "startDate");
   const startDate = parseDate(startRaw);
-  if (startRaw && !startDate) fail("The start date {date} isn't a valid date.", { date: startRaw });
-  const departmentId = text(form, "departmentId") || null;
+  if (!code || !email || !jobTitle || !departmentId || !startRaw) fail("Fill in every field marked with a star.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail("{email} isn't a valid email address.", { email });
+  if (!startDate) fail("The start date {date} isn't a valid date.", { date: startRaw });
+  const birthRaw = text(form, "birthDate");
+  const birthDate = parseDate(birthRaw);
+  if (birthRaw && !birthDate) fail("The date of birth {date} isn't a valid date.", { date: birthRaw });
+  const nationalId = latinDigits(text(form, "nationalId")) || null;
+  if (nationalId && !validNationalId(nationalId)) fail("The national ID {id} isn't valid.", { id: nationalId });
+  const experienceRaw = latinDigits(text(form, "priorExperience"));
+  const priorExperience = experienceRaw ? Number(experienceRaw) : null;
+  if (priorExperience != null && (!Number.isInteger(priorExperience) || priorExperience < 0))
+    fail("Prior experience is a whole number of years, 0 or more.");
+  const educationRaw = text(form, "education");
+  const education = (EDUCATION as readonly string[]).includes(educationRaw) ? (educationRaw as Education) : null;
+  const marriedRaw = text(form, "married");
   const managerId = text(form, "managerId") || null;
   if (departmentId && !(await db.department.findFirst({ where: { id: departmentId, organizationId: orgId } }))) fail("Department not found.");
   if (managerId && !(await db.employee.findFirst({ where: { id: managerId, organizationId: orgId } }))) fail("Supervisor not found.");
   if (id && (await createsLoop(orgId, id, managerId))) fail("A person can't be their own supervisor, directly or through others.");
-  if (code) {
-    const same = await db.employee.findFirst({ where: { organizationId: orgId, code, NOT: id ? { id } : undefined } });
-    if (same) fail("Personnel number {code} is already used by {name}.", { code, name: `${same.firstName} ${same.lastName}` });
+  const same = await db.employee.findFirst({ where: { organizationId: orgId, code, NOT: id ? { id } : undefined } });
+  if (same) fail("Personnel number {code} is already used by {name}.", { code: code!, name: `${same.firstName} ${same.lastName}` });
+  if (nationalId) {
+    const twin = await db.employee.findFirst({ where: { organizationId: orgId, nationalId, NOT: id ? { id } : undefined } });
+    if (twin) fail("National ID {id} is already used by {name}.", { id: nationalId, name: `${twin.firstName} ${twin.lastName}` });
   }
+  const active = id ? !!form.get("active") : true;
   const data = {
     code,
     firstName,
     lastName,
-    jobTitle: text(form, "jobTitle") || null,
+    fatherName: text(form, "fatherName") || null,
+    nationalId,
+    idCardNo: latinDigits(text(form, "idCardNo")) || null,
+    birthDate,
+    married: marriedRaw === "yes" ? true : marriedRaw === "no" ? false : null,
+    phone: latinDigits(text(form, "phone")) || null,
+    email,
+    address: text(form, "address") || null,
+    jobTitle,
     departmentId,
     managerId,
     startDate,
     fullTime: !!form.get("fullTime"),
-    active: id ? !!form.get("active") : true,
+    education,
+    fieldOfStudy: text(form, "fieldOfStudy") || null,
+    priorExperience,
+    active,
   };
   if (id) {
     const e = await db.employee.findFirst({ where: { id, organizationId: orgId } });
     if (!e) fail("Person not found.");
-    await db.employee.update({ where: { id }, data });
-  } else await db.employee.create({ data: { ...data, organizationId: orgId } });
+    if (active && !e!.active) await checkLimit(orgId, user.org.allowedStaff, 1);
+    await db.$transaction(async (tx) => {
+      await tx.employee.update({ where: { id }, data });
+      await syncSheets(tx, orgId, [id]);
+    });
+  } else {
+    await checkLimit(orgId, user.org.allowedStaff, 1);
+    await db.employee.create({ data: { ...data, organizationId: orgId } });
+  }
   revalidatePath("/staff");
   done("{name} saved.", { name: `${firstName} ${lastName}` });
+}
+
+/**
+ * Makes one person the second or third scorer of all active staff or of one department. If some already
+ * have another scorer in that place, nothing changes until the replacement is confirmed.
+ */
+export async function assignScorer(form: FormData) {
+  const user = await manager();
+  const orgId = user.org.id;
+  const scorerId = text(form, "scorerId");
+  const slot = text(form, "slot") === "3" ? 3 : 2;
+  const departmentId = text(form, "scope") === "department" ? text(form, "departmentId") : "";
+  if (text(form, "scope") === "department" && !departmentId) fail("Choose the department.");
+  const scorer = await db.employee.findFirst({ where: { id: scorerId, organizationId: orgId, active: true } });
+  if (!scorer) fail("Choose the scorer.");
+  if (departmentId && !(await db.department.findFirst({ where: { id: departmentId, organizationId: orgId } }))) fail("Department not found.");
+  const field = slot === 2 ? "scorer2Id" : "scorer3Id";
+  const where = { organizationId: orgId, active: true, NOT: { id: scorerId }, ...(departmentId ? { departmentId } : {}) };
+  const conflicts = await db.employee.count({ where: { ...where, [field]: { not: null }, NOT: [{ id: scorerId }, { [field]: scorerId }] } });
+  if (conflicts && !form.get("confirm")) {
+    const q = new URLSearchParams({ replace: scorerId, slot: String(slot), ...(departmentId ? { dept: departmentId } : {}) });
+    redirect(`/staff?${q}`);
+  }
+  const n = await db.$transaction(async (tx) => {
+    const r = await tx.employee.updateMany({ where, data: { [field]: scorerId } });
+    await syncSheets(tx, orgId);
+    return r.count;
+  });
+  revalidatePath("/staff");
+  done(slot === 2 ? "{name} is now the second scorer of {n} people." : "{name} is now the third scorer of {n} people.", {
+    name: `${scorer!.firstName} ${scorer!.lastName}`,
+    n,
+  });
 }
 
 export async function deleteEmployee(form: FormData) {
@@ -77,12 +165,12 @@ export async function deleteEmployee(form: FormData) {
   const id = text(form, "id");
   const e = await db.employee.findFirst({
     where: { id, organizationId: user.org.id },
-    include: { _count: { select: { evaluations: true, salaries: true } } },
+    include: { _count: { select: { evaluations: true, sheets: true } } },
   });
   if (!e) fail("Person not found.");
-  // Scored or paid people stay on record; they're marked as left instead.
-  if (e!._count.evaluations || e!._count.salaries)
-    fail("{name} has scores or salaries on record. Untick Active instead of deleting.", { name: `${e!.firstName} ${e!.lastName}` });
+  // Scored people and scorers stay on record; they're marked as left instead.
+  if (e!._count.evaluations || e!._count.sheets)
+    fail("{name} has scores on record. Untick Active instead of deleting.", { name: `${e!.firstName} ${e!.lastName}` });
   await db.employee.delete({ where: { id } });
   revalidatePath("/staff");
   done("{name} deleted.", { name: `${e!.firstName} ${e!.lastName}` });
@@ -113,9 +201,24 @@ export async function deleteDepartment(form: FormData) {
 
 /**
  * Imports staff from an Excel sheet: personnel no., first name, last name, job title, department,
- * supervisor's personnel no., start date (Jalali or Gregorian), full-time (yes/no). People are matched
- * by personnel number: existing ones are updated, new ones added; departments are created as needed.
+ * supervisor's personnel no., start date (Jalali or Gregorian), full-time (yes/no), then father's name,
+ * national ID, ID card no., date of birth, married (yes/no), phone, email, home address, education level,
+ * field of study, prior experience. People are matched by personnel number: existing ones are updated,
+ * new ones added; departments are created as needed.
  */
+const NO = ["no", "n", "0", "خیر", "نه", "پاره‌وقت", "پاره وقت", "false", "مجرد", "single"];
+
+/** Education as written in a sheet, in English or Persian. */
+function educationOf(v: string): Education | null {
+  const s = v.toLowerCase();
+  if (!s) return null;
+  if (/دکتر|doct|phd/.test(s)) return "DOCTORATE";
+  if (/ارشد|master/.test(s)) return "MASTER";
+  if (/کارشناسی|لیسانس|bachel/.test(s)) return "BACHELOR";
+  if (/کاردانی|فوق دیپلم|associate/.test(s)) return "ASSOCIATE";
+  return "DIPLOMA";
+}
+
 export async function importStaff(form: FormData) {
   const user = await manager();
   const orgId = user.org.id;
@@ -138,7 +241,29 @@ export async function importStaff(form: FormData) {
     if (cell(r, 6) && !startDate) errors.push(msg("Row {row}: the start date {date} isn't valid.", { row: i + 2, date: cell(r, 6) }));
     if (!cell(r, 1) || !cell(r, 2)) errors.push(msg("Row {row}: first and last name are needed.", { row: i + 2 }));
     const ft = cell(r, 7).toLowerCase();
+    const date = (i: number) => {
+      const v = r[i];
+      return v instanceof Date ? new Date(Date.UTC(v.getFullYear(), v.getMonth(), v.getDate())) : parseDate(cell(r, i));
+    };
+    const birthDate = date(11);
+    if (cell(r, 11) && !birthDate) errors.push(msg("Row {row}: the date of birth {date} isn't valid.", { row: i + 2, date: cell(r, 11) }));
+    const email = cell(r, 14).toLowerCase();
+    if (!cell(r, 0) || !email || !cell(r, 3) || !String(r[4] ?? "").trim() || !startDate)
+      errors.push(msg("Row {row}: personnel no., job title, department, start date and email are needed.", { row: i + 2 }));
+    const yes = (v: string) => (v ? !NO.includes(v.toLowerCase()) : null);
+    const exp = cell(r, 18);
     return {
+      fatherName: String(r[8] ?? "").trim() || null,
+      nationalId: cell(r, 9) || null,
+      idCardNo: cell(r, 10) || null,
+      birthDate,
+      married: yes(cell(r, 12)),
+      phone: cell(r, 13) || null,
+      email,
+      address: String(r[15] ?? "").trim() || null,
+      education: educationOf(cell(r, 16)),
+      fieldOfStudy: String(r[17] ?? "").trim() || null,
+      priorExperience: exp && Number.isInteger(Number(exp)) ? Number(exp) : null,
       code: cell(r, 0) || null,
       firstName: String(r[1] ?? "").trim(),
       lastName: String(r[2] ?? "").trim(),
@@ -146,10 +271,17 @@ export async function importStaff(form: FormData) {
       department: String(r[4] ?? "").trim(),
       managerCode: cell(r, 5) || null,
       startDate,
-      fullTime: !["no", "n", "0", "خیر", "نه", "پاره‌وقت", "پاره وقت", "false"].includes(ft),
+      fullTime: !NO.includes(ft),
     };
   });
   if (errors.length) redirect(`/staff?error=${encodeURIComponent(errors[0])}`);
+
+  const known = new Set(
+    (await db.employee.findMany({ where: { organizationId: orgId, code: { in: parsed.map((p) => p.code!).filter(Boolean) } }, select: { code: true } })).map(
+      (e) => e.code,
+    ),
+  );
+  await checkLimit(orgId, user.org.allowedStaff, parsed.filter((p) => !p.code || !known.has(p.code)).length);
 
   let added = 0;
   let updated = 0;
@@ -166,18 +298,13 @@ export async function importStaff(form: FormData) {
     }
     const byCode = new Map<string, string>();
     for (const p of parsed) {
-      const data = {
-        firstName: p.firstName,
-        lastName: p.lastName,
-        jobTitle: p.jobTitle,
-        departmentId: p.department ? deptIds.get(p.department)! : null,
-        startDate: p.startDate,
-        fullTime: p.fullTime,
-      };
+      const { department, managerCode, code, ...fields } = p;
+      void managerCode;
+      const data = { ...fields, departmentId: department ? deptIds.get(department)! : null };
       const existing = p.code ? await tx.employee.findFirst({ where: { organizationId: orgId, code: p.code } }) : null;
       const e = existing
         ? await tx.employee.update({ where: { id: existing.id }, data })
-        : await tx.employee.create({ data: { ...data, organizationId: orgId, code: p.code } });
+        : await tx.employee.create({ data: { ...data, organizationId: orgId, code } });
       if (existing) updated++;
       else added++;
       if (p.code) byCode.set(p.code, e.id);
@@ -189,6 +316,7 @@ export async function importStaff(form: FormData) {
         byCode.get(p.managerCode) ?? (await tx.employee.findFirst({ where: { organizationId: orgId, code: p.managerCode } }))?.id;
       if (managerId && managerId !== byCode.get(p.code)) await tx.employee.update({ where: { id: byCode.get(p.code)! }, data: { managerId } });
     }
+    await syncSheets(tx, orgId);
   }, { timeout: 60_000 });
   revalidatePath("/staff");
   done("Import done: {added} added, {updated} updated.", { added, updated });

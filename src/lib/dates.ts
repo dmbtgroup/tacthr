@@ -71,22 +71,41 @@ export function jalaliYear(d: Date) {
   return dateToJalali(d).jy;
 }
 
-/** First and last day of a half-year: 1 = Farvardin–Shahrivar, 2 = Mehr–Esfand. */
-export function halfRange(year: number, half: 1 | 2) {
-  if (half === 1) return { start: jalaliToDate(year, 1, 1), end: jalaliToDate(year, 6, 31) };
-  return { start: jalaliToDate(year, 7, 1), end: jalaliToDate(year, 12, jalaaliMonthLength(year, 12)) };
+export type Freq = "YEARLY" | "HALF" | "QUARTER" | "MONTH";
+
+/** How many months one period lasts, and how many periods a year has. */
+export const MONTHS: Record<Freq, number> = { YEARLY: 12, HALF: 6, QUARTER: 3, MONTH: 1 };
+export const PER_YEAR: Record<Freq, number> = { YEARLY: 1, HALF: 2, QUARTER: 4, MONTH: 12 };
+
+/** First and last day of a period of the Persian year: index 1 is the first half, season or month. */
+export function periodRange(year: number, freq: Freq, index: number) {
+  const m = MONTHS[freq];
+  const first = (index - 1) * m + 1;
+  const last = first + m - 1;
+  return { start: jalaliToDate(year, first, 1), end: jalaliToDate(year, last, jalaaliMonthLength(year, last)) };
 }
 
-/** Evaluations are due 20 days after the half ends (HR-WI-01 section 5). */
-export function evaluationDeadline(year: number, half: 1 | 2) {
-  const d = new Date(halfRange(year, half).end);
-  d.setUTCDate(d.getUTCDate() + 20);
+/** Days after the end of a period that scoring stays open, and that HR is told before the end. */
+export function graceDays(freq: Freq) {
+  return freq === "MONTH" ? 10 : 20;
+}
+
+/** The last day for scoring: 20 days after the period ends (10 for monthly evaluation). */
+export function periodDeadline(end: Date, freq: Freq) {
+  const d = new Date(end);
+  d.setUTCDate(d.getUTCDate() + graceDays(freq));
   return d;
 }
 
-/** Salaries are set by 31 Farvardin (salary instruction section 5). */
-export function salaryDeadline(year: number) {
-  return jalaliToDate(year, 1, 31);
+/** The period a date falls in. */
+export function periodOf(d: Date, freq: Freq) {
+  const j = dateToJalali(d);
+  return { year: j.jy, index: Math.floor((j.jm - 1) / MONTHS[freq]) + 1 };
+}
+
+/** The period before. */
+export function previousPeriod(year: number, freq: Freq, index: number) {
+  return index > 1 ? { year, index: index - 1 } : { year: year - 1, index: PER_YEAR[freq] };
 }
 
 /** Today at UTC midnight. */

@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { canScore, requireUser } from "@/lib/auth";
+import { canManage, canScore, requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
-import { periodLabel } from "@/lib/format";
-import { factorsFor, mayBoardApprove, mayManagerApprove, mayScore, maySee } from "@/lib/evaluations";
+import { formatDate } from "@/lib/dates";
+import { factorText } from "@/lib/defaults";
+import { num, pct, periodLabel, pointsOf } from "@/lib/format";
+import { finalizeDue, maySee } from "@/lib/evaluations";
 import { Flash } from "@/components/Flash";
-import { StatusBadge } from "@/components/Score";
-import { boardApprove, managerApprove, sendBack } from "../../actions";
+import { ScorePct, StatusBadge } from "@/components/Score";
 import { ScoreForm } from "./ScoreForm";
 
 export default async function ScorePage({
@@ -20,37 +21,33 @@ export default async function ScorePage({
   const user = await requireUser(canScore);
   const t = await getT();
   const { periodId, employeeId } = await params;
+  if (employeeId === user.employeeId) redirect("/me");
+  await finalizeDue(user.org.id);
   const ev = await db.evaluation.findFirst({
     where: { periodId, employeeId, period: { organizationId: user.org.id } },
     include: {
-      scores: true,
+      sheets: { include: { scores: true, scorer: { select: { firstName: true, lastName: true } } }, orderBy: { slot: "asc" } },
       period: { include: { indicators: { orderBy: { position: "asc" } } } },
-      employee: { include: { department: true, manager: { select: { firstName: true, lastName: true, managerId: true } } } },
+      employee: { include: { department: true, manager: { select: { firstName: true, lastName: true } } } },
     },
   });
   if (!ev) notFound();
-  if (!(await maySee(user, employeeId)) || employeeId === user.employeeId) redirect(`/evaluations/${periodId}`);
+  const mySheet = user.employeeId ? ev.sheets.find((s) => s.scorerId === user.employeeId) : undefined;
+  if (!mySheet && !(await maySee(user, employeeId))) redirect(`/evaluations/${periodId}`);
 
   const p = ev.employee;
-  const editable = !ev.period.closed && ev.status === "DRAFT" && mayScore(user, p);
-  const { shared, own } = factorsFor(ev.period.indicators, ev.period.method, p.departmentId);
-  const open = !ev.period.closed;
-  const canManager = open && ev.status === "SUBMITTED" && mayManagerApprove(user, p);
-  const canBoard = open && ev.status === "MANAGER_APPROVED" && mayBoardApprove(user, p);
-  const canSendBack = open && (canManager || (ev.status !== "DRAFT" && user.role === "CEO") || (ev.status === "SUBMITTED" && mayScore(user, p)));
-
-  const steps = [
-    ev.scoredByName && t("Scored by {name}", { name: ev.scoredByName }),
-    ev.managerApprovedByName && t("Approved by {name} (manager)", { name: ev.managerApprovedByName }),
-    ev.approvedByName && t("Approved by {name} (board)", { name: ev.approvedByName }),
-  ].filter(Boolean);
+  const factors = ev.period.indicators
+    .filter((f) => f.weight > 0)
+    .map((f) => ({ id: f.id, kind: f.kind, weight: f.weight, ...factorText(t.lang, f) }));
+  const slotName = (slot: number) => (slot === 1 ? t("Supervisor") : slot === 2 ? t("Second scorer") : t("Third scorer"));
+  const done = ev.sheets.filter((s) => s.completedAt);
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-start gap-3">
         <div className="me-auto">
           <Link href={`/evaluations/${periodId}`} className="text-sm text-slate-500 hover:text-brand-700">
-            <span className="inline-block rtl:rotate-180" aria-hidden>←</span> {periodLabel(t, ev.period.year, ev.period.half)}
+            <span className="inline-block rtl:rotate-180" aria-hidden>←</span> {periodLabel(t, ev.period)}
           </Link>
           <h1 className="text-2xl font-semibold">
             <Link href={`/people/${p.id}`} className="hover:text-brand-700">{p.firstName} {p.lastName}</Link>
@@ -62,50 +59,127 @@ export default async function ScorePage({
           </p>
         </div>
         <div className="flex flex-col items-end gap-1">
-          <StatusBadge t={t} status={ev.status} />
-          {steps.map((s) => (
-            <p key={s as string} className="text-xs text-slate-500">{s}</p>
-          ))}
+          <StatusBadge t={t} final={ev.final} done={done.length} total={ev.sheets.length} />
+          <p className="text-xs text-slate-500">{t("Deadline: {date}", { date: formatDate(ev.period.deadline, t.locale) })}</p>
         </div>
       </div>
       <Flash {...await searchParams} />
 
-      {(canManager || canBoard || canSendBack) && (
-        <div className="card flex flex-wrap items-center gap-2">
-          {canManager && (
-            <form action={managerApprove}>
-              <input type="hidden" name="evaluationId" value={ev.id} />
-              <button className="btn-success" type="submit">{t("Approve")}</button>
-            </form>
+      {mySheet ? (
+        <>
+          {mySheet.completedAt && (
+            <p className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+              {t("You completed your scoring on {date}.", { date: formatDate(mySheet.completedAt, t.locale) })}
+            </p>
           )}
-          {canBoard && (
-            <form action={boardApprove}>
-              <input type="hidden" name="evaluationId" value={ev.id} />
-              <button className="btn-success" type="submit">{t("Approve (board)")}</button>
-            </form>
-          )}
-          {canSendBack && (
-            <form action={sendBack}>
-              <input type="hidden" name="evaluationId" value={ev.id} />
-              <button className="btn-secondary" type="submit">{t("Send back for changes")}</button>
-            </form>
-          )}
-        </div>
-      )}
+          <ScoreForm
+            sheetId={mySheet.id}
+            efficiencyShare={ev.period.efficiencyShare}
+            factors={factors}
+            initial={Object.fromEntries(mySheet.scores.map((s) => [s.indicatorId, s.score]))}
+            notes={mySheet.notes}
+            editable={!mySheet.completedAt && !ev.final && !ev.period.closed}
+          />
+        </>
+      ) : (
+        <>
+          <section className="card grid gap-4 sm:grid-cols-3">
+            <div>
+              <p className="text-sm text-slate-500">{t("Efficiency")}</p>
+              <p className="text-xl font-semibold">{pointsOf(t, ev.efficiencyPoints, ev.efficiencyMax, ev.efficiency) || "—"}</p>
+            </div>
+            <div>
+              <p className="text-sm text-slate-500">{t("Effectiveness")}</p>
+              <p className="text-xl font-semibold">{pointsOf(t, ev.effectivenessPoints, ev.effectivenessMax, ev.effectiveness) || "—"}</p>
+            </div>
+            <div>
+              <p className="text-sm text-slate-500">
+                {t("Total ({a} / {b})", { a: num(t, ev.period.efficiencyShare), b: num(t, 100 - ev.period.efficiencyShare) })}
+              </p>
+              <p className="text-xl"><ScorePct t={t} value={ev.total} /></p>
+            </div>
+          </section>
 
-      <ScoreForm
-        evaluationId={ev.id}
-        method={ev.period.method}
-        efficiencyShare={ev.period.efficiencyShare}
-        shared={shared.map((f) => ({ id: f.id, name: f.name, description: f.description, weight: f.weight }))}
-        own={own.map((f) => ({ id: f.id, name: f.name, description: f.description, weight: f.weight }))}
-        ownTitle={t("Effectiveness factors: {department}", { department: p.department?.name ?? "" })}
-        initial={Object.fromEntries(ev.scores.map((s) => [s.indicatorId, s.score]))}
-        band={ev.effectivenessBand}
-        effScore={ev.effectivenessScore}
-        notes={ev.notes}
-        editable={editable}
-      />
+          <section className="card space-y-2 p-0">
+            <h2 className="px-4 pt-4 font-semibold">{t("Scorers")}</h2>
+            <table className="table table-stack">
+              <thead>
+                <tr>
+                  <th className="ps-4">{t("Scorer")}</th>
+                  <th>{t("As")}</th>
+                  <th>{t("Completed")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ev.sheets.map((s) => (
+                  <tr key={s.id}>
+                    <td data-label={t("Scorer")} className="ps-4">{s.scorer.firstName} {s.scorer.lastName}</td>
+                    <td data-label={t("As")}>{slotName(s.slot)}</td>
+                    <td data-label={t("Completed")}>
+                      {s.completedAt ? formatDate(s.completedAt, t.locale) : <span className="text-slate-400">{t("Not yet")}</span>}
+                    </td>
+                  </tr>
+                ))}
+                {ev.sheets.length === 0 && (
+                  <tr>
+                    <td colSpan={3} className="ps-4 text-slate-500">{t("This person has no supervisor or scorer.")}</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </section>
+
+          {canManage(user) && done.length > 0 && (
+            <section className="card overflow-x-auto p-0">
+              <h2 className="px-4 pt-4 font-semibold">{t("Scores by scorer")}</h2>
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th className="ps-4">{t("Factor")}</th>
+                    <th className="text-center">{t("Weight")}</th>
+                    {done.map((s) => (
+                      <th key={s.id} className="text-center">{s.scorer.firstName} {s.scorer.lastName}</th>
+                    ))}
+                    <th className="text-center">{t("Average")}</th>
+                    <th className="pe-4 text-end">{t("Points")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {factors.map((f) => {
+                    const given = done.map((s) => s.scores.find((x) => x.indicatorId === f.id)?.score ?? null);
+                    const valid = given.filter((v): v is number => v != null);
+                    const avg = valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : null;
+                    return (
+                      <tr key={f.id}>
+                        <td className="ps-4">{f.name}</td>
+                        <td className="text-center">{num(t, f.weight)}</td>
+                        {given.map((g, i) => (
+                          <td key={i} className="text-center">{g == null ? "—" : num(t, g)}</td>
+                        ))}
+                        <td className="text-center">{avg == null ? "—" : num(t, avg)}</td>
+                        <td className="whitespace-nowrap pe-4 text-end">
+                          {avg == null ? "—" : `${t("{points} of {max}", { points: num(t, (f.weight * avg) / 5), max: num(t, f.weight) })} (${pct(t, avg * 20)})`}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              {done.some((s) => s.notes) && (
+                <div className="space-y-1 px-4 pb-4 text-sm">
+                  {done
+                    .filter((s) => s.notes)
+                    .map((s) => (
+                      <p key={s.id}>
+                        <span className="font-medium">{s.scorer.firstName} {s.scorer.lastName}:</span> {s.notes}
+                      </p>
+                    ))}
+                </div>
+              )}
+            </section>
+          )}
+        </>
+      )}
     </div>
   );
 }

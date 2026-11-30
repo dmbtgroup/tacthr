@@ -2,77 +2,119 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { canManage, canScore, requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
-import { dateToJalali, formatDate, halfRange, today } from "@/lib/dates";
+import { dateToJalali, formatDate, today } from "@/lib/dates";
 import { num, periodLabel } from "@/lib/format";
-import { teamOf } from "@/lib/evaluations";
+import { finalizeDue, periodChoices, scoredBy, teamOf } from "@/lib/evaluations";
 import { Flash } from "@/components/Flash";
 import { Modal } from "@/components/Modal";
-import { openHalf } from "./actions";
+import { openPeriodAction } from "./actions";
 
-/** The half-years, newest first, with how far each has got. */
+/** The scoring waiting for the user, then the periods, newest first, with how far each has got. */
 export default async function EvaluationsPage({ searchParams }: { searchParams: Promise<{ error?: string; notice?: string }> }) {
   const user = await requireUser(canScore);
   const t = await getT();
   const manage = canManage(user);
-  const team = manage ? null : await teamOf(user.org.id, user.employeeId);
-  const periods = await db.period.findMany({
-    where: { organizationId: user.org.id },
-    orderBy: [{ year: "desc" }, { half: "desc" }],
-    include: { evaluations: { select: { status: true, employeeId: true } } },
-  });
+  await finalizeDue(user.org.id);
+  const visible = manage
+    ? null
+    : new Set([...(await teamOf(user.org.id, user.employeeId)), ...(await scoredBy(user.org.id, user.employeeId))]);
+  const [periods, mySheets] = await Promise.all([
+    db.period.findMany({
+      where: { organizationId: user.org.id },
+      orderBy: [{ end: "desc" }],
+      include: { evaluations: { select: { final: true, employeeId: true } } },
+    }),
+    user.employeeId
+      ? db.scoreSheet.findMany({
+          where: { scorerId: user.employeeId, completedAt: null, evaluation: { final: false, period: { closed: false, organizationId: user.org.id } } },
+          include: { evaluation: { include: { employee: true, period: true } } },
+          orderBy: { evaluation: { period: { deadline: "asc" } } },
+        })
+      : [],
+  ]);
 
-  // Half-years that have started and aren't open yet: this year's and last year's.
-  const now = today();
-  const y = dateToJalali(now).jy;
-  const open = new Set(periods.map((p) => `${p.year}-${p.half}`));
-  const choices = [y, y - 1]
-    .flatMap((yy) => [2, 1].map((h) => ({ year: yy, half: h })))
-    .filter((c) => halfRange(c.year, c.half as 1 | 2).start <= now && !open.has(`${c.year}-${c.half}`));
+  const opened = new Set(periods.map((p) => `${p.year}-${p.frequency}-${p.index}`));
+  const choices = manage ? periodChoices(user.org.frequency, dateToJalali(today()).jy, opened) : [];
+  const shownPeriods = manage ? periods : periods.filter((p) => p.evaluations.some((e) => visible!.has(e.employeeId)));
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="me-auto text-2xl font-semibold">{t("Evaluations")}</h1>
         {manage && choices.length > 0 && (
-          <Modal buttonLabel={`+ ${t("Open a half-year")}`} title={t("Open a half-year")}>
-            <form action={openHalf} className="space-y-3">
+          <Modal buttonLabel={`+ ${t("Open a period")}`} title={t("Open a period")}>
+            <form action={openPeriodAction} className="space-y-3">
               <div>
-                <label className="label">{t("Half-year")}</label>
+                <label className="label">{t("Evaluation period")}</label>
                 <select className="input" name="period">
                   {choices.map((c) => (
-                    <option key={`${c.year}-${c.half}`} value={`${c.year}-${c.half}`}>{periodLabel(t, c.year, c.half)}</option>
+                    <option key={`${c.year}-${c.index}`} value={`${c.year}-${c.index}`}>
+                      {periodLabel(t, { year: c.year, frequency: user.org.frequency, index: c.index })}
+                    </option>
                   ))}
                 </select>
               </div>
-              <button className="btn-primary" type="submit">{t("Open")}</button>
+              <div className="flex justify-end">
+                <button className="btn-primary" type="submit">{t("Open")}</button>
+              </div>
             </form>
           </Modal>
         )}
       </div>
       <Flash {...await searchParams} />
+
+      {mySheets.length > 0 && (
+        <section className="card space-y-2 p-0">
+          <h2 className="px-4 pt-4 font-semibold">{t("Waiting for your scoring")}</h2>
+          <table className="table table-stack">
+            <thead>
+              <tr>
+                <th className="ps-4">{t("Name")}</th>
+                <th>{t("Evaluation period")}</th>
+                <th>{t("Deadline")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {mySheets.map((s) => {
+                const ev = s.evaluation;
+                const late = ev.period.deadline < today();
+                return (
+                  <tr key={s.id}>
+                    <td data-label={t("Name")} className="ps-4 font-medium">
+                      <Link className="text-brand-700 hover:underline" href={`/evaluations/${ev.periodId}/${ev.employeeId}`}>
+                        {ev.employee.firstName} {ev.employee.lastName}
+                      </Link>
+                    </td>
+                    <td data-label={t("Evaluation period")}>{periodLabel(t, ev.period)}</td>
+                    <td data-label={t("Deadline")} className={late ? "font-medium text-red-700" : ""}>{formatDate(ev.period.deadline, t.locale)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </section>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {periods.map((p) => {
-          const evs = team ? p.evaluations.filter((e) => team.has(e.employeeId)) : p.evaluations;
-          const approved = evs.filter((e) => e.status === "APPROVED").length;
-          const waiting = evs.filter((e) => e.status === "SUBMITTED" || e.status === "MANAGER_APPROVED").length;
-          const share = evs.length ? (approved / evs.length) * 100 : 0;
+        {shownPeriods.map((p) => {
+          const evs = visible ? p.evaluations.filter((e) => visible.has(e.employeeId)) : p.evaluations;
+          const final = evs.filter((e) => e.final).length;
+          const share = evs.length ? (final / evs.length) * 100 : 0;
           return (
             <Link key={p.id} href={`/evaluations/${p.id}`} className="card space-y-2 hover:shadow-md">
               <div className="flex items-center gap-2">
-                <h2 className="me-auto font-semibold">{periodLabel(t, p.year, p.half)}</h2>
+                <h2 className="me-auto font-semibold">{periodLabel(t, p)}</h2>
                 {p.closed && <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{t("Closed")}</span>}
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden>
                 <div className="h-full rounded-full bg-emerald-600" style={{ width: `${share}%` }} />
               </div>
-              <p className="text-sm text-slate-600">
-                {t("{approved} of {total} approved, {waiting} waiting", { approved: num(t, approved), total: num(t, evs.length), waiting: num(t, waiting) })}
-              </p>
-              <p className="text-xs text-slate-500">{t("Due {date}", { date: formatDate(p.deadline, t.locale) })}</p>
+              <p className="text-sm text-slate-600">{t("{final} of {total} results in", { final: num(t, final), total: num(t, evs.length) })}</p>
+              <p className="text-xs text-slate-500">{t("Deadline: {date}", { date: formatDate(p.deadline, t.locale) })}</p>
             </Link>
           );
         })}
-        {periods.length === 0 && <p className="text-slate-500">{t("No half-year has been opened yet.")}</p>}
+        {shownPeriods.length === 0 && <p className="text-slate-500">{t("No period has been opened yet.")}</p>}
       </div>
     </div>
   );

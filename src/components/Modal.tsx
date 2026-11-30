@@ -11,9 +11,10 @@ export function Modal({
   title,
   defaultOpen = false,
   wide = false,
+  noButton = false,
   children,
 }: {
-  buttonLabel: React.ReactNode;
+  buttonLabel?: React.ReactNode;
   /** The button's accessible name, when its label is an icon. */
   buttonAriaLabel?: string;
   buttonClassName?: string;
@@ -21,6 +22,8 @@ export function Modal({
   defaultOpen?: boolean;
   /** Room for a table, e.g. an import preview. */
   wide?: boolean;
+  /** Opened by the page (with defaultOpen), not by a button. */
+  noButton?: boolean;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -38,9 +41,11 @@ export function Modal({
 
   return (
     <>
-      <button type="button" className={buttonClassName} onClick={open} aria-label={buttonAriaLabel} title={buttonAriaLabel}>
-        {buttonLabel}
-      </button>
+      {!noButton && (
+        <button type="button" className={buttonClassName} onClick={open} aria-label={buttonAriaLabel} title={buttonAriaLabel}>
+          {buttonLabel}
+        </button>
+      )}
       <dialog
         ref={ref}
         tabIndex={-1}

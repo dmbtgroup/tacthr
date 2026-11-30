@@ -1,17 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { EvalStatus } from "@prisma/client";
 import { db } from "@/lib/db";
-import { canManage, canScore, isBoard, requireUser } from "@/lib/auth";
+import { canManage, canScore, requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import { formatDate, today } from "@/lib/dates";
-import { num, periodLabel } from "@/lib/format";
-import { teamOf } from "@/lib/evaluations";
+import { num, periodLabel, pointsOf } from "@/lib/format";
+import { finalizeDue, scoredBy, teamOf } from "@/lib/evaluations";
 import { Flash } from "@/components/Flash";
-import { ScorePct, StatusBadge, statusName } from "@/components/Score";
-import { addNewPeople, boardApproveAll, setClosed } from "../actions";
-
-const STATUSES: EvalStatus[] = ["DRAFT", "SUBMITTED", "MANAGER_APPROVED", "APPROVED"];
+import { ScorePct, StatusBadge } from "@/components/Score";
+import { addNewPeople, setClosed } from "../actions";
 
 export default async function PeriodPage({
   params,
@@ -24,27 +21,35 @@ export default async function PeriodPage({
   const t = await getT();
   const sp = await searchParams;
   const { periodId } = await params;
+  await finalizeDue(user.org.id);
   const period = await db.period.findFirst({
     where: { id: periodId, organizationId: user.org.id },
     include: {
       evaluations: {
-        include: { employee: { include: { department: true, manager: true } } },
+        include: { employee: { include: { department: true } }, sheets: { select: { completedAt: true } } },
         orderBy: [{ employee: { lastName: "asc" } }, { employee: { firstName: "asc" } }],
       },
     },
   });
   if (!period) notFound();
   const manage = canManage(user);
-  const team = manage ? null : await teamOf(user.org.id, user.employeeId);
-  const mine = team ? period.evaluations.filter((e) => team.has(e.employeeId)) : period.evaluations;
-  const shown = mine.filter((e) => (!sp.dept || e.employee.departmentId === sp.dept) && (!sp.status || e.status === sp.status));
+  const visible = manage
+    ? null
+    : new Set([...(await teamOf(user.org.id, user.employeeId)), ...(await scoredBy(user.org.id, user.employeeId))]);
+  const mine = visible ? period.evaluations.filter((e) => visible.has(e.employeeId)) : period.evaluations;
+  const shown = mine.filter(
+    (e) => (!sp.dept || e.employee.departmentId === sp.dept) && (!sp.status || (sp.status === "final" ? e.final : !e.final)),
+  );
   const departments = [...new Map(mine.filter((e) => e.employee.department).map((e) => [e.employee.department!.id, e.employee.department!])).values()].sort(
     (a, b) => a.name.localeCompare(b.name, "fa"),
   );
-  const count = (s: EvalStatus) => mine.filter((e) => e.status === s).length;
-  const late = !period.closed && period.deadline < today() && count("APPROVED") < mine.length;
-  const outOf = period.method === "CURRENT" ? 100 : 650;
-  const readyForBoard = isBoard(user) ? mine.filter((e) => e.status === "MANAGER_APPROVED" && e.employeeId !== user.employeeId).length : 0;
+  const finals = mine.filter((e) => e.final).length;
+  const late = !period.closed && period.deadline < today() && finals < mine.length;
+  const tiles = [
+    { id: "", label: t("Everyone"), n: mine.length },
+    { id: "scoring", label: t("Being scored"), n: mine.length - finals },
+    { id: "final", label: t("Final"), n: finals },
+  ];
 
   return (
     <div className="space-y-5">
@@ -53,18 +58,12 @@ export default async function PeriodPage({
           <Link href="/evaluations" className="text-sm text-slate-500 hover:text-brand-700">
             <span className="inline-block rtl:rotate-180" aria-hidden>←</span> {t("Evaluations")}
           </Link>
-          <h1 className="text-2xl font-semibold">{periodLabel(t, period.year, period.half)}</h1>
+          <h1 className="text-2xl font-semibold">{periodLabel(t, period)}</h1>
           <p className={`text-sm ${late ? "font-medium text-red-700" : "text-slate-500"}`}>
-            {late ? t("Was due {date}", { date: formatDate(period.deadline, t.locale) }) : t("Due {date}", { date: formatDate(period.deadline, t.locale) })}
+            {formatDate(period.start, t.locale)} – {formatDate(period.end, t.locale)} · {t("Deadline: {date}", { date: formatDate(period.deadline, t.locale) })}
             {period.closed && ` · ${t("Closed")}`}
           </p>
         </div>
-        {readyForBoard > 0 && !period.closed && (
-          <form action={boardApproveAll}>
-            <input type="hidden" name="periodId" value={period.id} />
-            <button className="btn-success" type="submit">{t("Approve all {n} waiting for board", { n: num(t, readyForBoard) })}</button>
-          </form>
-        )}
         {manage && !period.closed && (
           <form action={addNewPeople}>
             <input type="hidden" name="periodId" value={period.id} />
@@ -75,21 +74,21 @@ export default async function PeriodPage({
           <form action={setClosed}>
             <input type="hidden" name="periodId" value={period.id} />
             <input type="hidden" name="closed" value={period.closed ? "0" : "1"} />
-            <button className="btn-secondary" type="submit">{period.closed ? t("Reopen") : t("Close half-year")}</button>
+            <button className="btn-secondary" type="submit">{period.closed ? t("Reopen") : t("Close period")}</button>
           </form>
         )}
       </div>
       <Flash error={sp.error} notice={sp.notice} />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {STATUSES.map((s) => (
+      <div className="grid grid-cols-3 gap-3">
+        {tiles.map((s) => (
           <Link
-            key={s}
-            href={`?status=${sp.status === s ? "" : s}${sp.dept ? `&dept=${sp.dept}` : ""}`}
-            className={`card py-3 hover:shadow-md ${sp.status === s ? "ring-2 ring-brand-500" : ""}`}
+            key={s.id}
+            href={`?status=${s.id}${sp.dept ? `&dept=${sp.dept}` : ""}`}
+            className={`card py-3 hover:shadow-md ${(sp.status ?? "") === s.id ? "ring-2 ring-brand-500" : ""}`}
           >
-            <p className="text-xs text-slate-500">{statusName(t, s)}</p>
-            <p className="text-2xl font-semibold">{num(t, count(s))}</p>
+            <p className="text-xs text-slate-500">{s.label}</p>
+            <p className="text-2xl font-semibold">{num(t, s.n)}</p>
           </Link>
         ))}
       </div>
@@ -116,11 +115,9 @@ export default async function PeriodPage({
             <tr>
               <th className="ps-4">{t("Name")}</th>
               <th>{t("Department")}</th>
-              <th>{t("Supervisor")}</th>
               <th className="text-end">{t("Efficiency")}</th>
               <th className="text-end">{t("Effectiveness")}</th>
-              <th className="text-end">{t("Score (of {max})", { max: num(t, outOf) })}</th>
-              <th className="text-end">{t("Percent")}</th>
+              <th className="text-end">{t("Total score")}</th>
               <th>{t("Status")}</th>
             </tr>
           </thead>
@@ -133,17 +130,17 @@ export default async function PeriodPage({
                   </Link>
                 </td>
                 <td data-label={t("Department")}>{e.employee.department?.name}</td>
-                <td data-label={t("Supervisor")}>{e.employee.manager && `${e.employee.manager.firstName} ${e.employee.manager.lastName}`}</td>
-                <td data-label={t("Efficiency")} className="text-end">{num(t, e.efficiency)}</td>
-                <td data-label={t("Effectiveness")} className="text-end">{num(t, e.effectiveness)}</td>
-                <td data-label={t("Score (of {max})", { max: num(t, outOf) })} className="text-end">{num(t, e.total)}</td>
-                <td data-label={t("Percent")} className="text-end"><ScorePct t={t} value={e.percent} /></td>
-                <td data-label={t("Status")}><StatusBadge t={t} status={e.status} /></td>
+                <td data-label={t("Efficiency")} className="text-end">{pointsOf(t, e.efficiencyPoints, e.efficiencyMax, e.efficiency)}</td>
+                <td data-label={t("Effectiveness")} className="text-end">{pointsOf(t, e.effectivenessPoints, e.effectivenessMax, e.effectiveness)}</td>
+                <td data-label={t("Total score")} className="text-end"><ScorePct t={t} value={e.total} /></td>
+                <td data-label={t("Status")}>
+                  <StatusBadge t={t} final={e.final} done={e.sheets.filter((s) => s.completedAt).length} total={e.sheets.length} />
+                </td>
               </tr>
             ))}
             {shown.length === 0 && (
               <tr>
-                <td colSpan={8} className="ps-4 text-slate-500">{t("No one to show.")}</td>
+                <td colSpan={6} className="ps-4 text-slate-500">{t("No one to show.")}</td>
               </tr>
             )}
           </tbody>

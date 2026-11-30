@@ -2,29 +2,32 @@ import { db } from "@/lib/db";
 import { canManage, requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import type { T } from "@/lib/i18n";
-import { CURRENT_WEIGHT_TOTAL, DEPT_WEIGHT_TOTAL, MAX_WEIGHT_CURRENT, MAX_WEIGHT_DEPT } from "@/lib/calc";
-import { num } from "@/lib/format";
+import { MAX_WEIGHT_OWN, MAX_WEIGHT_STANDARD_EFFECTIVENESS, MAX_WEIGHT_STANDARD_EFFICIENCY } from "@/lib/calc";
+import { factorText } from "@/lib/defaults";
+import { modeName, num } from "@/lib/format";
 import { Flash } from "@/components/Flash";
 import { Modal } from "@/components/Modal";
 import { EditIcon } from "@/components/EditIcon";
 import { TrashIcon } from "@/components/TrashIcon";
-import { deleteFactor, resetFactors, saveFactor } from "./actions";
+import { SplitField } from "@/components/SplitField";
+import { deleteFactor, resetFactors, saveFactor, saveWeights } from "./actions";
 
-type F = { id: string; name: string; description: string | null; weight: number };
+type Kind = "EFFICIENCY" | "EFFECTIVENESS";
+type F = { id: string; name: string; description: string | null; weight: number; locked: boolean };
 
-function FactorForm({ t, f, departmentId, max }: { t: T; f?: F; departmentId?: string; max: number }) {
+function FactorForm({ t, f, kind }: { t: T; f?: F; kind: Kind }) {
   return (
     <form action={saveFactor} className="space-y-3 text-start">
       {f && <input type="hidden" name="id" value={f.id} />}
-      {departmentId && <input type="hidden" name="departmentId" value={departmentId} />}
+      <input type="hidden" name="kind" value={kind} />
       <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
         <div>
           <label className="label">{t("Factor")}</label>
           <input className="input" name="name" defaultValue={f?.name} required />
         </div>
         <div>
-          <label className="label">{t("Weight (1–{max})", { max })}</label>
-          <input className="input" name="weight" type="number" min={1} max={max} step={1} defaultValue={f?.weight} required />
+          <label className="label">{t("Weight (0–{max})", { max: MAX_WEIGHT_OWN })}</label>
+          <input className="input" name="weight" type="number" min={0} max={MAX_WEIGHT_OWN} step={1} defaultValue={f?.weight} required />
         </div>
       </div>
       <div>
@@ -36,35 +39,32 @@ function FactorForm({ t, f, departmentId, max }: { t: T; f?: F; departmentId?: s
   );
 }
 
-function Group({ t, title, factors, total, max, departmentId }: { t: T; title: string; factors: F[]; total: number; max: number; departmentId?: string }) {
+/** Mode A: the organization's own factors, each edited in a popup. */
+function OwnGroup({ t, title, kind, factors }: { t: T; title: string; kind: Kind; factors: F[] }) {
   const sum = factors.reduce((s, f) => s + f.weight, 0);
-  const ok = sum === total;
   return (
     <section className="card space-y-2 p-0">
-      <div className="flex flex-wrap items-center gap-3 px-4 pt-4">
-        <h2 className="text-lg font-semibold">{title}</h2>
-        <span className={`rounded px-2 py-0.5 text-sm ${ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>
-          {t("Total weight {sum} of {total}", { sum: num(t, sum), total: num(t, total) })}
-        </span>
-        <span className="ms-auto" />
+      <div className="flex items-center gap-3 px-4 pt-4">
+        <h2 className="me-auto text-lg font-semibold">{title}</h2>
         <Modal buttonLabel={`+ ${t("Add")}`} buttonClassName="btn-secondary" title={t("New factor")}>
-          <FactorForm t={t} departmentId={departmentId} max={max} />
+          <FactorForm t={t} kind={kind} />
         </Modal>
       </div>
       <table className="table table-stack">
         <thead>
           <tr>
             <th className="ps-4">{t("Factor")}</th>
-            <th>{t("Description")}</th>
             <th className="text-center">{t("Weight")}</th>
             <th />
           </tr>
         </thead>
         <tbody>
           {factors.map((f) => (
-            <tr key={f.id}>
-              <td data-label={t("Factor")} className="ps-4 font-medium">{f.name}</td>
-              <td data-label={t("Description")} className="text-slate-600">{f.description}</td>
+            <tr key={f.id} className={f.weight === 0 ? "text-slate-400" : ""}>
+              <td data-label={t("Factor")} className="ps-4">
+                <p className="font-medium">{f.name}</p>
+                {f.description && <p className="text-xs text-slate-500">{f.description}</p>}
+              </td>
               <td data-label={t("Weight")} className="text-center">{num(t, f.weight)}</td>
               <td className="whitespace-nowrap text-end">
                 <Modal
@@ -73,7 +73,7 @@ function Group({ t, title, factors, total, max, departmentId }: { t: T; title: s
                   buttonClassName="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
                   title={f.name}
                 >
-                  <FactorForm t={t} f={f} max={max} />
+                  <FactorForm t={t} f={f} kind={kind} />
                 </Modal>
                 <form action={deleteFactor} className="inline">
                   <input type="hidden" name="id" value={f.id} />
@@ -84,6 +84,65 @@ function Group({ t, title, factors, total, max, departmentId }: { t: T; title: s
               </td>
             </tr>
           ))}
+          <tr className="font-semibold">
+            <td className="ps-4">{t("Total")}</td>
+            <td className="text-center">{num(t, sum)}</td>
+            <td />
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+/** Mode B: locked titles, a weight box each. */
+function StandardGroup({ t, title, factors, max }: { t: T; title: string; factors: F[]; max: number }) {
+  const sum = factors.reduce((s, f) => s + f.weight, 0);
+  return (
+    <section className="card space-y-2 p-0">
+      <h2 className="px-4 pt-4 text-lg font-semibold">{title}</h2>
+      <table className="table">
+        <thead>
+          <tr>
+            <th className="ps-4">{t("Factor")}</th>
+            <th className="w-24 text-center">{t("Weight (0–{max})", { max })}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {factors.map((f) => {
+            const text = factorText(t.lang, f);
+            return (
+              <tr key={f.id}>
+                <td className="ps-4">
+                  <p className="font-medium">
+                    <svg className="me-1.5 inline h-3.5 w-3.5 align-[-2px] text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" role="img" aria-label={t("Locked")}>
+                      <rect x="5" y="11" width="14" height="10" rx="2" />
+                      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                    </svg>
+                    {text.name}
+                  </p>
+                  {text.description && <p className="text-xs text-slate-500">{text.description}</p>}
+                </td>
+                <td className="text-center">
+                  <input
+                    className="input w-20 text-center"
+                    name={`w_${f.id}`}
+                    type="number"
+                    min={0}
+                    max={max}
+                    step={1}
+                    defaultValue={f.weight}
+                    aria-label={text.name}
+                    required
+                  />
+                </td>
+              </tr>
+            );
+          })}
+          <tr className="font-semibold">
+            <td className="ps-4">{t("Total")}</td>
+            <td className="text-center">{num(t, sum)}</td>
+          </tr>
         </tbody>
       </table>
     </section>
@@ -93,46 +152,56 @@ function Group({ t, title, factors, total, max, departmentId }: { t: T; title: s
 export default async function FactorsPage({ searchParams }: { searchParams: Promise<{ error?: string; notice?: string }> }) {
   const user = await requireUser(canManage);
   const t = await getT();
-  const orgId = user.org.id;
-  const current = user.org.method === "CURRENT";
-  const [factors, departments] = await Promise.all([
-    db.indicator.findMany({ where: { organizationId: orgId }, orderBy: { position: "asc" } }),
-    db.department.findMany({ where: { organizationId: orgId }, orderBy: { name: "asc" } }),
-  ]);
-  const shared = factors.filter((f) => !f.departmentId);
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="me-auto text-2xl font-semibold">{t("Factors")}</h1>
-        <Modal buttonLabel={t("Restore defaults")} buttonClassName="btn-secondary" title={t("Restore defaults")}>
-          <form action={resetFactors} className="space-y-3">
-            <p className="text-sm text-slate-600">
-              {t("Replaces every factor and weight with the instruction's defaults. Evaluations already opened keep theirs.")}
-            </p>
-            <button className="btn-danger" type="submit">{t("Restore defaults")}</button>
-          </form>
-        </Modal>
+  const own = user.org.mode === "OWN";
+  const factors = await db.indicator.findMany({ where: { organizationId: user.org.id }, orderBy: { position: "asc" } });
+  const efficiency = factors.filter((f) => f.kind === "EFFICIENCY");
+  const effectiveness = factors.filter((f) => f.kind === "EFFECTIVENESS");
+
+  const header = (
+    <div className="flex flex-wrap items-center gap-3">
+      <div className="me-auto">
+        <h1 className="text-2xl font-semibold">{t("Factors")}</h1>
+        <p className="text-sm text-slate-500">{modeName(t, user.org.mode)}</p>
       </div>
+      <Modal buttonLabel={t("Restore defaults")} buttonClassName="btn-secondary" title={t("Restore defaults")}>
+        <form action={resetFactors} className="space-y-3">
+          <p className="text-sm text-slate-600">{t("Replaces every factor and weight with the defaults. Periods already open keep theirs.")}</p>
+          <button className="btn-danger" type="submit">{t("Restore defaults")}</button>
+        </form>
+      </Modal>
+      {!own && (
+        <button className="btn-primary" type="submit" form="weights">{t("Save")}</button>
+      )}
+    </div>
+  );
+  const split = (
+    <section className="card space-y-2">
+      <h2 className="font-semibold">{t("Efficiency / effectiveness split")}</h2>
+      <SplitField value={user.org.efficiencyShare} />
+    </section>
+  );
+
+  return (
+    <div className="space-y-5">
+      {header}
       <Flash {...await searchParams} />
-      <Group
-        t={t}
-        title={current ? t("Efficiency factors") : t("Shared efficiency factors")}
-        factors={shared}
-        total={current ? CURRENT_WEIGHT_TOTAL : DEPT_WEIGHT_TOTAL}
-        max={current ? MAX_WEIGHT_CURRENT : MAX_WEIGHT_DEPT}
-      />
-      {!current &&
-        departments.map((d) => (
-          <Group
-            key={d.id}
-            t={t}
-            title={t("Effectiveness factors: {department}", { department: d.name })}
-            factors={factors.filter((f) => f.departmentId === d.id)}
-            total={DEPT_WEIGHT_TOTAL}
-            max={MAX_WEIGHT_DEPT}
-            departmentId={d.id}
-          />
-        ))}
+      {own ? (
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <OwnGroup t={t} title={t("Efficiency factors")} kind="EFFICIENCY" factors={efficiency} />
+          <div className="space-y-5">
+            <OwnGroup t={t} title={t("Effectiveness factors")} kind="EFFECTIVENESS" factors={effectiveness} />
+            {split}
+          </div>
+        </div>
+      ) : (
+        <form id="weights" action={saveWeights} className="grid items-start gap-5 lg:grid-cols-2">
+          <StandardGroup t={t} title={t("The 12 efficiency factors")} factors={efficiency} max={MAX_WEIGHT_STANDARD_EFFICIENCY} />
+          <div className="space-y-5">
+            <StandardGroup t={t} title={t("The 4 effectiveness factors")} factors={effectiveness} max={MAX_WEIGHT_STANDARD_EFFECTIVENESS} />
+            {split}
+          </div>
+        </form>
+      )}
     </div>
   );
 }

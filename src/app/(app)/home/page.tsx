@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { canManage, canScore, requireUser } from "@/lib/auth";
+import { canManage, requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
-import { daysBetween, formatDate, today } from "@/lib/dates";
-import { num, periodLabel, year } from "@/lib/format";
-import { computeRecord, lastYearPerformance } from "@/lib/salaries";
-import { mayBoardApprove, mayManagerApprove, mayScore, previousHalf, teamOf } from "@/lib/evaluations";
+import { dateToJalali, daysBetween, formatDate, periodDeadline, periodRange, today } from "@/lib/dates";
+import { num, periodLabel } from "@/lib/format";
+import { finalizeDue, periodChoices, scoredBy, teamOf } from "@/lib/evaluations";
 import { ScorePct } from "@/components/Score";
 
 async function resolveAlert(form: FormData) {
@@ -16,121 +15,103 @@ async function resolveAlert(form: FormData) {
   revalidatePath("/home");
 }
 
-/** The start page: what's waiting for the user, the current half-year's progress, and alerts for HR. */
+/** The start page: the scoring waiting for the user, the open periods' progress, and alerts for HR. */
 export default async function HomePage() {
   const user = await requireUser();
   const t = await getT();
   const orgId = user.org.id;
   const manage = canManage(user);
-  const period = await db.period.findFirst({
-    where: { organizationId: orgId, closed: false },
-    orderBy: [{ year: "desc" }, { half: "desc" }],
-    include: { evaluations: { include: { employee: { include: { manager: { select: { managerId: true } } } } } } },
-  });
-  const team = manage ? null : await teamOf(orgId, user.employeeId);
-  const evs = period ? (team ? period.evaluations.filter((e) => team.has(e.employeeId)) : period.evaluations) : [];
-
-  const toScore = evs.filter((e) => e.status === "DRAFT" && e.employee.managerId === user.employeeId && mayScore(user, e.employee));
-  const toApprove = evs.filter((e) => e.status === "SUBMITTED" && mayManagerApprove(user, e.employee) && user.role !== "CEO");
-  const toBoard = evs.filter((e) => e.status === "MANAGER_APPROVED" && mayBoardApprove(user, e.employee));
-  const approved = evs.filter((e) => e.status === "APPROVED").length;
+  await finalizeDue(orgId);
+  const visible =
+    manage || user.role === "EMPLOYEE"
+      ? null
+      : new Set([...(await teamOf(orgId, user.employeeId)), ...(await scoredBy(orgId, user.employeeId))]);
+  const periods =
+    manage || visible
+      ? await db.period.findMany({
+          where: { organizationId: orgId, closed: false },
+          orderBy: { end: "desc" },
+          include: { evaluations: { select: { employeeId: true, final: true } } },
+        })
+      : [];
+  const waiting = user.employeeId
+    ? await db.scoreSheet.count({
+        where: { scorerId: user.employeeId, completedAt: null, evaluation: { final: false, period: { organizationId: orgId, closed: false } } },
+      })
+    : 0;
 
   const alerts = manage
     ? await db.alert.findMany({ where: { organizationId: orgId, resolved: false }, include: { employee: true }, orderBy: { createdAt: "desc" } })
     : [];
-  // The two half-years behind each "two in a row under 50" alert.
+  // The two periods behind each "two in a row under 50" alert.
   const lows = await Promise.all(
-    alerts.map(async (a) => {
-      const [y, h] = a.key.split(":")[0].split("-").map(Number);
-      const prev = previousHalf(y, h);
-      const pair = await db.evaluation.findMany({
-        where: { employeeId: a.employeeId ?? "", OR: [{ period: { year: y, half: h } }, { period: { year: prev.year, half: prev.half } }] },
+    alerts.map((a) =>
+      db.evaluation.findMany({
+        where: { employeeId: a.employeeId ?? "", final: true },
         include: { period: true },
-        orderBy: [{ period: { year: "asc" } }, { period: { half: "asc" } }],
-      });
-      return pair;
-    }),
+        orderBy: { period: { end: "desc" } },
+        take: 2,
+      }),
+    ),
   );
-  const days = period ? daysBetween(today(), period.deadline) : null;
-
-  // The salary year being worked on: how many salaries are complete and approved.
-  const salaryYear = manage
-    ? await db.salaryYear.findFirst({ where: { organizationId: orgId, closed: false }, orderBy: { year: "desc" }, include: { records: true } })
-    : null;
-  let salaryCounts: { staff: number; complete: number; approved: number } | null = null;
-  if (salaryYear) {
-    const perf = await lastYearPerformance(orgId, salaryYear.year);
-    salaryCounts = {
-      staff: await db.employee.count({ where: { organizationId: orgId, active: true } }),
-      complete: salaryYear.records.filter((r) => computeRecord(r, salaryYear, perf.get(r.employeeId) ?? null).salary != null).length,
-      approved: salaryYear.records.filter((r) => r.approvedAt).length,
-    };
-  }
+  const opened = await db.period.findMany({ where: { organizationId: orgId }, select: { year: true, frequency: true, index: true } });
+  // Periods to open now: those whose scoring deadline hasn't passed.
+  const toOpen = manage
+    ? periodChoices(user.org.frequency, dateToJalali(today()).jy, new Set(opened.map((p) => `${p.year}-${p.frequency}-${p.index}`))).filter(
+        (c) => periodDeadline(periodRange(c.year, user.org.frequency, c.index).end, user.org.frequency) >= today(),
+      )
+    : [];
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{t("Welcome, {name}", { name: user.name })}</h1>
 
-      {period && canScore(user) && (
-        <section className="card space-y-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <h2 className="me-auto font-semibold">{periodLabel(t, period.year, period.half)}</h2>
-            <span className={`text-sm ${days != null && days < 0 ? "font-medium text-red-700" : "text-slate-500"}`}>
-              {days != null && days < 0
-                ? t("Was due {date}", { date: formatDate(period.deadline, t.locale) })
-                : t("Due {date} ({n} days left)", { date: formatDate(period.deadline, t.locale), n: num(t, days ?? 0) })}
-            </span>
-          </div>
-          <div className="h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden>
-            <div className="h-full rounded-full bg-emerald-600" style={{ width: `${evs.length ? (approved / evs.length) * 100 : 0}%` }} />
-          </div>
-          <p className="text-sm text-slate-600">{t("{approved} of {total} approved", { approved: num(t, approved), total: num(t, evs.length) })}</p>
-          <div className="flex flex-wrap gap-2">
-            {toScore.length > 0 && (
-              <Link className="btn-primary" href={`/evaluations/${period.id}?status=DRAFT`}>
-                {t("Score your team ({n})", { n: num(t, toScore.length) })}
-              </Link>
-            )}
-            {toApprove.length > 0 && (
-              <Link className="btn-primary" href={`/evaluations/${period.id}?status=SUBMITTED`}>
-                {t("Approve as manager ({n})", { n: num(t, toApprove.length) })}
-              </Link>
-            )}
-            {toBoard.length > 0 && (
-              <Link className="btn-primary" href={`/evaluations/${period.id}?status=MANAGER_APPROVED`}>
-                {t("Approve as board ({n})", { n: num(t, toBoard.length) })}
-              </Link>
-            )}
-            <Link className="btn-secondary" href={`/evaluations/${period.id}`}>{t("Open the half-year")}</Link>
-          </div>
+      {waiting > 0 && (
+        <section className="card flex flex-wrap items-center gap-3">
+          <p className="me-auto">{t.n(waiting, "{n} person is waiting for your scoring.", "{n} people are waiting for your scoring.")}</p>
+          <Link className="btn-primary" href="/evaluations">{t("Score now")}</Link>
         </section>
       )}
 
-      {salaryYear && salaryCounts && (
-        <section className="card space-y-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <h2 className="me-auto font-semibold">{t("Salaries {year}", { year: year(t, salaryYear.year) })}</h2>
-            <span className={`text-sm ${salaryYear.deadline < today() ? "font-medium text-red-700" : "text-slate-500"}`}>
-              {salaryYear.deadline < today()
-                ? t("Was due {date}", { date: formatDate(salaryYear.deadline, t.locale) })
-                : t("Due {date}", { date: formatDate(salaryYear.deadline, t.locale) })}
-            </span>
-          </div>
-          <p className="text-sm text-slate-600">
-            {t("{complete} of {total} complete, {approved} approved", {
-              complete: num(t, salaryCounts.complete),
-              total: num(t, salaryCounts.staff),
-              approved: num(t, salaryCounts.approved),
-            })}
+      {toOpen.length > 0 && (
+        <section className="card flex flex-wrap items-center gap-3">
+          <p className="me-auto">
+            {t("{period} can be opened for scoring.", { period: periodLabel(t, { ...toOpen[0], frequency: user.org.frequency }) })}
           </p>
-          <Link className="btn-secondary" href={`/salaries/${salaryYear.id}`}>{t("Open the salaries")}</Link>
+          <Link className="btn-primary" href="/evaluations">{t("Open a period")}</Link>
         </section>
       )}
+
+      {periods.map((period) => {
+        const evs = visible ? period.evaluations.filter((e) => visible.has(e.employeeId)) : period.evaluations;
+        if (!evs.length) return null;
+        const final = evs.filter((e) => e.final).length;
+        const days = daysBetween(today(), period.deadline);
+        return (
+          <section key={period.id} className="card space-y-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="me-auto font-semibold">{periodLabel(t, period)}</h2>
+              <span className={`text-sm ${days < 0 ? "font-medium text-red-700" : "text-slate-500"}`}>
+                {days < 0
+                  ? t("Deadline: {date}", { date: formatDate(period.deadline, t.locale) })
+                  : t("Deadline: {date} ({n} days left)", { date: formatDate(period.deadline, t.locale), n: num(t, days) })}
+              </span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden>
+              <div className="h-full rounded-full bg-emerald-600" style={{ width: `${(final / evs.length) * 100}%` }} />
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="me-auto text-sm text-slate-600">{t("{final} of {total} results in", { final: num(t, final), total: num(t, evs.length) })}</p>
+              <Link className="btn-secondary" href={`/evaluations/${period.id}`}>{t("Open the period")}</Link>
+            </div>
+          </section>
+        );
+      })}
 
       {alerts.length > 0 && (
         <section className="card space-y-3">
           <div>
-            <h2 className="font-semibold">{t("Two half-years under 50 %")}</h2>
+            <h2 className="font-semibold">{t("Two periods in a row under 50 %")}</h2>
             <p className="text-sm text-slate-500">{t("HR meeting with the supervisor, manager and CEO on continuing employment.")}</p>
           </div>
           <ul className="divide-y divide-slate-100">
@@ -142,9 +123,9 @@ export default async function HomePage() {
                   </Link>
                 )}
                 <span className="flex gap-2 text-slate-600">
-                  {lows[i].map((e) => (
+                  {[...lows[i]].reverse().map((e) => (
                     <span key={e.id}>
-                      {periodLabel(t, e.period.year, e.period.half)}: <ScorePct t={t} value={e.percent} />
+                      {periodLabel(t, e.period)}: <ScorePct t={t} value={e.total} />
                     </span>
                   ))}
                 </span>
@@ -158,10 +139,10 @@ export default async function HomePage() {
         </section>
       )}
 
-      {!period && manage && (
-        <section className="card space-y-2">
-          <p className="text-slate-600">{t("No half-year is open.")}</p>
-          <Link className="btn-primary" href="/evaluations">{t("Open a half-year")}</Link>
+      {user.role === "EMPLOYEE" && user.employeeId && (
+        <section className="card flex flex-wrap items-center gap-3">
+          <p className="me-auto text-slate-600">{t("See your results for every period.")}</p>
+          <Link className="btn-secondary" href="/me">{t("My results")}</Link>
         </section>
       )}
     </div>
