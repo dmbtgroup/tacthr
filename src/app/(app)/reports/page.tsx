@@ -101,7 +101,8 @@ export default async function ReportsPage({
       </div>
     );
 
-  const period = periods.find((p) => p.id === sp.period) ?? periods[periods.length - 1];
+  // By default the latest closed period, where every result is in; else the latest with results.
+  const period = periods.find((p) => p.id === sp.period) ?? [...periods].reverse().find((p) => p.closed) ?? periods[periods.length - 1];
   const upTo = periods.filter((p) => p.end <= period.end);
   const allRows = period.rows;
   const deptName = (id: string | null) => departments.find((d) => d.id === id)?.name ?? t("No department");

@@ -6,6 +6,8 @@ export const SESSION_TTL_SECONDS = 60 * 60 * 12;
 export const HOME_COOKIE = "thr_home";
 /** Set by the middleware on a company's sign-in page (e.g. /cmtb), naming that company. */
 export const COMPANY_HEADER = "x-company-slug";
+/** Set by the middleware on the public pages (/, /fa, /pricing…): the language of that address. */
+export const PAGE_LANG_HEADER = "x-page-lang";
 
 export const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
 

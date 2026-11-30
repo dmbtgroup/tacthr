@@ -1,54 +1,8 @@
-import Link from "next/link";
-import { redirect } from "next/navigation";
-import { getT } from "@/lib/i18n/server";
-import { db } from "@/lib/db";
-import { SLUG_PATTERN } from "@/lib/session";
-import { PublicFooter, PublicHeader } from "@/components/PublicFrame";
+import { Landing, landingMetadata } from "@/components/landing/Landing";
 
-async function findCompany(form: FormData) {
-  "use server";
-  const q = String(form.get("q") ?? "").trim().toLowerCase();
-  if (SLUG_PATTERN.test(q)) {
-    const org = await db.organization.findUnique({ where: { slug: q }, select: { slug: true } });
-    if (org) redirect(`/${org.slug}`);
-  }
-  const byName = q
-    ? await db.organization.findMany({ where: { name: { contains: q, mode: "insensitive" }, active: true }, select: { slug: true }, take: 2 })
-    : [];
-  if (byName.length === 1) redirect(`/${byName[0].slug}`);
-  redirect("/?notfound=1");
-}
+export const metadata = landingMetadata("en");
 
-/** Public introduction with "Find your company". */
-export default async function Home({ searchParams }: { searchParams: Promise<{ notfound?: string }> }) {
-  const t = await getT();
-  const { notfound } = await searchParams;
-  return (
-    <div className="flex min-h-screen flex-col">
-      <PublicHeader />
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-10 px-4 py-10">
-        <div className="max-w-2xl space-y-4">
-          <h1 className="text-3xl font-bold leading-tight text-ink sm:text-4xl">
-            {t("Fair, clear performance reviews.")}
-          </h1>
-          <p className="text-lg text-slate-600">
-            {t("Each person is scored by their supervisor and up to two more scorers on weighted efficiency and effectiveness factors, yearly, every 6 months, every season or every month.")}
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Link className="btn-primary inline-flex px-5 py-2.5 text-base" href="/try">{t("Try the demo")}</Link>
-            <Link className="btn-secondary inline-flex px-5 py-2.5 text-base" href="/pricing">{t("See pricing")}</Link>
-          </div>
-        </div>
-        <form action={findCompany} className="card max-w-md space-y-3">
-          <label className="label" htmlFor="q">{t("Find your company")}</label>
-          <div className="flex gap-2">
-            <input className="input" id="q" name="q" placeholder={t("Company name or address")} required />
-            <button className="btn-primary shrink-0" type="submit">{t("Go")}</button>
-          </div>
-          {notfound && <p className="text-sm text-red-700">{t("No company found. Check the name or address.")}</p>}
-        </form>
-      </main>
-      <PublicFooter />
-    </div>
-  );
+/** The home page in English; the Persian one is /fa. */
+export default function Home() {
+  return <Landing lang="en" />;
 }

@@ -1,43 +1,54 @@
 import Link from "next/link";
-import { getT } from "@/lib/i18n/server";
-import { getCurrentUser } from "@/lib/auth";
-import { LangSwitch } from "./LangSwitch";
-import { Logo } from "./Logo";
+import { makeT } from "@/lib/i18n";
+import { twinOf, type SiteLang } from "@/lib/site";
+import { jalaliYear } from "@/lib/dates";
+import "./landing/landing.css";
 
-/** The top bar of the public pages (start page, pricing): the logo, Pricing, the demo, language, the app. */
-export async function PublicHeader({ active }: { active?: "pricing" }) {
-  const t = await getT();
-  const user = await getCurrentUser();
+/**
+ * The top bar of the public pages: the logo on one side; Pricing, Sign in and the EN | فا switch on the
+ * other. Each link stays in the page's language; the switch opens the same page in the other language.
+ */
+export function PublicHeader({ lang, path, active }: { lang: SiteLang; path: string; active?: "pricing" | "signin" }) {
+  const t = makeT(lang);
   return (
-    <header className="border-b border-slate-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-6xl items-center gap-4 px-4 py-3">
-        <Link href="/" aria-label="tactHR">
-          <Logo className="h-9 w-auto sm:h-10" />
+    <header className="lp-header">
+      <div className="lp-wrap">
+        <Link href={twinOf("/", lang)} className="lp-logo" aria-label="tactHR">
+          <LpBrand />
         </Link>
-        <nav className="ms-auto flex items-center gap-4 text-sm font-medium">
-          <Link href="/pricing" className={active === "pricing" ? "text-brand-700" : "text-slate-600 hover:text-brand-700"} aria-current={active === "pricing" ? "page" : undefined}>
-            {t("Pricing")}
-          </Link>
-          <Link href="/try" className="hidden text-slate-600 hover:text-brand-700 sm:inline">{t("Try the demo")}</Link>
+        <nav className="lp-nav">
+          <Link href={twinOf("/pricing", lang)} aria-current={active === "pricing" ? "page" : undefined}>{t("Pricing")}</Link>
+          <Link href={twinOf("/signin", lang)} aria-current={active === "signin" ? "page" : undefined}>{t("Sign in")}</Link>
         </nav>
-        <LangSwitch />
-        {user && (
-          <Link className="btn-primary" href={user.isPlatformAdmin ? "/platform" : "/home"}>{t("Open the app")}</Link>
-        )}
+        <span className="lp-pill" role="group" aria-label={t("Language")}>
+          <a href={`/lang?to=en&from=${encodeURIComponent(path)}`} aria-current={lang === "en"} hrefLang="en" lang="en">EN</a>
+          <a href={`/lang?to=fa&from=${encodeURIComponent(path)}`} aria-current={lang === "fa"} hrefLang="fa" lang="fa">فا</a>
+        </span>
       </div>
     </header>
   );
 }
 
-export async function PublicFooter() {
-  const t = await getT();
+/** The figures and the wordmark; "tact" takes the text colour, so it reads in light and dark mode. */
+export function LpBrand() {
   return (
-    <footer className="mx-auto w-full max-w-6xl px-4 py-6 text-sm text-slate-500">
-      <Link href="/pricing" className="hover:text-brand-700">{t("Pricing")}</Link>
-      <span className="mx-2">·</span>
-      <Link href="/login" className="hover:text-brand-700">{t("Platform login")}</Link>
-      <span className="mx-2">·</span>
-      <a href="mailto:support@dmbtgroup.com" dir="ltr">support@dmbtgroup.com</a>
+    <span className="lp-brand" dir="ltr">
+      <img src="/tacthr-mark.png" alt="" />
+      <span>tact</span>
+      <span className="lp-hr">HR</span>
+    </span>
+  );
+}
+
+export function PublicFooter({ lang }: { lang: SiteLang }) {
+  const t = makeT(lang);
+  return (
+    <footer className="lp-footer">
+      <div className="lp-wrap">
+        <span>© {lang === "fa" ? new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(jalaliYear(new Date())) : new Date().getFullYear()} tactHR</span>
+        <span><Link href={twinOf("/pricing", lang)}>{t("Pricing")}</Link></span>
+        <span><a href="mailto:support@dmbtgroup.com" dir="ltr">support@dmbtgroup.com</a></span>
+      </div>
     </footer>
   );
 }

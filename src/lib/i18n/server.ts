@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 import { companyLangs, isLang, LANG_COOKIE, LANGS, makeT, type Lang } from ".";
 import { getCurrentUser } from "../auth";
 import { db } from "../db";
-import { COMPANY_HEADER } from "../session";
+import { COMPANY_HEADER, PAGE_LANG_HEADER } from "../session";
 
 /** The languages on offer: the signed-in user's company's, or on a company's sign-in page that company's. */
 export const getLanguages = cache(async (): Promise<Lang[]> => {
@@ -18,8 +18,11 @@ export const getLanguages = cache(async (): Promise<Lang[]> => {
   return [...LANGS];
 });
 
-/** The visitor's language: their choice, else their browser's, else the first on offer. */
+/** The visitor's language: a public page's own, else their choice, else their browser's, else the first on offer. */
 export const getLang = cache(async (): Promise<Lang> => {
+  // A public page's address decides its language (/fa is Persian, / English).
+  const page = (await headers()).get(PAGE_LANG_HEADER);
+  if (isLang(page)) return page;
   const offered = await getLanguages();
   const chosen = (await cookies()).get(LANG_COOKIE)?.value;
   if (isLang(chosen) && offered.includes(chosen)) return chosen;

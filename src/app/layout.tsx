@@ -8,7 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
     title: { default: "tactHR", template: "%s · tactHR" },
-    description: t("Staff performance, salary and bonus, by DMBT"),
+    description: t("Staff performance evaluation, by DMBT"),
   };
 }
 

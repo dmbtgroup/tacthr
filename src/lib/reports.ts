@@ -25,6 +25,8 @@ export type ReportPeriod = {
   frequency: "YEARLY" | "HALF" | "QUARTER" | "MONTH";
   index: number;
   end: Date;
+  /** Closed by HR: every result is in. */
+  closed: boolean;
   factors: { key: string; kind: "EFFICIENCY" | "EFFECTIVENESS"; name: string; description: string | null }[];
   rows: ResultRow[];
 };
@@ -52,6 +54,7 @@ export async function loadResults(organizationId: string): Promise<ReportPeriod[
       frequency: p.frequency,
       index: p.index,
       end: p.end,
+      closed: p.closed,
       factors: p.indicators.map((f) => ({ key: factorKey(f), kind: f.kind, name: f.name, description: f.description })),
       rows: p.evaluations.map((e) => {
         const avg = averageScores(
