@@ -68,6 +68,10 @@ export const HELP = {
     title: "New company",
     text: "Creates a client company and its first HR user. The sign-in address is the company's own sign-in page. The evaluation mode, evaluation frequency and allowed active staff follow the company's plan.",
   },
+  companyManagers: {
+    title: "Company managers (HR)",
+    text: "The company's HR users, the first one created at the top. Correct a name or sign-in email, or type a new password for someone who forgot theirs and send it to them.",
+  },
   firstUser: { title: "First user (HR)", text: "This person gets the HR role and receives the sign-in address and password." },
   reports: {
     title: "Reports",

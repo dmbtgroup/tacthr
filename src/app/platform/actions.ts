@@ -118,6 +118,27 @@ export async function addAdmin(form: FormData) {
   done("Platform admin {name} added.", { name });
 }
 
+/** A company's HR user, from the company form: name, sign-in email, and a new password if one is typed. */
+export async function saveCompanyManager(form: FormData) {
+  await requirePlatformAdmin();
+  const id = String(form.get("id"));
+  const name = String(form.get("name") ?? "").trim();
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const password = String(form.get("password") ?? "");
+  const user = await db.user.findFirst({ where: { id, role: "HR", organizationId: { not: null } } });
+  if (!user) fail("User not found.");
+  if (!name || !email) fail("Enter the name and email.");
+  if (password && password.length < 8) fail("Passwords need at least 8 characters.");
+  const taken = await db.user.findFirst({ where: { organizationId: user!.organizationId, email, NOT: { id } } });
+  if (taken) fail("{email} is already used in this company.", { email });
+  await db.user.update({
+    where: { id },
+    data: { name, email, ...(password ? { passwordHash: await bcrypt.hash(password, 10) } : {}) },
+  });
+  revalidatePath("/platform");
+  done(password ? "{name} saved, with the new password." : "{name} saved.", { name });
+}
+
 export async function removeAdmin(form: FormData) {
   const me = await requirePlatformAdmin();
   const id = String(form.get("id"));

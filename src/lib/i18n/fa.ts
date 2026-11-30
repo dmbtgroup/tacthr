@@ -719,4 +719,12 @@ export const FA: Record<string, string> = {
   "Your factors or ours": "شاخص‌های خودتان یا ما",
   "fairly evaluated.": "برای همه کارکنان.",
   "{company} is a made-up company with staff, scores and reports filled in. Choose who you want to be and sign in: score your team, read the reports, follow up the alerts.": "{company} شرکتی ساختگی است با پرسنل، امتیازها و گزارش‌های تکمیل‌شده. انتخاب کنید چه کسی باشید و وارد شوید: به تیم خود امتیاز دهید، گزارش‌ها را ببینید و هشدارها را پیگیری کنید.",
+  "Company managers (HR)": "مدیران شرکت (منابع انسانی)",
+  "First user": "نخستین کاربر",
+  "Inactive": "غیرفعال",
+  "Keep the current one": "همان رمز فعلی بماند",
+  "The company's HR users, the first one created at the top. Correct a name or sign-in email, or type a new password for someone who forgot theirs and send it to them.": "کاربران منابع انسانی شرکت؛ نخستین کاربر در بالا. نام یا ایمیل ورود را اصلاح کنید، یا برای کسی که رمز خود را فراموش کرده رمز تازه بنویسید و برایش بفرستید.",
+  "This company has no HR user.": "این شرکت کاربر منابع انسانی ندارد.",
+  "{email} is already used in this company.": "{email} در این شرکت قبلاً استفاده شده است.",
+  "{name} saved, with the new password.": "{name} با رمز تازه ذخیره شد.",
 };

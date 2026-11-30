@@ -11,7 +11,7 @@ import { EditIcon } from "@/components/EditIcon";
 import { TrashIcon } from "@/components/TrashIcon";
 import { LangSwitch } from "@/components/LangSwitch";
 import { logout } from "../login/actions";
-import { addAdmin, addCompany, deleteCompany, demoData, editCompany, reloadDemo, removeAdmin } from "./actions";
+import { addAdmin, addCompany, deleteCompany, demoData, editCompany, reloadDemo, removeAdmin, saveCompanyManager } from "./actions";
 import { Logo } from "@/components/Logo";
 import { Help } from "@/components/Help";
 
@@ -75,7 +75,11 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
   const me = await requirePlatformAdmin();
   const t = await getT();
   const [companies, admins] = await Promise.all([
-    db.organization.findMany({ orderBy: { name: "asc" }, include: { _count: { select: { employees: { where: { active: true } }, users: true } } } }),
+    db.organization.findMany({ orderBy: { name: "asc" }, include: {
+        _count: { select: { employees: { where: { active: true } }, users: true } },
+        users: { where: { role: "HR" }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, email: true, active: true } },
+      },
+    }),
     db.user.findMany({ where: { isPlatformAdmin: true }, orderBy: { name: "asc" } }),
   ]);
   return (
@@ -165,6 +169,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                       buttonAriaLabel={t("Edit")}
                       buttonClassName="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
                       title={t("Edit company")}
+                      wide
                     >
                       <form action={editCompany} className="space-y-3 text-start">
                         <input type="hidden" name="id" value={c.id} />
@@ -172,8 +177,39 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                         <label className="flex items-center gap-2 text-sm">
                           <input type="checkbox" name="active" defaultChecked={c.active} /> {t("Active (users can sign in)")}
                         </label>
-                        <button className="btn-primary" type="submit">{t("Save")}</button>
+                        <div className="flex justify-end">
+                          <button className="btn-primary" type="submit">{t("Save")}</button>
+                        </div>
                       </form>
+                      <div className="mt-5 space-y-2 border-t border-slate-200 pt-4 text-start">
+                        <h3 className="flex items-center font-semibold">
+                          {t("Company managers (HR)")}
+                          <Help t={t} k="companyManagers" />
+                        </h3>
+                        {c.users.map((u, i) => (
+                          <form key={u.id} action={saveCompanyManager} className="grid items-end gap-2 sm:grid-cols-[1fr_1.3fr_1fr_auto]">
+                            <input type="hidden" name="id" value={u.id} />
+                            <div>
+                              <label className="label">
+                                {t("Name")}
+                                {i === 0 && <span className="ms-1.5 rounded bg-brand-50 px-1.5 text-[11px] text-brand-700">{t("First user")}</span>}
+                                {!u.active && <span className="ms-1.5 rounded bg-slate-100 px-1.5 text-[11px] text-slate-600">{t("Inactive")}</span>}
+                              </label>
+                              <input className="input" name="name" defaultValue={u.name} required />
+                            </div>
+                            <div>
+                              <label className="label">{t("Email")}</label>
+                              <input className="input text-start" name="email" type="email" defaultValue={u.email} dir="ltr" required />
+                            </div>
+                            <div>
+                              <label className="label">{t("New password")}</label>
+                              <input className="input" name="password" type="password" minLength={8} dir="ltr" autoComplete="new-password" placeholder={t("Keep the current one")} />
+                            </div>
+                            <button className="btn-secondary" type="submit">{t("Save")}</button>
+                          </form>
+                        ))}
+                        {c.users.length === 0 && <p className="text-sm text-slate-500">{t("This company has no HR user.")}</p>}
+                      </div>
                     </Modal>
                     <Modal
                       buttonLabel={<TrashIcon />}
