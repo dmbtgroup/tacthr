@@ -39,6 +39,29 @@ export const STANDARD_EFFECTIVENESS: { name: string; description: string; weight
   { name: "کیفیت نتیجه", description: "سطح دقت، استاندارد و کیفیت خروجی‌های تحویل‌شده", weight: 10 },
 ];
 
+/**
+ * The public demo company's own factors (mode A): made up, so the demo never shows the standard ones.
+ * Weights are made up too.
+ */
+export const DEMO_FACTORS: { kind: "EFFICIENCY" | "EFFECTIVENESS"; name: string; description: string; weight: number }[] = [
+  { kind: "EFFICIENCY", name: "برنامه‌ریزی و سازماندهی", description: "کارها را از پیش برنامه‌ریزی و به ترتیب انجام می‌دهد", weight: 6 },
+  { kind: "EFFICIENCY", name: "ارتباطات", description: "روشن و به‌موقع با همکاران و مراجعان گفت‌وگو می‌کند", weight: 5 },
+  { kind: "EFFICIENCY", name: "ابتکار عمل", description: "بدون یادآوری کارها را پیش می‌برد و پیشنهاد می‌دهد", weight: 4 },
+  { kind: "EFFICIENCY", name: "حل مسئله", description: "مشکلات را می‌شناسد و راه‌حل عملی پیدا می‌کند", weight: 6 },
+  { kind: "EFFICIENCY", name: "مشتری‌مداری", description: "نیاز مشتریان داخلی و بیرونی را در اولویت می‌گذارد", weight: 7 },
+  { kind: "EFFICIENCY", name: "قابلیت اتکا", description: "به قول‌ها و تعهدات خود پایبند است", weight: 8 },
+  { kind: "EFFICIENCY", name: "انعطاف‌پذیری", description: "با تغییرات و کارهای تازه کنار می‌آید", weight: 4 },
+  { kind: "EFFICIENCY", name: "انتقال دانش", description: "آنچه می‌داند را با همکاران به اشتراک می‌گذارد", weight: 3 },
+  { kind: "EFFICIENCY", name: "توجه به ایمنی", description: "ایمنی خود و دیگران را رعایت می‌کند", weight: 2 },
+  { kind: "EFFICIENCY", name: "استفاده بهینه از منابع", description: "وقت، مواد و ابزار را بی‌هدر به کار می‌برد", weight: 3 },
+  { kind: "EFFICIENCY", name: "رفتار حرفه‌ای", description: "در برخورد با دیگران محترمانه و حرفه‌ای رفتار می‌کند", weight: 5 },
+  { kind: "EFFICIENCY", name: "توسعه فردی", description: "برای یادگیری و رشد مهارت‌هایش وقت می‌گذارد", weight: 4 },
+  { kind: "EFFECTIVENESS", name: "تحقق اهداف", description: "اهداف تعیین‌شده دوره را به دست می‌آورد", weight: 10 },
+  { kind: "EFFECTIVENESS", name: "کیفیت خروجی", description: "کار تحویلی دقیق و کم‌اشکال است", weight: 8 },
+  { kind: "EFFECTIVENESS", name: "به‌موقع بودن", description: "کارها را در زمان مقرر تحویل می‌دهد", weight: 6 },
+  { kind: "EFFECTIVENESS", name: "سهم در موفقیت تیم", description: "به نتیجه کار تیم و واحد کمک می‌کند", weight: 6 },
+];
+
 /** The standard factors in English, shown on English screens for the locked titles of mode B. */
 const ENGLISH: Record<string, [string, string]> = {
   "نظم و انضباط": ["Order and discipline", "Following 5S; order, discipline and cleanliness of the workplace and equipment"],
@@ -63,6 +86,23 @@ const ENGLISH: Record<string, [string, string]> = {
   "تحقق انتظارات کلیدی": ["Meeting key expectations", "How far the key expectations defined for the role are met"],
   "تأثیرگذاری": ["Impact", "How much the person's work affects processes, the team or broader goals"],
   "کیفیت نتیجه": ["Quality of results", "The accuracy, standard and quality of what is delivered"],
+  // The demo company's made-up factors.
+  "برنامه‌ریزی و سازماندهی": ["Planning and organizing", "Plans the work ahead and does it in order"],
+  "ارتباطات": ["Communication", "Talks clearly and in good time with colleagues and clients"],
+  "ابتکار عمل": ["Initiative", "Moves work forward without reminders and makes suggestions"],
+  "حل مسئله": ["Problem solving", "Spots problems and finds practical solutions"],
+  "مشتری‌مداری": ["Customer focus", "Puts the needs of internal and outside customers first"],
+  "قابلیت اتکا": ["Reliability", "Keeps promises and commitments"],
+  "انعطاف‌پذیری": ["Adaptability", "Copes with change and new tasks"],
+  "انتقال دانش": ["Knowledge sharing", "Shares what they know with colleagues"],
+  "توجه به ایمنی": ["Safety awareness", "Looks after their own and others' safety"],
+  "استفاده بهینه از منابع": ["Use of resources", "Uses time, materials and tools without waste"],
+  "رفتار حرفه‌ای": ["Professional conduct", "Respectful and professional with others"],
+  "توسعه فردی": ["Self-development", "Makes time to learn and grow their skills"],
+  "تحقق اهداف": ["Goals met", "Reaches the goals set for the period"],
+  "کیفیت خروجی": ["Quality of output", "Delivered work is accurate, with few errors"],
+  "به‌موقع بودن": ["Timeliness", "Delivers work on time"],
+  "سهم در موفقیت تیم": ["Contribution to the team", "Helps the team and department succeed"],
 };
 
 /** A factor's title and description in the screen's language: the standard ones have English too. */

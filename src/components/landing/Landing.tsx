@@ -144,7 +144,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
             <ul className="lp-checks">
               <li>{t("Up to three scorers per person")}</li>
               <li>{t("Points and totals as you score")}</li>
-              <li>{t("The 12 + 4 standard factors, or your own")}</li>
+              <li>{t("Ready-made factors, or your own")}</li>
             </ul>
           </div>
           <div className="lp-shot">
@@ -161,7 +161,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
             </p>
           </div>
           <div className="lp-shot">
-            <img src={pic("report")} width={1100} height={946} loading="lazy" alt={t("A radar chart of one person's 12 efficiency factors against their department and the company")} />
+            <img src={pic("report")} width={1100} height={946} loading="lazy" alt={t("A radar chart of one person's efficiency factors against their department and the company")} />
           </div>
         </section>
 
@@ -191,7 +191,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
         <section className="lp-boxes">
           <div className="lp-box">
             <h3>{t("Your factors or ours")}</h3>
-            <p>{t("The 12 efficiency and 4 effectiveness standard factors, or your own, each with its weight.")}</p>
+            <p>{t("Ready-made efficiency and effectiveness factors, or your own, each with its weight.")}</p>
           </div>
           <div className="lp-box">
             <h3>{t("Yearly to monthly")}</h3>

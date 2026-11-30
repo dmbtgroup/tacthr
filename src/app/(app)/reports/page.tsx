@@ -263,7 +263,7 @@ export default async function ReportsPage({
               />
               <Legend items={[{ label: t("Total score"), color: DEPT }, { label: t("Under 50 %"), color: POOR }, { label: t("Department average (dashed)"), color: DEPT, dashed: true }]} />
             </Card>
-            <Card t={t} title={t("Efficiency: the 12 factors")} help="deptRadarEfficiency">
+            <Card t={t} title={t("Efficiency: {n} factors", { n: num(t, effFactors.length) })} help="deptRadarEfficiency">
               <RadarChart
                 locale={t.locale}
                 axes={effFactors.map(fname)}
@@ -273,7 +273,7 @@ export default async function ReportsPage({
                 ]}
               />
             </Card>
-            <Card t={t} title={t("Effectiveness: the 4 factors")} help="deptRadarEffectiveness">
+            <Card t={t} title={t("Effectiveness: {n} factors", { n: num(t, effvFactors.length) })} help="deptRadarEffectiveness">
               <RadarChart
                 locale={t.locale}
                 axes={effvFactors.map(fname)}
@@ -378,10 +378,10 @@ export default async function ReportsPage({
           </Card>
           {me && (
             <>
-              <Card t={t} title={t("Efficiency: the 12 factors")} help="personRadarEfficiency">
+              <Card t={t} title={t("Efficiency: {n} factors", { n: num(t, effFactors.length) })} help="personRadarEfficiency">
                 <RadarChart locale={t.locale} axes={effFactors.map(fname)} series={series3("EFFICIENCY")} />
               </Card>
-              <Card t={t} title={t("Effectiveness: the 4 factors")} help="personRadarEffectiveness">
+              <Card t={t} title={t("Effectiveness: {n} factors", { n: num(t, effvFactors.length) })} help="personRadarEffectiveness">
                 <RadarChart locale={t.locale} axes={effvFactors.map(fname)} series={series3("EFFECTIVENESS")} />
               </Card>
               <Card t={t} title={t("Factors: person, department and organization")} help="personFactors" className="lg:col-span-2">

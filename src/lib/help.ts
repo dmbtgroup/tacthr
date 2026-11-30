@@ -105,12 +105,12 @@ export const HELP = {
   },
   deptDistribution: { title: "People by total score", text: "How many of the department's people are in each score band." },
   deptRadarEfficiency: {
-    title: "Efficiency: the 12 factors",
-    text: "The department's profile across the 12 efficiency factors, against the organization's outline.",
+    title: "Efficiency factors",
+    text: "The department's profile across the efficiency factors, against the organization's outline.",
   },
   deptRadarEffectiveness: {
-    title: "Effectiveness: the 4 factors",
-    text: "The department's profile across the 4 effectiveness factors, against the organization's outline.",
+    title: "Effectiveness factors",
+    text: "The department's profile across the effectiveness factors, against the organization's outline.",
   },
   personTrend: {
     title: "Person, department and organization over the periods",
@@ -121,12 +121,12 @@ export const HELP = {
     text: "The person's efficiency and effectiveness as points out of the total weight, and the total, for every period.",
   },
   personRadarEfficiency: {
-    title: "Efficiency: the 12 factors",
-    text: "The person's profile across the 12 efficiency factors. The further out on a spoke, the higher the share of that factor's weight; the outlines are the department and the organization.",
+    title: "Efficiency factors",
+    text: "The person's profile across the efficiency factors. The further out on a spoke, the higher the share of that factor's weight; the outlines are the department and the organization.",
   },
   personRadarEffectiveness: {
-    title: "Effectiveness: the 4 factors",
-    text: "The person's profile across the 4 effectiveness factors, compared with the department and the organization.",
+    title: "Effectiveness factors",
+    text: "The person's profile across the effectiveness factors, compared with the department and the organization.",
   },
   personFactors: {
     title: "Factors: person, department and organization",

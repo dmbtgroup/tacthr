@@ -728,4 +728,13 @@ export const FA: Record<string, string> = {
   "{email} is already used in this company.": "{email} در این شرکت قبلاً استفاده شده است.",
   "{name} saved, with the new password.": "{name} با رمز تازه ذخیره شد.",
   "More": "بیشتر",
+  "A radar chart of one person's efficiency factors against their department and the company": "نمودار عنکبوتی شاخص‌های کارایی یک نفر در مقایسه با واحد و سازمان",
+  "Effectiveness: {n} factors": "اثربخشی: {n} شاخص",
+  "Efficiency: {n} factors": "کارایی: {n} شاخص",
+  "Ready-made efficiency and effectiveness factors, or your own, each with its weight.": "شاخص‌های آماده کارایی و اثربخشی، یا شاخص‌های خودتان، هر کدام با وزن خود.",
+  "Ready-made factors, or your own": "شاخص‌های آماده، یا شاخص‌های خودتان",
+  "The department's profile across the efficiency factors, against the organization's outline.": "وضعیت واحد در شاخص‌های کارایی، در مقایسه با خط سازمان.",
+  "The department's profile across the effectiveness factors, against the organization's outline.": "وضعیت واحد در شاخص‌های اثربخشی، در مقایسه با خط سازمان.",
+  "The person's profile across the efficiency factors. The further out on a spoke, the higher the share of that factor's weight; the outlines are the department and the organization.": "وضعیت فرد در شاخص‌های کارایی. هرچه روی هر محور دورتر از مرکز باشد، سهم بیشتری از وزن آن شاخص کسب شده است؛ خطوط، واحد و سازمان هستند.",
+  "The person's profile across the effectiveness factors, compared with the department and the organization.": "وضعیت فرد در شاخص‌های اثربخشی، در مقایسه با واحد و سازمان.",
 };

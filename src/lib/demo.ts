@@ -5,6 +5,7 @@ import type { Frequency } from "@prisma/client";
 import { dateToJalali, jalaliToDate, PER_YEAR, periodRange, today } from "./dates";
 import { openPeriod, recompute } from "./evaluations";
 import { seedFactors } from "./orgs";
+import { DEMO_FACTORS } from "./defaults";
 
 /**
  * Fills a company with made-up staff and seven periods of evaluations, for demonstrations: invented names,
@@ -104,6 +105,13 @@ export async function loadDemoData(organizationId: string): Promise<string | nul
   if (!org) return "Company not found.";
   if (await db.employee.count({ where: { organizationId } })) return "Demo data only goes into a company without staff.";
   if (!(await db.indicator.count({ where: { organizationId } }))) await db.$transaction((tx) => seedFactors(tx, organizationId, org.mode));
+  // The public demo shows made-up factors of its own (mode A), never the standard ones.
+  if (org.slug === DEMO_SLUG)
+    await db.$transaction(async (tx) => {
+      await tx.organization.update({ where: { id: organizationId }, data: { mode: "OWN" } });
+      await tx.indicator.deleteMany({ where: { organizationId } });
+      await tx.indicator.createMany({ data: DEMO_FACTORS.map((f, i) => ({ organizationId, ...f, position: i })) });
+    });
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
   const host = `${org.slug}.example`;
   const periods = recentPeriods(org.frequency, PERIODS);
@@ -268,8 +276,8 @@ export async function demoCompany() {
   let org = await db.organization.findUnique({ where: { slug: DEMO_SLUG } });
   if (!org)
     org = await db.$transaction(async (tx) => {
-      const o = await tx.organization.create({ data: { slug: DEMO_SLUG, name: "شرکت نمونه", mode: "STANDARD", frequency: "HALF" } });
-      await seedFactors(tx, o.id, "STANDARD");
+      const o = await tx.organization.create({ data: { slug: DEMO_SLUG, name: "شرکت نمونه", mode: "OWN", frequency: "HALF" } });
+      await seedFactors(tx, o.id, "OWN");
       return o;
     });
   if (!(await db.employee.count({ where: { organizationId: org.id } }))) await loadDemoData(org.id);
