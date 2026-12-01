@@ -771,9 +771,6 @@ export const FA: Record<string, string> = {
   "The price depends only on how many staff you evaluate, and how often, so a small company doesn't pay what a large one does. Every feature in every plan.": "قیمت فقط به تعداد کارکنانی که ارزیابی می‌کنید و تعداد دفعات ارزیابی بستگی دارد، پس شرکت کوچک قیمت شرکت بزرگ را نمی‌پردازد. همه امکانات در همه طرح‌ها.",
   "After you buy": "بعد از خرید",
   "We set it up, you start scoring": "ما راه‌اندازی می‌کنیم، شما امتیاز می‌دهید",
-  "First": "اول",
-  "Next": "سپس",
-  "Then": "بعد",
   "Your company is created": "شرکت شما ساخته می‌شود",
   "Your company gets its own address and your HR account is ready to sign in.": "شرکت شما نشانی خودش را می‌گیرد و حساب منابع انسانی آماده ورود است.",
   "Staff and factors are brought in": "کارکنان و شاخص‌ها وارد می‌شوند",
@@ -792,4 +789,8 @@ export const FA: Record<string, string> = {
   "Yes. Every screen is in Persian and English, and Persian screens use Jalali dates.": "بله. همه صفحه‌ها به فارسی و انگلیسی است و صفحه‌های فارسی تاریخ شمسی دارند.",
   "What will it cost for our company?": "هزینه آن برای شرکت ما چقدر است؟",
   "It depends on how many staff you evaluate and how often. The pricing page shows the price for every size.": "به تعداد کارکنانی که ارزیابی می‌کنید و تعداد دفعات آن بستگی دارد. صفحه قیمت‌ها قیمت هر اندازه را نشان می‌دهد.",
+  "Day 1": "روز اول",
+  "During the first week": "در طول هفته اول",
+  "After about a week": "بعد از حدود یک هفته",
+  "Setup takes about one week, and we do it with you.": "راه‌اندازی حدود یک هفته طول می‌کشد و ما آن را همراه شما انجام می‌دهیم.",
 };

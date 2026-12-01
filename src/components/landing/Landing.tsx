@@ -290,19 +290,20 @@ export async function Landing({ lang }: { lang: SiteLang }) {
         <section className="lp-block">
           <p className="lp-eyebrow">{t("After you buy")}</p>
           <h2>{t("We set it up, you start scoring")}</h2>
+          <p className="lp-muted lp-narrow">{t("Setup takes about one week, and we do it with you.")}</p>
           <ol className="lp-cols lp-timeline">
             <li>
-              <span>{t("First")}</span>
+              <span>{t("Day 1")}</span>
               <h3>{t("Your company is created")}</h3>
               <p className="lp-muted">{t("Your company gets its own address and your HR account is ready to sign in.")}</p>
             </li>
             <li>
-              <span>{t("Next")}</span>
+              <span>{t("During the first week")}</span>
               <h3>{t("Staff and factors are brought in")}</h3>
               <p className="lp-muted">{t("Your staff list is imported from Excel, and your factors and weights are set.")}</p>
             </li>
             <li>
-              <span>{t("Then")}</span>
+              <span>{t("After about a week")}</span>
               <h3>{t("You run your first period")}</h3>
               <p className="lp-muted">{t("HR opens the period, scorers are reminded, and the reports fill in as the scores arrive.")}</p>
             </li>
