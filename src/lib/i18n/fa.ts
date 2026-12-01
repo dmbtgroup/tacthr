@@ -800,4 +800,12 @@ export const FA: Record<string, string> = {
   "This person gets the HR role and receives their email and password; they choose their own password at the first sign-in.": "این فرد نقش منابع انسانی می‌گیرد و ایمیل و رمز عبور را دریافت می‌کند؛ در نخستین ورود رمز خودش را انتخاب می‌کند.",
   "Too many wrong passwords. Try again in 15 minutes.": "رمز عبور چند بار اشتباه وارد شد. ۱۵ دقیقه دیگر دوباره امتحان کنید.",
   "Your password was given to you. Choose your own to continue.": "رمز عبور شما را دیگری تعیین کرده است. برای ادامه، رمز خودتان را انتخاب کنید.",
+  "Back to platform": "بازگشت به سامانه",
+  "Choose whether it is a customer or a demo company.": "مشخص کنید شرکت مشتری است یا نسخه نمایشی.",
+  "Company type": "نوع شرکت",
+  "Customer company": "شرکت مشتری",
+  "Demo company (made-up data)": "شرکت نمایشی (داده‌های ساختگی)",
+  "Go to company": "ورود به شرکت",
+  "Only demo companies take demo data.": "داده نمایشی فقط برای شرکت‌های نمایشی است.",
+  "Platform admin: you are viewing {company}.": "مدیر سامانه: شما در حال مشاهده {company} هستید.",
 };

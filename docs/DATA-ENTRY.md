@@ -29,6 +29,7 @@ window with a short explanation and a × to close it. The help texts are listed 
 
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
+| Company type | نوع شرکت | ✓ | Customer company / demo company (made-up data) | Only demo companies take demo data and can have it reloaded |
 | Company name | نام شرکت | ✓ | Text | Shown in the menu and in Choose your company |
 | Short name | نام کوتاه | ✓ | Small Latin letters, digits and dashes, up to 40, unique | Identifies the company on the platform |
 | Evaluation mode | حالت ارزیابی | ✓ | A: the organization's own factors / B: standard factors | See specification v1.1 |
@@ -41,6 +42,7 @@ window with a short explanation and a × to close it. The help texts are listed 
 | Active | فعال | | Yes / no (edit only) | Unticked = suspended: nobody can sign in, data kept |
 
 **Help (ⓘ):**
+- **Go to company:** On the company list, opens the company with HR's rights; a dark bar shows which company is open and leads back to the platform.
 - **New company:** Creates a client company and its first HR user. The evaluation mode, evaluation frequency and allowed active staff follow the company's plan.
 - **First user (HR):** This person gets the HR role and receives their email and password; they choose their own password at the first sign-in.
 

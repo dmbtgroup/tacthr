@@ -4,6 +4,7 @@ import { getT } from "@/lib/i18n/server";
 import { AppShell, Icon, type ShellLink } from "@/components/AppShell";
 import { LangSwitch } from "@/components/LangSwitch";
 import { chooseAccount, logout } from "../login/actions";
+import { leaveCompany } from "../platform/actions";
 import { roleName } from "@/lib/roles";
 import { Logo } from "@/components/Logo";
 import { db } from "@/lib/db";
@@ -93,7 +94,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </>
       }
     >
-      {user.org.slug === DEMO_SLUG && (
+      {user.viewing && (
+        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-lg bg-slate-800 px-4 py-2 text-sm text-white print:hidden">
+          <span className="me-auto">{t("Platform admin: you are viewing {company}.", { company: user.org.name })}</span>
+          <form action={leaveCompany}>
+            <button type="submit" className="font-medium hover:underline">
+              <span aria-hidden className="inline-block rtl:rotate-180">←</span> {t("Back to platform")}
+            </button>
+          </form>
+        </div>
+      )}
+      {!user.viewing && user.org.slug === DEMO_SLUG && (
         <div className="mb-5 flex flex-wrap items-center gap-3 rounded-lg border border-brand-200 print:hidden bg-brand-50 px-4 py-2 text-sm text-brand-800">
           <span className="me-auto">{t("Demo company with made-up data. You are signed in as {name}.", { name: user.name })}</span>
           <Link className="font-medium hover:underline" href="/try">{t("Choose another role")}</Link>

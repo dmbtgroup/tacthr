@@ -10,15 +10,26 @@ import { EditIcon } from "@/components/EditIcon";
 import { TrashIcon } from "@/components/TrashIcon";
 import { LangSwitch } from "@/components/LangSwitch";
 import { logout } from "../login/actions";
-import { addAdmin, addCompany, deleteCompany, demoData, editCompany, reloadDemo, removeAdmin, saveCompanyManager } from "./actions";
+import { addAdmin, addCompany, deleteCompany, demoData, editCompany, openCompany, reloadDemo, removeAdmin, saveCompanyManager } from "./actions";
 import { Logo } from "@/components/Logo";
 import { Help } from "@/components/Help";
 
-type Company = { id: string; name: string; slug: string; mode: "OWN" | "STANDARD"; frequency: Frequency; allowedStaff: number; languages: string[]; active: boolean };
+type Company = { id: string; name: string; slug: string; mode: "OWN" | "STANDARD"; frequency: Frequency; allowedStaff: number; languages: string[]; active: boolean; isDemo: boolean };
 
 function CompanyFields({ t, c }: { t: T; c?: Company }) {
   return (
     <>
+      <div>
+        <span className="label">{t("Company type")}</span>
+        <div className="flex flex-wrap gap-4 py-1 text-sm">
+          <label className="flex items-center gap-1.5">
+            <input type="radio" name="kind" value="customer" defaultChecked={c ? !c.isDemo : undefined} required /> {t("Customer company")}
+          </label>
+          <label className="flex items-center gap-1.5">
+            <input type="radio" name="kind" value="demo" defaultChecked={c ? c.isDemo : undefined} required /> {t("Demo company (made-up data)")}
+          </label>
+        </div>
+      </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label className="label">{t("Company name")}</label>
@@ -132,7 +143,9 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
             {companies.map((c) => (
               <tr key={c.id} className={c.active ? "" : "text-slate-400"}>
                 <td data-label={t("Company")}>
-                  {c.name} {!c.active && <span className="text-xs">({t("suspended")})</span>}
+                  {c.name}
+                  {c.isDemo && <span className="ms-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">{t("Demo")}</span>}
+                  {!c.active && <span className="ms-1 text-xs">({t("suspended")})</span>}
                 </td>
                 <td data-label={t("Short name")} dir="ltr" className="text-start">{c.slug}</td>
                 <td data-label={t("Mode")}>{c.mode === "OWN" ? t("Mode A") : t("Mode B")}</td>
@@ -141,7 +154,13 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                 <td data-label={t("Users")}>{c._count.users}</td>
                 <td className="whitespace-nowrap text-end">
                   <div className="inline-flex items-center gap-1">
-                    {c._count.employees === 0 ? (
+                    <form action={openCompany}>
+                      <input type="hidden" name="id" value={c.id} />
+                      <button className="btn-secondary px-2 py-1 text-xs" type="submit">
+                        {t("Go to company")} <span aria-hidden className="inline-block rtl:rotate-180">→</span>
+                      </button>
+                    </form>
+                    {!c.isDemo ? null : c._count.employees === 0 ? (
                       <form action={demoData}>
                         <input type="hidden" name="id" value={c.id} />
                         <button className="btn-secondary px-2 py-1 text-xs" type="submit">{t("Load demo data")}</button>

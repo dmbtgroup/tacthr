@@ -34,7 +34,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Goal | A new client company can start using the system |
 | Trigger | A new client signs up |
 | Preconditions | The short name isn't used by another company |
-| Main steps | 1. The administrator enters the name, short name, evaluation mode (A or B), evaluation frequency, allowed active staff, languages and the first user (name, email, password).<br>2. The system creates the company with the instruction's default factors and the first user with the HR role.<br>3. The administrator sends HR their email and temporary password. |
+| Main steps | 1. The administrator chooses customer or demo company and enters the name, short name, evaluation mode (A or B), evaluation frequency, allowed active staff, languages and the first user (name, email, password).<br>2. The system creates the company with the instruction's default factors and the first user with the HR role.<br>3. The administrator sends HR their email and temporary password. |
 | Alternatives and exceptions | Short name taken or not valid: the system asks for another. A company can later be suspended: nobody signs in, its data is kept. |
 | Result | The company exists with its factors and an HR user |
 | Process / page | Process 1 (Setting up a client company) · Data entry, section 1 (Companies) |

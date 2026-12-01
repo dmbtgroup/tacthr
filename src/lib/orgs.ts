@@ -28,6 +28,7 @@ export async function createCompany(input: {
   frequency: Frequency;
   allowedStaff: number;
   languages: string[];
+  isDemo: boolean;
   admin: { name: string; email: string; password: string };
 }) {
   const passwordHash = await bcrypt.hash(input.admin.password, 10);
@@ -40,6 +41,7 @@ export async function createCompany(input: {
         frequency: input.frequency,
         allowedStaff: input.allowedStaff,
         languages: input.languages,
+        isDemo: input.isDemo,
       },
     });
     await seedFactors(tx, org.id, input.mode);

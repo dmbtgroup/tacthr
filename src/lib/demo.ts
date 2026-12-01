@@ -84,6 +84,7 @@ function profile(i: number, offset: number): Profile {
 export async function reloadDemoData(organizationId: string) {
   const org = await db.organization.findUnique({ where: { id: organizationId } });
   if (!org) return "Company not found.";
+  if (!org.isDemo) return "Only demo companies take demo data.";
   await db.$transaction(
     async (tx) => {
       await tx.notification.deleteMany({ where: { organizationId } });
@@ -103,6 +104,7 @@ export async function reloadDemoData(organizationId: string) {
 export async function loadDemoData(organizationId: string): Promise<string | null> {
   const org = await db.organization.findUnique({ where: { id: organizationId } });
   if (!org) return "Company not found.";
+  if (!org.isDemo) return "Only demo companies take demo data.";
   if (await db.employee.count({ where: { organizationId } })) return "Demo data only goes into a company without staff.";
   if (!(await db.indicator.count({ where: { organizationId } }))) await db.$transaction((tx) => seedFactors(tx, organizationId, org.mode));
   // The public demo shows made-up factors of its own (mode A), never the standard ones.
@@ -276,7 +278,7 @@ export async function demoCompany() {
   let org = await db.organization.findUnique({ where: { slug: DEMO_SLUG } });
   if (!org)
     org = await db.$transaction(async (tx) => {
-      const o = await tx.organization.create({ data: { slug: DEMO_SLUG, name: "شرکت نمونه", mode: "OWN", frequency: "HALF" } });
+      const o = await tx.organization.create({ data: { slug: DEMO_SLUG, name: "شرکت نمونه", mode: "OWN", frequency: "HALF", isDemo: true } });
       await seedFactors(tx, o.id, "OWN");
       return o;
     });

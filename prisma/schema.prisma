@@ -54,7 +54,7 @@ enum EducationLevel {
 
 model Organization {
   id              String       @id @default(cuid())
-  /// Sign-in address, e.g. "homeco" for tacthr.dmbtgroup.com/homeco.
+  /// Short name identifying the company on the platform, e.g. "homeco".
   slug            String       @unique
   name            String
   mode            EvalMode     @default(STANDARD)
@@ -66,6 +66,8 @@ model Organization {
   /// Languages offered: "fa", "en".
   languages       String[]     @default(["fa", "en"])
   active          Boolean      @default(true)
+  /// A demo company: only these take made-up demo data and can have it reloaded.
+  isDemo          Boolean      @default(false)
   createdAt       DateTime     @default(now())
   users           User[]
   departments     Department[]

@@ -27,34 +27,43 @@ export type SessionUser = {
   /** The user's own staff record, if linked. */
   employeeId: string | null;
   org: OrgInfo | null;
+  /** A platform admin inside a company opened from the platform (with HR's rights there). */
+  viewing: boolean;
 };
 
 export type OrgUser = SessionUser & { org: OrgInfo };
+
+const ORG_FIELDS = { id: true, slug: true, name: true, mode: true, frequency: true, allowedStaff: true, efficiencyShare: true, languages: true, active: true } as const;
 
 /** The session cookie's contents, or null when signed out. */
 export const getSession = cache(async (): Promise<SessionData | null> => readSession((await cookies()).get(SESSION_COOKIE)?.value));
 
 export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
-  const userId = (await getSession())?.userId;
+  const session = await getSession();
+  const userId = session?.userId;
   if (!userId) return null;
   const user = await db.user.findUnique({
     where: { id: userId },
     include: {
-      organization: {
-        select: { id: true, slug: true, name: true, mode: true, frequency: true, allowedStaff: true, efficiencyShare: true, languages: true, active: true },
-      },
+      organization: { select: ORG_FIELDS },
     },
   });
   if (!user || !user.active || user.mustChangePassword) return null;
   if (user.organization && !user.organization.active) return null;
-  const o = user.organization;
+  // A platform admin can open any company from the platform; there they have HR's rights.
+  const viewed =
+    user.isPlatformAdmin && !user.organizationId && session?.viewOrg
+      ? await db.organization.findUnique({ where: { id: session.viewOrg }, select: ORG_FIELDS })
+      : null;
+  const o = viewed ?? user.organization;
   return {
+    viewing: !!viewed,
     id: user.id,
     name: user.name,
     email: user.email,
     isPlatformAdmin: user.isPlatformAdmin,
-    role: user.role,
-    employeeId: user.employeeId,
+    role: viewed ? "HR" : user.role,
+    employeeId: viewed ? null : user.employeeId,
     org: o
       ? {
           id: o.id,
