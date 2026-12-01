@@ -106,6 +106,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
   const pic = (name: string) => `/home/${lang}/${name}.webp`;
   const { company, people } = await demoPeople(lang);
   const pricing = twinOf("/pricing", lang);
+  const num = (n: number) => new Intl.NumberFormat(lang === "fa" ? "fa-IR" : "en-US").format(n);
   return (
     <div className="lp lp-dark" lang={lang} dir={lang === "fa" ? "rtl" : "ltr"}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(lang)) }} />
@@ -115,8 +116,8 @@ export async function Landing({ lang }: { lang: SiteLang }) {
           <div>
             <p className="lp-eyebrow">{t("Staff performance evaluation, made fair.")}</p>
             <h1>
-              {t("Every person,")}
-              <span className="lp-accent">{t("fairly evaluated.")}</span>
+              {t("Performance reviews your team will")}
+              <span className="lp-accent">{t("actually trust.")}</span>
             </h1>
             <p className="lp-lead">
               {t("Weighted efficiency and effectiveness factors, up to three scorers per person, and clear results for HR, managers and staff, in Persian and English, on any device.")}
@@ -136,10 +137,63 @@ export async function Landing({ lang }: { lang: SiteLang }) {
           </div>
         </section>
 
+        <section className="lp-strip">
+          <div>
+            <h2>{t("Step inside a made-up company")}</h2>
+            <p>{t("Staff, scores and reports already filled in. No sign-up: choose who you want to be and look around.")}</p>
+          </div>
+          <a className="lp-btn lp-btn-fill" href="#demo">{t("Open the demo")}</a>
+        </section>
+
+        <section className="lp-block" id="problem">
+          <p className="lp-eyebrow">{t("The problem")}</p>
+          <h2>{t("Why yearly reviews go wrong")}</h2>
+          <p className="lp-muted lp-narrow">{t("Most companies still run performance reviews the way they always have, and meet the same three problems every year.")}</p>
+          <div className="lp-cols">
+            <div className="lp-box">
+              <h3>{t("One opinion decides a whole year")}</h3>
+              <p>{t("One person scores, and that one number drives raises, promotions and morale, fair or not.")}</p>
+            </div>
+            <div className="lp-box">
+              <h3>{t("Paper and Excel take weeks")}</h3>
+              <p>{t("Forms go from hand to hand, versions get mixed up, and HR spends weeks chasing missing scores.")}</p>
+            </div>
+            <div className="lp-box">
+              <h3>{t("Staff don't trust the result")}</h3>
+              <p>{t("When nobody can see how a score was reached, every result is argued with, even the right ones.")}</p>
+            </div>
+          </div>
+          <p className="lp-answer">
+            <b>{t("RASD fixes all three:")}</b> {t("up to three scorers per person, weighted factors everyone can see, and points that show exactly how the result was reached.")}
+          </p>
+        </section>
+
+        <section className="lp-block" id="how">
+          <p className="lp-eyebrow">{t("How it works")}</p>
+          <h2>{t("From an Excel file to finished reports, in three steps")}</h2>
+          <ol className="lp-cols lp-steps">
+            <li className="lp-box">
+              <span className="lp-num">{num(1)}</span>
+              <h3>{t("Import your staff from Excel")}</h3>
+              <p>{t("Bring in your staff list in one go, departments and supervisors included.")}</p>
+            </li>
+            <li className="lp-box">
+              <span className="lp-num">{num(2)}</span>
+              <h3>{t("Choose your factors and period")}</h3>
+              <p>{t("Ready-made efficiency and effectiveness factors or your own, each with its weight, evaluated yearly, every 6 months, every season or every month.")}</p>
+            </li>
+            <li className="lp-box">
+              <span className="lp-num">{num(3)}</span>
+              <h3>{t("Scorers score, RASD does the rest")}</h3>
+              <p>{t("Each scorer scores from 1 to 5. RASD works out the points and averages, reminds whoever hasn't finished and builds the reports.")}</p>
+            </li>
+          </ol>
+        </section>
+
         <section className="lp-feature">
           <div className="lp-text">
             <p className="lp-eyebrow">{t("Scoring")}</p>
-            <h2>{t("Scored by the people who know the work.")}</h2>
+            <h2>{t("Scored by the people who know the work, not just one boss.")}</h2>
             <p className="lp-muted">
               {t("The supervisor and up to two more scorers each score the person from 1 to 5 on every factor, with the meaning of each option in front of them. The result is the average, worked out for you.")}
             </p>
@@ -157,7 +211,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
         <section className="lp-feature lp-flip">
           <div className="lp-text">
             <p className="lp-eyebrow">{t("Reports")}</p>
-            <h2>{t("See strengths at a glance.")}</h2>
+            <h2>{t("See who is improving, and where to help.")}</h2>
             <p className="lp-muted">
               {t("Each person's profile across the efficiency and effectiveness factors, against their department and the whole company. Trends over the periods show who is improving and where to help.")}
             </p>
@@ -209,6 +263,14 @@ export async function Landing({ lang }: { lang: SiteLang }) {
           </div>
         </section>
 
+        <section className="lp-teaser">
+          <p className="lp-eyebrow">{t("Pricing")}</p>
+          <h2>{t("Simple pricing, sized to your company")}</h2>
+          <p className="lp-price">{lang === "fa" ? t("From {price} toman a year", { price: "۲۵٬۰۰۰٬۰۰۰" }) : t("From {price} a year", { price: "$490" })}</p>
+          <p className="lp-muted lp-narrow">{t("The price depends only on how many staff you evaluate, and how often, so a small company doesn't pay what a large one does. Every feature in every plan.")}</p>
+          <Link className="lp-btn lp-btn-line" href={pricing}>{t("See pricing")}</Link>
+        </section>
+
         <section className="lp-demo" id="demo">
           <div>
             <p className="lp-eyebrow">{t("Try the demo")}</p>
@@ -223,6 +285,47 @@ export async function Landing({ lang }: { lang: SiteLang }) {
             people={people}
             text={{ demo: t("Demo"), signInAs: t("Sign in as"), email: t("Email"), password: t("Password"), button: t("Sign in to the demo") }}
           />
+        </section>
+
+        <section className="lp-block">
+          <p className="lp-eyebrow">{t("After you buy")}</p>
+          <h2>{t("We set it up, you start scoring")}</h2>
+          <ol className="lp-cols lp-timeline">
+            <li>
+              <span>{t("First")}</span>
+              <h3>{t("Your company is created")}</h3>
+              <p className="lp-muted">{t("Your company gets its own address and your HR account is ready to sign in.")}</p>
+            </li>
+            <li>
+              <span>{t("Next")}</span>
+              <h3>{t("Staff and factors are brought in")}</h3>
+              <p className="lp-muted">{t("Your staff list is imported from Excel, and your factors and weights are set.")}</p>
+            </li>
+            <li>
+              <span>{t("Then")}</span>
+              <h3>{t("You run your first period")}</h3>
+              <p className="lp-muted">{t("HR opens the period, scorers are reminded, and the reports fill in as the scores arrive.")}</p>
+            </li>
+          </ol>
+        </section>
+
+        <section className="lp-block" id="faq">
+          <p className="lp-eyebrow">{t("FAQ")}</p>
+          <h2>{t("Questions HR teams ask us")}</h2>
+          <div className="lp-faq">
+            {[
+              [t("Can we use our own factors?"), t("Yes. Use the ready-made efficiency and effectiveness factors, or define your own and give each one its weight.")],
+              [t("Can a scorer be changed?"), t("Yes. HR can change a person's supervisor or other scorers at any time, or give a whole department a new scorer at once.")],
+              [t("What happens if someone is under 50 % twice in a row?"), t("HR gets an alert and records a decision, so it is followed up early, with a conversation, training or a change of role.")],
+              [t("Does RASD work in Persian with Jalali dates?"), t("Yes. Every screen is in Persian and English, and Persian screens use Jalali dates.")],
+              [t("What will it cost for our company?"), t("It depends on how many staff you evaluate and how often. The pricing page shows the price for every size.")],
+            ].map(([q, a]) => (
+              <details key={q}>
+                <summary>{q}</summary>
+                <p className="lp-muted">{a}</p>
+              </details>
+            ))}
+          </div>
         </section>
 
         <section className="lp-contact">

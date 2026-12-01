@@ -18,6 +18,8 @@ export function PublicHeader({ lang, path, active }: { lang: SiteLang; path: str
           <LpBrand lang={lang} />
         </Link>
         <nav className="lp-nav">
+          <Link className="lp-nav-wide" href={`${twinOf("/", lang)}#how`}>{t("How it works")}</Link>
+          <Link className="lp-nav-wide" href={`${twinOf("/", lang)}#faq`}>{t("FAQ")}</Link>
           <Link href={twinOf("/pricing", lang)} aria-current={active === "pricing" ? "page" : undefined}>{t("Pricing")}</Link>
           <Link href={twinOf("/signin", lang)} aria-current={active === "signin" ? "page" : undefined}>{t("Sign in")}</Link>
         </nav>
