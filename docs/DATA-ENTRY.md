@@ -29,20 +29,20 @@ window with a short explanation and a × to close it. The help texts are listed 
 
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
-| Company name | نام شرکت | ✓ | Text | Shown on the sign-in page and the menu |
-| Sign-in address | نشانی ورود | ✓ | Small Latin letters, digits and dashes, up to 40, unique | The company's own sign-in page |
+| Company name | نام شرکت | ✓ | Text | Shown in the menu and in Choose your company |
+| Short name | نام کوتاه | ✓ | Small Latin letters, digits and dashes, up to 40, unique | Identifies the company on the platform |
 | Evaluation mode | حالت ارزیابی | ✓ | A: the organization's own factors / B: standard factors | See specification v1.1 |
 | Evaluation frequency | دفعات ارزیابی | ✓ | Once a year / every 6 months / every 3 months (seasonal) / every month; default every 6 months | Sets the evaluation periods: the year (Farvardin–Esfand), the two halves, the four seasons, or each month |
 | Allowed active staff | تعداد نیروی انسانی مجاز | ✓ | Whole number, 1 or more | The most active staff the company's plan allows (pricing chapter) |
 | Languages | زبان‌ها | ✓ | فارسی, English (at least one) | Both by default |
 | First user (HR): name | نام | ✓ (new) | Text | Gets the HR role |
 | First user: email | ایمیل | ✓ (new) | Email | Sign-in name |
-| First user: password | رمز عبور | ✓ (new) | 8 characters or more | |
+| First user: password | رمز عبور | ✓ (new) | 8 characters or more | Temporary: replaced at the first sign-in |
 | Active | فعال | | Yes / no (edit only) | Unticked = suspended: nobody can sign in, data kept |
 
 **Help (ⓘ):**
-- **New company:** Creates a client company and its first HR user. The sign-in address is the company's own sign-in page. The evaluation mode, evaluation frequency and allowed active staff follow the company's plan.
-- **First user (HR):** This person gets the HR role and receives the sign-in address and password.
+- **New company:** Creates a client company and its first HR user. The evaluation mode, evaluation frequency and allowed active staff follow the company's plan.
+- **First user (HR):** This person gets the HR role and receives their email and password; they choose their own password at the first sign-in.
 
 ## 2. Settings (HR / CEO)
 More sections will be added here later. For now: the **efficiency / effectiveness split**, and the
@@ -155,7 +155,7 @@ updated, not added again; new departments are created; a supervisor can be a row
 | Email | ایمیل | ✓ | Email, unique in the company | Sign-in name |
 | Role | نقش | ✓ | Employee / manager-supervisor / HR / CEO-board | See the rights below |
 | Staff record | پرونده پرسنلی | ✓ for manager and employee | One of the active staff, one account per person | Links the account to the person scored or scoring |
-| Password | رمز عبور | ✓ (new) | 8 characters or more | Left empty on edit to keep it |
+| Password | رمز عبور | ✓ (new) | 8 characters or more | Temporary: replaced at the first sign-in. Left empty on edit to keep it |
 | Active | فعال | | Yes / no (edit only) | Nobody can remove their own access |
 
 | Role | Can |
@@ -165,14 +165,28 @@ updated, not added again; new departments are created; a supervisor can be a row
 | HR (منابع انسانی) | Staff and their scorers, users, factors, periods and settings; notified each time a scorer completes a person's scoring, and of whatever needs following up; not the board's decisions |
 | CEO / board (مدیرعامل / هیئت‌مدیره) | Everything HR can do |
 
-**My account**: current password ✓, new password ✓ (8+).
+**My account**: current password ✓, new password ✓ (10+).
+
+**Signing in** (everyone, at `/signin`): email ✓, password ✓, *Keep me signed in*.
+- The account decides where it opens: one company opens straight away; the same email and password in several
+  companies shows **Choose your company**; the system administrator goes to the platform. Inside the app, the
+  company name at the top switches between the person's companies.
+- *Keep me signed in* keeps the session for 30 days on that browser; otherwise it ends when the browser closes.
+- After 5 wrong passwords, the account waits 15 minutes.
+- A password set by HR or the system administrator is temporary: at the first sign-in the person chooses their
+  own (10 characters or more) before any page opens.
+- *Forgot password?*: HR sets a new temporary password.
+
+![Sign in](screens/en/4-signin.png)
+![Choose your company](screens/en/4-choose.png)
+
 
 ![My account](screens/en/4-account.png)
 
 **Help (ⓘ):**
 - **Users:** People who can sign in. The role decides what each user can do; managers and employees are linked to their staff record.
-- **New user:** The email is the sign-in name. Send the person the sign-in address and password.
-- **My account:** Change your password; use 8 characters or more.
+- **New user:** The email is the sign-in name. Send the person their password; they choose their own at the first sign-in.
+- **My account:** Change your password; use 10 characters or more.
 
 ## 5. Factors (HR / CEO)
 Process 3. Fields depend on the evaluation mode.

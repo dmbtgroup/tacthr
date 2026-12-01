@@ -33,9 +33,9 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Actor | System administrator; System |
 | Goal | A new client company can start using the system |
 | Trigger | A new client signs up |
-| Preconditions | The sign-in address isn't used by another company |
-| Main steps | 1. The administrator enters the name, sign-in address, evaluation mode (A or B), evaluation frequency, allowed active staff, languages and the first user (name, email, password).<br>2. The system creates the company with the instruction's default factors and the first user with the HR role.<br>3. The administrator sends HR the sign-in address and password. |
-| Alternatives and exceptions | Sign-in address taken or not valid: the system asks for another. A company can later be suspended: nobody signs in, its data is kept. |
+| Preconditions | The short name isn't used by another company |
+| Main steps | 1. The administrator enters the name, short name, evaluation mode (A or B), evaluation frequency, allowed active staff, languages and the first user (name, email, password).<br>2. The system creates the company with the instruction's default factors and the first user with the HR role.<br>3. The administrator sends HR their email and temporary password. |
+| Alternatives and exceptions | Short name taken or not valid: the system asks for another. A company can later be suspended: nobody signs in, its data is kept. |
 | Result | The company exists with its factors and an HR user |
 | Process / page | Process 1 (Setting up a client company) · Data entry, section 1 (Companies) |
 
@@ -106,7 +106,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Goal | Let someone sign in |
 | Trigger | A scorer, manager or employee needs to use the system |
 | Preconditions | For managers and employees, a staff record without an account |
-| Main steps | 1. HR enters the name, email, role, staff record and a password.<br>2. The system creates the account.<br>3. HR sends the sign-in address and password. |
+| Main steps | 1. HR enters the name, email, role, staff record and a password.<br>2. The system creates the account.<br>3. HR sends the person their email and temporary password. |
 | Alternatives and exceptions | Email already used in the company: refused. Nobody can remove their own access. |
 | Result | The person can sign in with the rights of their role |
 | Process / page | Process 2 (Staff and user accounts) · Data entry, section 4 (Users) |
@@ -118,8 +118,8 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Goal | Use the system safely |
 | Trigger | First sign-in, or whenever the user wants |
 | Preconditions | An active account in an active company |
-| Main steps | 1. The user opens the company's sign-in address and signs in.<br>2. On **My account**, the user enters the current password and a new one. |
-| Alternatives and exceptions | Wrong email or password: refused. Suspended account or company: no sign-in. |
+| Main steps | 1. The user opens **Sign in** and enters their email and password, with *Keep me signed in* if wanted.<br>2. With a temporary password, the user first chooses their own (10 characters or more).<br>3. The system opens the user's company; with accounts in several companies, the user chooses one, and can switch later from the company name at the top. The system administrator goes to the platform.<br>4. Later, on **My account**, the user can enter the current password and a new one. |
+| Alternatives and exceptions | Wrong email or password: refused. 5 wrong passwords: the account waits 15 minutes. Forgotten password: HR sets a new temporary one. Suspended account or company: no sign-in. |
 | Result | The user is signed in with their own password |
 | Process / page | Process 2 (Staff and user accounts) · Data entry, section 4 (Users: My account) |
 

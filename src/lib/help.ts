@@ -37,7 +37,7 @@ export const HELP = {
     text: "People who can sign in. The role decides what each user can do; managers and employees are linked to their staff record.",
   },
   newUser: { title: "New user", text: "The email is the sign-in name. Send the person their password; they choose their own at the first sign-in." },
-  account: { title: "My account", text: "Change your password; use 8 characters or more." },
+  account: { title: "My account", text: "Change your password; use 10 characters or more." },
   factorsOwn: {
     title: "Factors",
     text: "What people are scored on. Enter your own factors and weight each from 1 to 10; 0 switches a factor off. The total of the weights is shown under each list.",

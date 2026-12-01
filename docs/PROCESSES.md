@@ -32,12 +32,12 @@ The fields entered at each step are listed in [Data entry, page by page](DATA-EN
 ## 1. Setting up a client company
 ![Process 1](bpmn/p1_company_setup.png)
 
-1. The system administrator creates the company: name, sign-in address, evaluation mode, evaluation
+1. The system administrator creates the company: name, short name, evaluation mode, evaluation
    frequency, languages and
    the first user, who gets the HR role.
 2. The system creates the company with the instruction's default factors and the HR sign-in.
-3. The administrator sends HR the sign-in address and password.
-4. HR signs in, changes the password and checks the efficiency / effectiveness split and languages.
+3. The administrator sends HR their email and temporary password.
+4. HR signs in, chooses their own password and checks the efficiency / effectiveness split and languages.
 
 ## 2. Staff and user accounts
 ![Process 2](bpmn/p2_staff_and_users.png)
@@ -54,8 +54,8 @@ The fields entered at each step are listed in [Data entry, page by page](DATA-EN
    scorer, second or third, and everyone or the department, and asks whether to replace them. If HR
    doesn't replace, nothing changes.
 4. People who need to sign in get a user account: managers and employees are linked to their staff
-   record. HR sends them the sign-in address and password; they change the password when they first
-   sign in.
+   record. HR sends them their email and temporary password; they choose their own password when they
+   first sign in, and the system opens their company.
 5. People who leave are marked inactive, never deleted, so their history stays.
 
 ## 3. Setting up the evaluation factors

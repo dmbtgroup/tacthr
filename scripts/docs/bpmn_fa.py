@@ -21,11 +21,11 @@ FA = {
     "HR, with the supervisor, unit manager and CEO": "منابع انسانی با سرپرست، مدیر واحد و مدیرعامل",
     # Process 1
     "New client company": "شرکت مشتری جدید",
-    "Create the company: name, sign-in address, evaluation mode and frequency, languages, first HR user": "ایجاد شرکت: نام، نشانی ورود، حالت و دفعات ارزیابی، زبان‌ها، نخستین کاربر منابع انسانی",
+    "Create the company: name, short name, evaluation mode and frequency, languages, first HR user": "ایجاد شرکت: نام، نام کوتاه، حالت و دفعات ارزیابی، زبان‌ها، نخستین کاربر منابع انسانی",
     "Create the company with the default factors and the HR sign-in": "ایجاد شرکت با شاخص‌های پیش‌فرض و حساب منابع انسانی",
     "Demo company?": "شرکت نمایشی؟",
     "Fill with made-up staff, evaluations and salaries": "بارگذاری پرسنل، ارزیابی‌ها و حقوق نمایشی",
-    "Send HR the sign-in address and password": "ارسال نشانی ورود و رمز عبور به منابع انسانی",
+    "Send HR their email and temporary password": "ارسال ایمیل و رمز موقت به منابع انسانی",
     "Sign in, change the password, check the efficiency / effectiveness split and languages": "ورود، تغییر رمز عبور، بررسی نسبت کارایی به اثربخشی و زبان‌ها",
     "Company ready": "شرکت آماده است",
     # Process 2
@@ -41,7 +41,7 @@ FA = {
     "Yes: fix the rows": "بله: اصلاح ردیف‌ها",
     "Needs a sign-in?": "حساب کاربری لازم است؟",
     "Create the user: name, email, role, staff record, password": "ایجاد کاربر: نام، ایمیل، نقش، پرونده پرسنلی، رمز عبور",
-    "Send the sign-in address and password": "ارسال نشانی ورود و رمز عبور",
+    "Send the email and temporary password": "ارسال ایمیل و رمز موقت",
     "Sign in and change the password": "ورود و تغییر رمز عبور",
     "Staff member can sign in": "کارمند می‌تواند وارد شود",
     "Staff recorded": "پرسنل ثبت شد",

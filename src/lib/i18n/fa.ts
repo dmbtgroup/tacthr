@@ -550,7 +550,7 @@ export const FA: Record<string, string> = {
   "Enter as {role}": "ورود به‌عنوان {role}",
   "Demo company with made-up data. You are signed in as {name}.": "شرکت نمونه با داده‌های ساختگی. شما با نام {name} وارد شده‌اید.",
   "Choose another role": "انتخاب نقش دیگر",
-  "Change your password; use 8 characters or more.": "رمز عبور خود را تغییر دهید؛ حداقل ۸ نویسه.",
+  "Change your password; use 10 characters or more.": "رمز عبور خود را تغییر دهید؛ حداقل ۱۰ نویسه.",
   "Choose the period to open. Eligible staff are added with their scorers, and scoring is due 20 days after the period ends.": "دوره‌ای را که می‌خواهید باز کنید انتخاب کنید. پرسنل مشمول با امتیازدهندگانشان اضافه می‌شوند و مهلت امتیازدهی ۲۰ روز پس از پایان دوره است.",
   "Decision": "تصمیم",
   "Departments group staff for reports and for setting scorers.": "واحدها پرسنل را برای گزارش‌ها و تعیین امتیازدهنده دسته‌بندی می‌کنند.",

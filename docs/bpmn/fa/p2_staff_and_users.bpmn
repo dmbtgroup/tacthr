@@ -49,7 +49,7 @@
     <bpmn:serviceTask id="p2_staff_and_users_sAll" name="ثبت امتیازدهنده برای همه افراد دامنه به جز خودش"><bpmn:incoming>p2_staff_and_users_f12</bpmn:incoming><bpmn:incoming>p2_staff_and_users_f15</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f17</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="p2_staff_and_users_gAcc" name="حساب کاربری لازم است؟"><bpmn:incoming>p2_staff_and_users_f10</bpmn:incoming><bpmn:incoming>p2_staff_and_users_f17</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f18</bpmn:outgoing><bpmn:outgoing>p2_staff_and_users_f19</bpmn:outgoing></bpmn:exclusiveGateway>
     <bpmn:userTask id="p2_staff_and_users_tUser" name="ایجاد کاربر: نام، ایمیل، نقش، پرونده پرسنلی، رمز عبور"><bpmn:incoming>p2_staff_and_users_f18</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f20</bpmn:outgoing></bpmn:userTask>
-    <bpmn:manualTask id="p2_staff_and_users_tSend" name="ارسال نشانی ورود و رمز عبور"><bpmn:incoming>p2_staff_and_users_f20</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f21</bpmn:outgoing></bpmn:manualTask>
+    <bpmn:manualTask id="p2_staff_and_users_tSend" name="ارسال ایمیل و رمز موقت"><bpmn:incoming>p2_staff_and_users_f20</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f21</bpmn:outgoing></bpmn:manualTask>
     <bpmn:userTask id="p2_staff_and_users_tSign" name="ورود و تغییر رمز عبور"><bpmn:incoming>p2_staff_and_users_f21</bpmn:incoming><bpmn:outgoing>p2_staff_and_users_f22</bpmn:outgoing></bpmn:userTask>
     <bpmn:endEvent id="p2_staff_and_users_e1" name="کارمند می‌تواند وارد شود"><bpmn:incoming>p2_staff_and_users_f22</bpmn:incoming></bpmn:endEvent>
     <bpmn:endEvent id="p2_staff_and_users_e2" name="پرسنل ثبت شد"><bpmn:incoming>p2_staff_and_users_f19</bpmn:incoming></bpmn:endEvent>
