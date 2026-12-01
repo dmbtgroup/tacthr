@@ -7,6 +7,7 @@ import { DEMO_SLUG, demoCompany } from "@/lib/demo";
 import { alternatesFor, SITE_URL, twinOf, type SiteLang } from "@/lib/site";
 import { PublicFooter, PublicHeader } from "../PublicFrame";
 import { DemoCard, type DemoPerson } from "./DemoCard";
+import { HeroVideo } from "./HeroVideo";
 
 /** Titles and descriptions in the words people search for. */
 const SEO = {
@@ -133,7 +134,11 @@ export async function Landing({ lang }: { lang: SiteLang }) {
               <span />
               <span />
             </div>
-            <img src={pic("hero")} width={1400} height={546} alt={t("The organization report: average scores, the trend over the periods and departments compared")} />
+            <img src={pic("hero-figures")} width={1400} height={158} alt={t("The organization report: average scores, the trend over the periods and departments compared")} />
+            <div className="lp-hero-charts">
+              <HeroVideo src={`/home/${lang}/trend.mp4`} poster={pic("trend")} label={t("Organization average over the periods")} />
+              <HeroVideo src={`/home/${lang}/departments.mp4`} poster={pic("departments")} label={t("Departments compared")} />
+            </div>
           </div>
         </section>
 
