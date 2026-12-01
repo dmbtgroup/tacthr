@@ -36,7 +36,7 @@ export const HELP = {
     title: "Users",
     text: "People who can sign in. The role decides what each user can do; managers and employees are linked to their staff record.",
   },
-  newUser: { title: "New user", text: "The email is the sign-in name. Send the person the sign-in address and password." },
+  newUser: { title: "New user", text: "The email is the sign-in name. Send the person their password; they choose their own at the first sign-in." },
   account: { title: "My account", text: "Change your password; use 8 characters or more." },
   factorsOwn: {
     title: "Factors",
@@ -66,13 +66,13 @@ export const HELP = {
   },
   newCompany: {
     title: "New company",
-    text: "Creates a client company and its first HR user. The sign-in address is the company's own sign-in page. The evaluation mode, evaluation frequency and allowed active staff follow the company's plan.",
+    text: "Creates a client company and its first HR user. The evaluation mode, evaluation frequency and allowed active staff follow the company's plan.",
   },
   companyManagers: {
     title: "Company managers (HR)",
     text: "The company's HR users, the first one created at the top. Correct a name or sign-in email, or type a new password for someone who forgot theirs and send it to them.",
   },
-  firstUser: { title: "First user (HR)", text: "This person gets the HR role and receives the sign-in address and password." },
+  firstUser: { title: "First user (HR)", text: "This person gets the HR role and receives their email and password; they choose their own password at the first sign-in." },
   reports: {
     title: "Reports",
     text: "Results for the organization, a department or a person. Choose the period at the top; Download PDF saves what you see.",

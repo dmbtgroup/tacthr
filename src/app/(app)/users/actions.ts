@@ -43,10 +43,15 @@ export async function saveUser(form: FormData) {
     if (id === me.id && (!active || !(role === "HR" || role === "CEO"))) fail("You can't remove your own access.");
     await db.user.update({
       where: { id },
-      data: { ...data, active, ...(password ? { passwordHash: await bcrypt.hash(password, 10) } : {}) },
+      data: {
+        ...data,
+        active,
+        // A password set for someone else is temporary: they choose their own at the next sign-in.
+        ...(password ? { passwordHash: await bcrypt.hash(password, 10), mustChangePassword: id !== me.id } : {}),
+      },
     });
   } else {
-    await db.user.create({ data: { ...data, organizationId: orgId, passwordHash: await bcrypt.hash(password, 10) } });
+    await db.user.create({ data: { ...data, organizationId: orgId, passwordHash: await bcrypt.hash(password, 10), mustChangePassword: true } });
   }
   revalidatePath("/users");
   done("{name} saved.", { name });

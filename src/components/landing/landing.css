@@ -544,6 +544,134 @@
   padding: 0 18px 16px;
 }
 
+/* Sign in, choose your company, new password */
+.lp-signin {
+  min-height: 62vh;
+  padding-top: 56px !important;
+  padding-bottom: 56px !important;
+}
+.lp-signin > .lp-card,
+.lp-signin > form {
+  max-width: 420px;
+  margin: 0 auto;
+}
+.lp-card-title {
+  font-size: 1.5rem !important;
+  margin: 0 !important;
+}
+.lp-card-sub {
+  margin: 2px 0 0 !important;
+}
+.lp-error {
+  margin: 0 !important;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fde8e8;
+  color: #b91c1c;
+  font-size: 0.92rem;
+}
+.lp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font-size: 0.9rem;
+}
+.lp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.lp-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--lp-btn);
+}
+.lp-forgot summary {
+  color: var(--lp-accent);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.lp-forgot summary::-webkit-details-marker {
+  display: none;
+}
+.lp-forgot p {
+  margin: 6px 0 0 !important;
+  color: var(--lp-muted);
+  max-width: 220px;
+}
+.lp-card-foot {
+  margin: 0 !important;
+  text-align: center;
+  font-size: 0.9rem;
+}
+.lp-signin > .lp-card-foot {
+  margin: 14px auto 0 !important;
+}
+.lp-card-foot a,
+.lp-link {
+  color: var(--lp-accent) !important;
+  font-weight: 600;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.lp-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--lp-soft);
+}
+.lp-who > span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--lp-btn);
+  color: #fff;
+  font-weight: 800;
+}
+.lp-who b,
+.lp-who small {
+  display: block;
+}
+.lp-who small {
+  color: var(--lp-muted);
+}
+.lp-choices {
+  display: grid;
+  gap: 8px;
+}
+.lp-choice {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--lp-line);
+  border-radius: 12px;
+  background: var(--lp-bg);
+  color: var(--lp-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.lp-choice:hover {
+  border-color: var(--lp-accent);
+}
+.lp-choice small {
+  color: var(--lp-muted);
+}
+
 /* Contact and footer */
 .lp-contact {
   padding: 48px 0;

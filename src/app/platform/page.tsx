@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { db } from "@/lib/db";
 import { requirePlatformAdmin } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
@@ -26,11 +25,8 @@ function CompanyFields({ t, c }: { t: T; c?: Company }) {
           <input className="input" name="name" defaultValue={c?.name} required />
         </div>
         <div>
-          <label className="label">{t("Address")}</label>
-          <div className="flex items-center gap-1" dir="ltr">
-            <span className="shrink-0 text-sm text-slate-500">tacthr.dmbtgroup.com/</span>
-            <input className="input" name="slug" defaultValue={c?.slug} pattern="[a-z0-9][a-z0-9\-]{0,39}" required />
-          </div>
+          <label className="label">{t("Short name")}</label>
+          <input className="input text-start" dir="ltr" name="slug" defaultValue={c?.slug} pattern="[a-z0-9][a-z0-9\-]{0,39}" required />
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
@@ -124,7 +120,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
           <thead>
             <tr>
               <th>{t("Company")}</th>
-              <th>{t("Address")}</th>
+              <th>{t("Short name")}</th>
               <th>{t("Mode")}</th>
               <th>{t("Evaluation frequency")}</th>
               <th>{t("Staff")}</th>
@@ -138,9 +134,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                 <td data-label={t("Company")}>
                   {c.name} {!c.active && <span className="text-xs">({t("suspended")})</span>}
                 </td>
-                <td data-label={t("Address")} dir="ltr" className="text-start">
-                  <Link className="text-brand-700 hover:underline" href={`/${c.slug}`}>/{c.slug}</Link>
-                </td>
+                <td data-label={t("Short name")} dir="ltr" className="text-start">{c.slug}</td>
                 <td data-label={t("Mode")}>{c.mode === "OWN" ? t("Mode A") : t("Mode B")}</td>
                 <td data-label={t("Evaluation frequency")}>{frequencyName(t, c.frequency)}</td>
                 <td data-label={t("Staff")}>{t("Active: {n} of {max}", { n: num(t, c._count.employees), max: num(t, c.allowedStaff) })}</td>

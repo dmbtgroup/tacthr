@@ -17,7 +17,7 @@ async function enter(form: FormData) {
   if (!ROLES.includes(role)) redirect("/try");
   const user = await demoUser(role);
   if (!user) redirect("/try");
-  await startSession(user.id);
+  await startSession({ userId: user!.id, accounts: [user!.id], keep: false });
   redirect("/home");
 }
 

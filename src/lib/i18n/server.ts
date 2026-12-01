@@ -3,18 +3,12 @@ import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { companyLangs, isLang, LANG_COOKIE, LANGS, makeT, type Lang } from ".";
 import { getCurrentUser } from "../auth";
-import { db } from "../db";
-import { COMPANY_HEADER, PAGE_LANG_HEADER } from "../session";
+import { PAGE_LANG_HEADER } from "../session";
 
-/** The languages on offer: the signed-in user's company's, or on a company's sign-in page that company's. */
+/** The languages on offer: the signed-in user's company's, else both. */
 export const getLanguages = cache(async (): Promise<Lang[]> => {
   const user = await getCurrentUser();
   if (user?.org) return companyLangs(user.org.languages);
-  const slug = (await headers()).get(COMPANY_HEADER);
-  if (slug) {
-    const org = await db.organization.findUnique({ where: { slug }, select: { languages: true } });
-    if (org) return companyLangs(org.languages);
-  }
   return [...LANGS];
 });
 

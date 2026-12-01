@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { COMPANY_HEADER, HOME_COOKIE, PAGE_LANG_HEADER, SESSION_COOKIE, SLUG_PATTERN, verifySession } from "@/lib/session";
+import { PAGE_LANG_HEADER, readSession, SESSION_COOKIE } from "@/lib/session";
 import { langOfPath, twinOf } from "@/lib/site";
 
-/** The app's own pages, which need a session. The public pages, /login and company pages (/homeco) are open. */
-const PROTECTED = /^\/(home|staff|users|settings|factors|evaluations|salaries|reports|people|me|alerts|notifications|platform|account|api)(\/|$)/;
+/** The app's own pages, which need a session; the rest is public. */
+const PROTECTED = /^\/(choose|password|home|staff|users|settings|factors|evaluations|salaries|reports|people|me|alerts|notifications|platform|account|api)(\/|$)/;
 
 /** Everything but the public pages stays out of search engines. */
 function noindex(res: NextResponse) {
@@ -30,22 +30,10 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
-  if (!PROTECTED.test(path)) {
-    // A company's sign-in page (e.g. /homeco) is shown in that company's languages.
-    const slug = path.slice(1).toLowerCase();
-    if (SLUG_PATTERN.test(slug)) {
-      const requestHeaders = new Headers(req.headers);
-      requestHeaders.set(COMPANY_HEADER, slug);
-      return noindex(NextResponse.next({ request: { headers: requestHeaders } }));
-    }
-    return noindex(NextResponse.next());
-  }
-  const userId = await verifySession(req.cookies.get(SESSION_COOKIE)?.value);
-  if (!userId) {
+  if (!PROTECTED.test(path)) return noindex(NextResponse.next());
+  if (!(await readSession(req.cookies.get(SESSION_COOKIE)?.value))) {
     const url = req.nextUrl.clone();
-    // Back to the company page they last signed in on, else the main sign-in page.
-    const home = req.cookies.get(HOME_COOKIE)?.value;
-    url.pathname = home && SLUG_PATTERN.test(home) ? `/${home}` : "/login";
+    url.pathname = "/signin";
     url.search = "";
     return noindex(NextResponse.redirect(url));
   }

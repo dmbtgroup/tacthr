@@ -87,6 +87,11 @@ model User {
   role            Role           @default(EMPLOYEE)
   isPlatformAdmin Boolean        @default(false)
   active          Boolean        @default(true)
+  /// A password set by HR or the platform: the person chooses their own at the next sign-in.
+  mustChangePassword Boolean     @default(false)
+  /// Wrong passwords in a row; at 5 the account waits 15 minutes (lockedUntil).
+  failedLogins    Int            @default(0)
+  lockedUntil     DateTime?
   /// The staff record this account belongs to (who they score as, what they see as their own).
   employeeId      String?        @unique
   employee        Employee?      @relation(fields: [employeeId], references: [id], onDelete: SetNull)

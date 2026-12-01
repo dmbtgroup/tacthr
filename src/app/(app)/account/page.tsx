@@ -16,7 +16,7 @@ async function changePassword(form: FormData) {
   const u = await db.user.findUnique({ where: { id: user.id } });
   if (!u || !(await bcrypt.compare(current, u.passwordHash)))
     redirect(`/account?error=${encodeURIComponent(msg("Your current password isn't right."))}`);
-  if (next.length < 8) redirect(`/account?error=${encodeURIComponent(msg("Passwords need at least 8 characters."))}`);
+  if (next.length < 10) redirect(`/account?error=${encodeURIComponent(msg("Passwords need at least 10 characters."))}`);
   await db.user.update({ where: { id: user.id }, data: { passwordHash: await bcrypt.hash(next, 10) } });
   redirect(`/account?notice=${encodeURIComponent(msg("Password changed."))}`);
 }
@@ -42,7 +42,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           </div>
           <div>
             <label className="label">{t("New password")}</label>
-            <input className="input" name="next" type="password" minLength={8} autoComplete="new-password" dir="ltr" required />
+            <input className="input" name="next" type="password" minLength={10} autoComplete="new-password" dir="ltr" required />
           </div>
         </div>
         <button className="btn-primary" type="submit">{t("Save")}</button>

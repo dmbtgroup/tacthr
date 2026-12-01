@@ -1,22 +1,13 @@
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { getCurrentUser } from "@/lib/auth";
 import { SLUG_PATTERN } from "@/lib/session";
-import { LoginForm } from "../login/LoginForm";
+import { DEMO_SLUG } from "@/lib/demo";
 
-/** A company's own sign-in page, e.g. tacthr.dmbtgroup.com/homeco. */
-export default async function CompanySignIn({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ error?: string }>;
-}) {
+/** A company's old sign-in address (e.g. /homeco): links already shared open the one sign-in page. */
+export default async function CompanyAddress({ params }: { params: Promise<{ slug: string }> }) {
   const slug = (await params).slug.toLowerCase();
   if (!SLUG_PATTERN.test(slug)) notFound();
-  const org = await db.organization.findUnique({ where: { slug }, select: { slug: true, name: true } });
-  if (!org) notFound();
-  const user = await getCurrentUser();
-  if (user?.org?.slug === slug) redirect("/home");
-  return <LoginForm company={org} error={(await searchParams).error} />;
+  if (!(await db.organization.findUnique({ where: { slug }, select: { id: true } }))) notFound();
+  // The demo company's old address opens the demo.
+  redirect(slug === DEMO_SLUG ? "/try" : "/signin");
 }

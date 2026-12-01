@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   const lang = req.nextUrl.searchParams.get("lang");
   const user = ROLES.includes(role) ? await demoUser(role) : null;
   if (!user) return NextResponse.redirect(new URL("/try", req.url));
-  await startSession(user.id);
+  await startSession({ userId: user.id, accounts: [user.id], keep: false });
   const res = NextResponse.redirect(new URL("/home", req.url));
   if (isLang(lang)) res.cookies.set(LANG_COOKIE, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   res.headers.set("X-Robots-Tag", "noindex, nofollow");

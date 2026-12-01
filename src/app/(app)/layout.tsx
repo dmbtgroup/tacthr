@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { requireUser, canManage, canScore } from "@/lib/auth";
+import { requireUser, canManage, canScore, myAccounts } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import { AppShell, Icon, type ShellLink } from "@/components/AppShell";
 import { LangSwitch } from "@/components/LangSwitch";
-import { logout } from "../login/actions";
+import { chooseAccount, logout } from "../login/actions";
+import { roleName } from "@/lib/roles";
 import { Logo } from "@/components/Logo";
 import { db } from "@/lib/db";
 import { runRulesSometimes } from "@/lib/notify";
@@ -31,15 +32,41 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   await runRulesSometimes(user.org.id);
   const unread = await db.notification.count({ where: { userId: user.id, readAt: null } });
+  // The other companies this sign-in opened, for the menu on the company's name.
+  const others = (await myAccounts()).filter((a) => a.id !== user.id);
 
   return (
     <AppShell
       links={links}
       brand={
-        <Link href="/home" className="flex items-center gap-2">
-          <span className="hidden sm:inline-flex"><Logo className="h-7 w-auto" textClassName="text-lg" /></span>
-          <span className="truncate font-semibold">{user.org.name}</span>
-        </Link>
+        <div className="flex min-w-0 items-center gap-2">
+          <Link href="/home" className="hidden sm:inline-flex"><Logo className="h-7 w-auto" textClassName="text-lg" /></Link>
+          {others.length ? (
+            <details className="relative min-w-0">
+              <summary className="flex cursor-pointer list-none items-center gap-1 font-semibold [&::-webkit-details-marker]:hidden">
+                <span className="truncate">{user.org.name}</span>
+                <span aria-hidden className="text-xs text-slate-500">▾</span>
+              </summary>
+              <div className="absolute start-0 z-30 mt-2 w-64 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+                <p className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold text-brand-700">
+                  <span aria-hidden>✓</span>
+                  {user.org.name}
+                </p>
+                {others.map((a) => (
+                  <form key={a.id} action={chooseAccount}>
+                    <input type="hidden" name="id" value={a.id} />
+                    <button type="submit" className="flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-start text-sm hover:bg-slate-100">
+                      <span className="ps-5">{a.platform ? t("Platform") : a.company}</span>
+                      <span className="text-xs text-slate-500">{a.platform ? t("Platform admin") : roleName(t, a.role)}</span>
+                    </button>
+                  </form>
+                ))}
+              </div>
+            </details>
+          ) : (
+            <Link href="/home" className="truncate font-semibold">{user.org.name}</Link>
+          )}
+        </div>
       }
       account={
         <>

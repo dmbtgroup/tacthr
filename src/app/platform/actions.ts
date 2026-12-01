@@ -113,7 +113,7 @@ export async function addAdmin(form: FormData) {
   if (!name || !email) fail("Enter the name and email.");
   if (password.length < 8) fail("Passwords need at least 8 characters.");
   if (await db.user.findFirst({ where: { email, isPlatformAdmin: true } })) fail("{email} is already a platform admin.", { email });
-  await db.user.create({ data: { name, email, passwordHash: await bcrypt.hash(password, 10), isPlatformAdmin: true, role: "HR" } });
+  await db.user.create({ data: { name, email, passwordHash: await bcrypt.hash(password, 10), mustChangePassword: true, isPlatformAdmin: true, role: "HR" } });
   revalidatePath("/platform");
   done("Platform admin {name} added.", { name });
 }
@@ -133,7 +133,7 @@ export async function saveCompanyManager(form: FormData) {
   if (taken) fail("{email} is already used in this company.", { email });
   await db.user.update({
     where: { id },
-    data: { name, email, ...(password ? { passwordHash: await bcrypt.hash(password, 10) } : {}) },
+    data: { name, email, ...(password ? { passwordHash: await bcrypt.hash(password, 10), mustChangePassword: true } : {}) },
   });
   revalidatePath("/platform");
   done(password ? "{name} saved, with the new password." : "{name} saved.", { name });

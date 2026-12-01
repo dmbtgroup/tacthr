@@ -44,7 +44,7 @@ export async function createCompany(input: {
     });
     await seedFactors(tx, org.id, input.mode);
     await tx.user.create({
-      data: { organizationId: org.id, name: input.admin.name, email: input.admin.email, passwordHash, role: "HR" },
+      data: { organizationId: org.id, name: input.admin.name, email: input.admin.email, passwordHash, mustChangePassword: true, role: "HR" },
     });
     return org;
   });

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import type { EvalMode, Frequency, Role } from "@prisma/client";
 import { db } from "./db";
 import { BASE_PATH } from "./paths";
-import { SESSION_COOKIE, SESSION_TTL_SECONDS, signSession, verifySession } from "./session";
+import { KEEP_TTL_SECONDS, readSession, SESSION_COOKIE, signSession, type SessionData } from "./session";
 
 export type OrgInfo = {
   id: string;
@@ -31,9 +31,11 @@ export type SessionUser = {
 
 export type OrgUser = SessionUser & { org: OrgInfo };
 
+/** The session cookie's contents, or null when signed out. */
+export const getSession = cache(async (): Promise<SessionData | null> => readSession((await cookies()).get(SESSION_COOKIE)?.value));
+
 export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
-  const store = await cookies();
-  const userId = await verifySession(store.get(SESSION_COOKIE)?.value);
+  const userId = (await getSession())?.userId;
   if (!userId) return null;
   const user = await db.user.findUnique({
     where: { id: userId },
@@ -43,7 +45,7 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
       },
     },
   });
-  if (!user || !user.active) return null;
+  if (!user || !user.active || user.mustChangePassword) return null;
   if (user.organization && !user.organization.active) return null;
   const o = user.organization;
   return {
@@ -81,8 +83,8 @@ export function canScore(u: SessionUser) {
 /** Requires a signed-in member of a company; `allowed` gates the page or action. */
 export async function requireUser(allowed?: (user: OrgUser) => boolean): Promise<OrgUser> {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
-  if (!user.org) redirect("/platform");
+  if (!user) await toSignIn();
+  if (!user!.org) redirect("/platform");
   const orgUser = user as OrgUser;
   if (allowed && !allowed(orgUser)) redirect("/home");
   return orgUser;
@@ -90,23 +92,50 @@ export async function requireUser(allowed?: (user: OrgUser) => boolean): Promise
 
 export async function requirePlatformAdmin(): Promise<SessionUser> {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
-  if (!user.isPlatformAdmin) redirect("/home");
-  return user;
+  if (!user) await toSignIn();
+  if (!user!.isPlatformAdmin) redirect("/home");
+  return user!;
 }
 
-export async function startSession(userId: string) {
+/**
+ * With no usable account: a new password still to choose, a company still to choose, or the sign-in page.
+ */
+async function toSignIn(): Promise<never> {
+  const session = await getSession();
+  if (session?.userId) {
+    const u = await db.user.findUnique({ where: { id: session.userId }, select: { mustChangePassword: true, active: true } });
+    if (u?.active && u.mustChangePassword) redirect("/password");
+  }
+  if (session && !session.userId && session.accounts.length > 1) redirect("/choose");
+  redirect("/signin");
+}
+
+export async function startSession(data: SessionData) {
   const store = await cookies();
-  store.set(SESSION_COOKIE, await signSession(userId), {
+  store.set(SESSION_COOKIE, await signSession(data), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: BASE_PATH || "/",
-    maxAge: SESSION_TTL_SECONDS,
+    // Without "Keep me signed in" the cookie ends with the browser.
+    ...(data.keep ? { maxAge: KEEP_TTL_SECONDS } : {}),
   });
 }
 
 export async function endSession() {
   const store = await cookies();
   store.delete({ name: SESSION_COOKIE, path: BASE_PATH || "/" });
+}
+
+/** The companies this sign-in opened, for "Choose your company" and the switch menu. */
+export async function myAccounts() {
+  const session = await getSession();
+  if (!session?.accounts.length) return [];
+  const users = await db.user.findMany({
+    where: { id: { in: session.accounts }, active: true, OR: [{ organization: { active: true } }, { isPlatformAdmin: true }] },
+    select: { id: true, role: true, isPlatformAdmin: true, organization: { select: { name: true } } },
+  });
+  return users
+    .map((u) => ({ id: u.id, role: u.role, platform: u.isPlatformAdmin && !u.organization, company: u.organization?.name ?? null }))
+    .sort((a, b) => (a.company ?? "").localeCompare(b.company ?? ""));
 }

@@ -344,7 +344,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
             </a>
             <Link className="lp-box" href={twinOf("/signin", lang)}>
               <h3>{t("Already a customer?")}</h3>
-              <p><b>{t("Sign in at your company's address")}</b></p>
+              <p><b>{t("Sign in with your email and password")}</b></p>
             </Link>
           </div>
         </section>

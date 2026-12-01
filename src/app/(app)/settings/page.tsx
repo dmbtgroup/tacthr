@@ -48,10 +48,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <p className="input bg-slate-50">{org.name}</p>
           </div>
           <div>
-            <label className="label">{t("Sign-in address")}</label>
-            <p className="input bg-slate-50 text-start" dir="ltr">tacthr.dmbtgroup.com/{org.slug}</p>
-          </div>
-          <div>
             <label className="label">{t("Evaluation mode")}</label>
             <p className="input bg-slate-50">{modeName(t, org.mode)}</p>
           </div>
