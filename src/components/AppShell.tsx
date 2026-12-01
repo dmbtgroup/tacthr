@@ -58,7 +58,7 @@ export function AppShell({
     <>
       <span
         className={`flex h-11 w-11 items-center justify-center rounded-2xl shadow-sm transition-transform duration-150 group-hover:-translate-y-1.5 group-hover:scale-110 sm:h-12 sm:w-12 ${
-          active ? "bg-brand-500 text-white shadow-brand-500/40" : "bg-gradient-to-b from-white to-slate-100 text-slate-600 ring-1 ring-slate-200"
+          active ? "bg-brand-500 text-white shadow-brand-500/40" : "bg-gradient-to-b from-white/60 to-slate-100/40 text-slate-600 ring-1 ring-slate-200/70"
         }`}
       >
         <Icon name={icon} className="h-6 w-6" />
@@ -85,7 +85,7 @@ export function AppShell({
           <div
             id="more-menu"
             role="menu"
-            className="absolute inset-x-3 bottom-28 rounded-3xl border border-white/60 bg-white p-3 shadow-[0_10px_40px_rgba(15,23,42,0.25)]"
+            className="absolute inset-x-3 bottom-28 rounded-3xl border border-white/50 bg-white/70 p-3 shadow-[0_10px_40px_rgba(15,23,42,0.25)] backdrop-blur-md"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-1 flex items-center px-2">
@@ -113,7 +113,7 @@ export function AppShell({
       )}
 
       <nav aria-label={t("Menu")} className="fixed inset-x-0 bottom-3 z-30 flex justify-center px-2 print:hidden">
-        <ul className="flex max-w-full gap-1 overflow-x-auto rounded-3xl border border-white/60 bg-white/75 px-2 pb-1.5 pt-2 shadow-[0_10px_40px_rgba(15,23,42,0.18)] backdrop-blur-xl sm:gap-2 sm:px-3">
+        <ul className="flex max-w-full gap-1 overflow-x-auto rounded-3xl border border-white/50 bg-white/45 px-2 pb-1.5 pt-2 shadow-[0_10px_40px_rgba(15,23,42,0.18)] backdrop-blur-sm backdrop-saturate-150 sm:gap-2 sm:px-3">
           {links.map((l) => (
             <li key={l.href} className={`shrink-0 ${l.extra ? "hidden sm:block" : ""}`}>
               <Link href={l.href} aria-current={isActive(l.href) ? "page" : undefined} className="group flex w-16 flex-col items-center gap-1 sm:w-[4.5rem]">
