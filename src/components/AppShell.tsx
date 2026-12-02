@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useT } from "./I18nProvider";
 
@@ -45,9 +45,12 @@ export function AppShell({
   links,
   brand,
   account,
+  meId,
   children,
 }: {
   links: ShellLink[];
+  /** The user's own staff record: their own person report is "My results", not Reports. */
+  meId?: string | null;
   brand: React.ReactNode;
   account: React.ReactNode;
   children: React.ReactNode;
@@ -56,7 +59,10 @@ export function AppShell({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const search = useSearchParams();
+  const mine = !!meId && pathname === "/reports" && search.get("view") === "person" && search.get("person") === meId;
+  const isActive = (href: string) =>
+    href === "/me" ? mine : !(mine && href === "/reports") && (pathname === href || pathname.startsWith(`${href}/`));
   const extras = links.filter((l) => l.extra);
   const extraActive = extras.some((l) => isActive(l.href));
 
@@ -78,7 +84,7 @@ export function AppShell({
     place();
     window.addEventListener("resize", place);
     return () => window.removeEventListener("resize", place);
-  }, [pathname, open, links.length]);
+  }, [pathname, search, open, links.length]);
 
   /** One Dock item: the icon and its label; the current page's sits in the bump, in the brand blue. */
   const item = (icon: keyof typeof ICONS, label: string, active: boolean) => (

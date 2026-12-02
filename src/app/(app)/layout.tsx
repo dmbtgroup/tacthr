@@ -39,6 +39,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <AppShell
       links={links}
+      meId={user.employeeId}
       brand={
         <div className="flex min-w-0 items-center gap-2">
           <Link href="/home" className="hidden sm:inline-flex"><Logo className="h-7 w-auto" textClassName="text-lg" /></Link>
