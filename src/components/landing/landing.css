@@ -267,7 +267,8 @@
   background: var(--lp-line);
 }
 .lp-frame img,
-.lp-shot img {
+.lp-shot img,
+.lp-shot video {
   display: block;
   width: 100%;
   height: auto;

@@ -222,7 +222,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
             </p>
           </div>
           <div className="lp-shot">
-            <img src={pic("report")} width={1100} height={946} loading="lazy" alt={t("A radar chart of one person's efficiency factors against their department and the company")} />
+            <HeroVideo src={`/home/${lang}/report.mp4`} poster={pic("report-still")} label={t("A radar chart of one person's efficiency factors against their department and the company")} />
           </div>
         </section>
 
