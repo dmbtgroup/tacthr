@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useT } from "./I18nProvider";
 
 /** `extra`: on phones, in the ☰ menu rather than the Dock. */
@@ -52,6 +52,41 @@ export function AppShell({
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const extras = links.filter((l) => l.extra);
   const extraActive = extras.some((l) => isActive(l.href));
+
+  // The bump that rises over the current page's item: measured, then slid there.
+  const barRef = useRef<HTMLDivElement>(null);
+  const [bumpX, setBumpX] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const place = () => {
+      const bar = barRef.current;
+      const cur = [...(bar?.querySelectorAll<HTMLElement>("[data-current='true']") ?? [])].find((el) => el.offsetParent !== null);
+      if (!bar || !cur) return setBumpX(null);
+      const b = bar.getBoundingClientRect();
+      const c = cur.getBoundingClientRect();
+      // Kept on the straight part of the edge, clear of the rounded corners.
+      const x = c.left - b.left + c.width / 2;
+      setBumpX(Math.min(Math.max(x, 24 + 42), b.width - 24 - 42));
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [pathname, open, links.length]);
+
+  /** One Dock item: the icon and its label; the current page's sits in the bump, in the brand blue. */
+  const item = (icon: keyof typeof ICONS, label: string, active: boolean) => (
+    <>
+      <span
+        className={`flex h-8 w-8 items-center justify-center transition-all duration-300 ${
+          active ? "-translate-y-2.5 text-brand-600 drop-shadow-[0_0_6px_rgba(20,136,242,0.45)]" : "text-slate-600 group-hover:-translate-y-0.5 group-hover:text-brand-600"
+        }`}
+      >
+        <Icon name={icon} className="h-[22px] w-[22px]" />
+      </span>
+      <span className={`max-w-full truncate text-[11px] leading-tight transition-colors sm:text-xs ${active ? "-mt-1.5 font-semibold text-brand-700" : "text-slate-600 group-hover:text-brand-700"}`}>
+        {label}
+      </span>
+    </>
+  );
 
   /** One Dock button: the icon tile, its label and the dot under the current page. */
   const tile = (icon: keyof typeof ICONS, label: string, active: boolean) => (
@@ -113,28 +148,49 @@ export function AppShell({
       )}
 
       <nav aria-label={t("Menu")} className="fixed inset-x-0 bottom-3 z-30 flex justify-center px-2 print:hidden">
-        <ul className="flex max-w-full gap-1 overflow-x-auto rounded-3xl border border-white/50 bg-white/45 px-2 pb-1.5 pt-2 shadow-[0_10px_40px_rgba(15,23,42,0.18)] backdrop-blur-sm backdrop-saturate-150 sm:gap-2 sm:px-3">
-          {links.map((l) => (
-            <li key={l.href} className={`shrink-0 ${l.extra ? "hidden sm:block" : ""}`}>
-              <Link href={l.href} aria-current={isActive(l.href) ? "page" : undefined} className="group flex w-16 flex-col items-center gap-1 sm:w-[4.5rem]">
-                {tile(l.icon, l.label, isActive(l.href))}
-              </Link>
-            </li>
-          ))}
-          {extras.length > 0 && (
-            <li className="shrink-0 sm:hidden">
-              <button
-                type="button"
-                aria-expanded={open}
-                aria-controls="more-menu"
-                onClick={() => setOpen((o) => !o)}
-                className="group flex w-16 flex-col items-center gap-1"
-              >
-                {tile("more", t("More"), open || extraActive)}
-              </button>
-            </li>
+        <div ref={barRef} className="relative max-w-full">
+          {/* The bump: the bar's glowing blue edge rises over the current item. */}
+          {bumpX !== null && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute bottom-[calc(100%-1px)] h-[18px] w-[84px] transition-transform duration-300 ease-out"
+              style={{ left: 0, transform: `translateX(${bumpX - 42}px)` }}
+            >
+              <svg className="absolute inset-0 overflow-visible" width="84" height="18" viewBox="0 0 84 18" fill="none">
+                <path d="M-1 20.5C22 20.5 23 0.5 42 0.5C61 0.5 62 20.5 85 20.5Z" fill="rgba(255,255,255,0.92)" />
+                <path d="M0 18C22 18 23 0.5 42 0.5C61 0.5 62 18 84 18" stroke="#1488f2" strokeWidth="1.6" style={{ filter: "drop-shadow(0 0 3px rgba(20,136,242,0.8))" }} />
+              </svg>
+            </span>
           )}
-        </ul>
+          <ul className="flex max-w-full gap-0.5 rounded-3xl border-[1.6px] border-[#1488f2] bg-white/45 px-5 pb-2 pt-2.5 shadow-[0_0_6px_rgba(20,136,242,0.55),0_10px_40px_rgba(15,23,42,0.18)] backdrop-blur-sm backdrop-saturate-150 sm:gap-1 sm:px-8">
+            {links.map((l) => (
+              <li key={l.href} className={`shrink-0 ${l.extra ? "hidden sm:block" : ""}`}>
+                <Link
+                  href={l.href}
+                  aria-current={isActive(l.href) ? "page" : undefined}
+                  data-current={isActive(l.href) && !open}
+                  className="group flex w-14 flex-col items-center gap-0.5 sm:w-[4.5rem]"
+                >
+                  {item(l.icon, l.label, isActive(l.href) && !open)}
+                </Link>
+              </li>
+            ))}
+            {extras.length > 0 && (
+              <li className="shrink-0 sm:hidden">
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls="more-menu"
+                  onClick={() => setOpen((o) => !o)}
+                  data-current={open || extraActive}
+                  className="group flex w-14 flex-col items-center gap-0.5"
+                >
+                  {item("more", t("More"), open || extraActive)}
+                </button>
+              </li>
+            )}
+          </ul>
+        </div>
       </nav>
     </div>
   );
