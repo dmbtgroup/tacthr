@@ -34,6 +34,13 @@ export function Icon({ name, className = "h-5 w-5" }: { name: keyof typeof ICONS
 }
 
 /** The page frame: a slim top bar (company, bell, account) and a Dock-style menu at the bottom, as on macOS. */
+/** The rise, `w` wide: from the bottom edge, a smooth bell up near the top around the item, and down again. */
+function rise(w: number, h: number) {
+  const b = h - 0.9;
+  return `M0 ${b}C${w * 0.3} ${b} ${w * 0.18} 4 ${w / 2} 4C${w * 0.82} 4 ${w * 0.7} ${b} ${w} ${b}`;
+}
+const LINE = "#1488f2";
+
 export function AppShell({
   links,
   brand,
@@ -53,19 +60,20 @@ export function AppShell({
   const extras = links.filter((l) => l.extra);
   const extraActive = extras.some((l) => isActive(l.href));
 
-  // The bump that rises over the current page's item: measured, then slid there.
+  // The glowing line along the bottom rises around the current page's item: measured, then slid there.
   const barRef = useRef<HTMLDivElement>(null);
-  const [bumpX, setBumpX] = useState<number | null>(null);
+  const [glow, setGlow] = useState<{ x: number; w: number; h: number; r: number } | null>(null);
   useLayoutEffect(() => {
     const place = () => {
       const bar = barRef.current;
       const cur = [...(bar?.querySelectorAll<HTMLElement>("[data-current='true']") ?? [])].find((el) => el.offsetParent !== null);
-      if (!bar || !cur) return setBumpX(null);
+      if (!bar || !cur) return setGlow(null);
       const b = bar.getBoundingClientRect();
       const c = cur.getBoundingClientRect();
       // Kept on the straight part of the edge, clear of the rounded corners.
       const x = c.left - b.left + c.width / 2;
-      setBumpX(Math.min(Math.max(x, 24 + 42), b.width - 24 - 42));
+      const r = Math.round(c.width * 1.75);
+      setGlow({ x: Math.min(Math.max(x, 18 + r / 2), b.width - 18 - r / 2), w: b.width, h: b.height, r });
     };
     place();
     window.addEventListener("resize", place);
@@ -77,12 +85,12 @@ export function AppShell({
     <>
       <span
         className={`flex h-8 w-8 items-center justify-center transition-all duration-300 ${
-          active ? "-translate-y-2.5 text-brand-600 drop-shadow-[0_0_6px_rgba(20,136,242,0.45)]" : "text-slate-600 group-hover:-translate-y-0.5 group-hover:text-brand-600"
+          active ? "text-brand-600 drop-shadow-[0_0_6px_rgba(20,136,242,0.45)]" : "text-slate-600 group-hover:-translate-y-0.5 group-hover:text-brand-600"
         }`}
       >
         <Icon name={icon} className="h-[22px] w-[22px]" />
       </span>
-      <span className={`max-w-full truncate text-[11px] leading-tight transition-colors sm:text-xs ${active ? "-mt-1.5 font-semibold text-brand-700" : "text-slate-600 group-hover:text-brand-700"}`}>
+      <span className={`max-w-full truncate text-[11px] leading-tight transition-colors sm:text-xs ${active ? "font-semibold text-brand-700" : "text-slate-600 group-hover:text-brand-700"}`}>
         {label}
       </span>
     </>
@@ -149,20 +157,7 @@ export function AppShell({
 
       <nav aria-label={t("Menu")} className="fixed inset-x-0 bottom-3 z-30 flex justify-center px-2 print:hidden">
         <div ref={barRef} className="relative max-w-full">
-          {/* The bump: the bar's glowing blue edge rises over the current item. */}
-          {bumpX !== null && (
-            <span
-              aria-hidden
-              className="pointer-events-none absolute bottom-[calc(100%-1px)] h-[18px] w-[84px] transition-transform duration-300 ease-out"
-              style={{ left: 0, transform: `translateX(${bumpX - 42}px)` }}
-            >
-              <svg className="absolute inset-0 overflow-visible" width="84" height="18" viewBox="0 0 84 18" fill="none">
-                <path d="M-1 20.5C22 20.5 23 0.5 42 0.5C61 0.5 62 20.5 85 20.5Z" fill="rgba(255,255,255,0.92)" />
-                <path d="M0 18C22 18 23 0.5 42 0.5C61 0.5 62 18 84 18" stroke="#1488f2" strokeWidth="1.6" style={{ filter: "drop-shadow(0 0 3px rgba(20,136,242,0.8))" }} />
-              </svg>
-            </span>
-          )}
-          <ul className="flex max-w-full gap-0.5 rounded-3xl border-[1.6px] border-[#1488f2] bg-white/45 px-5 pb-2 pt-2.5 shadow-[0_0_6px_rgba(20,136,242,0.55),0_10px_40px_rgba(15,23,42,0.18)] backdrop-blur-sm backdrop-saturate-150 sm:gap-1 sm:px-8">
+          <ul className="flex max-w-full gap-0.5 rounded-3xl border border-slate-300/70 bg-white/45 px-8 pb-2.5 pt-2.5 shadow-[0_10px_40px_rgba(15,23,42,0.18)] backdrop-blur-sm backdrop-saturate-150 sm:gap-1 sm:px-8">
             {links.map((l) => (
               <li key={l.href} className={`shrink-0 ${l.extra ? "hidden sm:block" : ""}`}>
                 <Link
@@ -190,6 +185,36 @@ export function AppShell({
               </li>
             )}
           </ul>
+          {glow && (
+            <div aria-hidden className="pointer-events-none absolute inset-0">
+              {/* The line along the bottom, up into the rounded corners where it fades, on each side of the rise. */}
+              <span
+                className="absolute bottom-0 left-0 h-9 rounded-bl-3xl border-b-[1.8px] border-l-[1.8px] transition-[width] duration-300 ease-out [mask-image:linear-gradient(to_top,black_45%,transparent)]"
+                style={{ width: glow.x - glow.r / 2 + 0.5, borderColor: LINE, filter: `drop-shadow(0 0 3px ${LINE})` }}
+              />
+              <span
+                className="absolute bottom-0 right-0 h-9 rounded-br-3xl border-b-[1.8px] border-r-[1.8px] transition-[width] duration-300 ease-out [mask-image:linear-gradient(to_top,black_45%,transparent)]"
+                style={{ width: glow.w - glow.x - glow.r / 2 + 0.5, borderColor: LINE, filter: `drop-shadow(0 0 3px ${LINE})` }}
+              />
+              {/* The rise around the current item, softly lit inside. */}
+              <svg
+                className="absolute bottom-0 left-0 overflow-visible transition-transform duration-300 ease-out"
+                width={glow.r}
+                height={glow.h}
+                viewBox={`0 0 ${glow.r} ${glow.h}`}
+                style={{ transform: `translateX(${glow.x - glow.r / 2}px)` }}
+              >
+                <defs>
+                  <linearGradient id="dock-rise" x1="0" y1="1" x2="0" y2="0">
+                    <stop offset="0" stopColor={LINE} stopOpacity="0.16" />
+                    <stop offset="1" stopColor={LINE} stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <path d={rise(glow.r, glow.h)} fill="url(#dock-rise)" />
+                <path d={rise(glow.r, glow.h)} fill="none" stroke={LINE} strokeWidth="1.8" style={{ filter: `drop-shadow(0 0 3px ${LINE})` }} />
+              </svg>
+            </div>
+          )}
         </div>
       </nav>
     </div>
