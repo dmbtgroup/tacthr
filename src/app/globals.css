@@ -123,6 +123,10 @@
     box-shadow: none;
     break-inside: avoid;
   }
+  /* Chrome clips the outermost pixel of the page's text area: keep the side borders inside it. */
+  .report {
+    padding-inline: 2px;
+  }
   /* Paper is narrower than the screen's breakpoints: keep the screen's columns. */
   .report .lg\:grid-cols-2,
   .report .md\:grid-cols-2 {

@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
@@ -17,7 +18,12 @@ async function launch() {
   const puppeteer = (await import("puppeteer-core")).default;
   if (process.env.VERCEL) {
     const chromium = (await import("@sparticuz/chromium")).default;
-    return puppeteer.launch({ args: chromium.args, executablePath: await chromium.executablePath(), headless: true });
+    const executablePath = await chromium.executablePath();
+    // Its only font is Open Sans: Vazirmatn joins it, for the Persian page footer.
+    const fonts = join(tmpdir(), "fonts");
+    await mkdir(fonts, { recursive: true });
+    await copyFile(join(process.cwd(), "assets", "pdf", "Vazirmatn-Regular.ttf"), join(fonts, "Vazirmatn-Regular.ttf"));
+    return puppeteer.launch({ args: chromium.args, executablePath, headless: true });
   }
   const executablePath = process.env.CHROME_PATH;
   if (!executablePath) throw new Error("CHROME_PATH is not set");
@@ -35,7 +41,7 @@ async function pageFooter(lang: "fa" | "en") {
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   return `<style>
     @font-face { font-family: Vz; src: url(data:font/woff2;base64,${font.toString("base64")}) format("woff2"); }
-    .f { font-family: Vz, sans-serif; font-size: 8.5px; line-height: 1.5; color: #64748b; width: 100%; margin: 0 12mm;
+    .f { font-family: Vazirmatn, Vz, sans-serif; font-size: 8.5px; line-height: 1.5; color: #64748b; width: 100%; margin: 0 12mm;
       display: flex; align-items: center; gap: 8px; border-top: 0.5px solid #cbd5e1; padding-top: 4px; direction: ${lang === "fa" ? "rtl" : "ltr"}; }
     .f img { height: 24px; }
     .f .n { margin-inline-start: auto; white-space: nowrap; }

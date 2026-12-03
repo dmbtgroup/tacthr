@@ -8,13 +8,13 @@ export function ScorePct({ t, value }: { t: T; value: number | null | undefined 
   if (value >= GOOD_FROM)
     return (
       <span className="font-medium text-emerald-700">
-        {pct(t, value)} <span aria-label={t("Good")}>▲</span>
+        {pct(t, value)} <Triangle up label={t("Good")} />
       </span>
     );
   if (value < POOR_BELOW)
     return (
       <span className="font-medium text-red-700">
-        {pct(t, value)} <span aria-label={t("Poor")}>▼</span>
+        {pct(t, value)} <Triangle label={t("Poor")} />
       </span>
     );
   return <span>{pct(t, value)}</span>;
@@ -31,3 +31,12 @@ export function StatusBadge({ t, final, done, total }: { t: T; final: boolean; d
 }
 
 const pct0 = (t: T, n: number) => new Intl.NumberFormat(t.locale).format(n);
+
+/** ▲ or ▼ drawn as a shape, so it shows in every font (the PDF's included). */
+function Triangle({ up = false, label }: { up?: boolean; label: string }) {
+  return (
+    <svg role="img" aria-label={label} viewBox="0 0 10 9" className="inline-block h-[0.7em] w-[0.75em] fill-current align-[0.05em]">
+      <path d={up ? "M5 0L10 9H0z" : "M0 0h10L5 9z"} />
+    </svg>
+  );
+}
