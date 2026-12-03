@@ -16,7 +16,7 @@ import { AutoSelect } from "@/components/AutoSelect";
 import { Help } from "@/components/Help";
 import { ScorePct } from "@/components/Score";
 import { reportSigner } from "@/lib/signer";
-import { makerAddress, makerPhone } from "@/lib/brand";
+import { makerPhone } from "@/lib/brand";
 
 type View = "org" | "dept" | "person";
 
@@ -330,7 +330,7 @@ export default async function ReportsPage({
           <span className="flex flex-col gap-0.5">
             <span>{t("Created by House Of Management Engineering")}</span>
             <span>
-              {makerAddress(t.lang)} · {t("Phone")}: <span dir="ltr">{makerPhone(t.lang)}</span>
+              {t("Phone")}: <span dir="ltr">{makerPhone(t.lang)}</span>
             </span>
           </span>
         </div>

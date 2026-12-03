@@ -848,7 +848,7 @@ export const FA: Record<string, string> = {
   "The company logo appears at the top of every report PDF, and the HR manager chosen here signs them. PNG, JPEG or WebP, up to 300 KB.": "لوگوی شرکت در بالای همه فایل‌های PDF گزارش می‌آید و مدیر منابع انسانی انتخاب‌شده در اینجا آن‌ها را امضا می‌کند. PNG، JPEG یا WebP، حداکثر ۳۰۰ کیلوبایت.",
   "The logo must be 300 KB or smaller.": "حجم لوگو باید حداکثر ۳۰۰ کیلوبایت باشد.",
   "The logo must be a PNG, JPEG or WebP picture.": "لوگو باید تصویر PNG، JPEG یا WebP باشد.",
-  "Call or visit us": "تماس یا مراجعه حضوری",
   "Preparing the PDF…": "در حال آماده‌سازی PDF…",
   "Support for customers:": "پشتیبانی مشتریان:",
+  "Call us": "با ما تماس بگیرید",
 };

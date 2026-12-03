@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { makerAddress, makerPhone } from "@/lib/brand";
+import { makerPhone } from "@/lib/brand";
 import { isLang, LANG_COOKIE, makeT } from "@/lib/i18n";
 
 export const runtime = "nodejs";
@@ -31,8 +31,8 @@ async function launch() {
 }
 
 /**
- * The foot of every PDF page: the House Of Management Engineering logo, "Created by…", their address and
- * phone, and the page number. Chrome draws it in the page margin, so it carries its own font and logo.
+ * The foot of every PDF page: the House Of Management Engineering logo, "Created by…", their phone and
+ * the page number. Chrome draws it in the page margin, so it carries its own font and logo.
  */
 async function pageFooter(lang: "fa" | "en") {
   const dir = join(process.cwd(), "assets", "pdf");
@@ -48,7 +48,7 @@ async function pageFooter(lang: "fa" | "en") {
   </style>
   <div class="f">
     <img src="data:image/webp;base64,${logo.toString("base64")}" />
-    <div>${esc(t("Created by House Of Management Engineering"))}<br />${esc(makerAddress(lang))} · ${esc(t("Phone"))}: <span dir="ltr">${esc(makerPhone(lang))}</span></div>
+    <div>${esc(t("Created by House Of Management Engineering"))}<br />${esc(t("Phone"))}: <span dir="ltr">${esc(makerPhone(lang))}</span></div>
     <div class="n"><span class="pageNumber"></span> / <span class="totalPages"></span></div>
   </div>`;
 }

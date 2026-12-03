@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { makeT } from "@/lib/i18n";
-import { APP_FULL_NAME, appName, INFO_EMAIL, MAKER_CONTACT, makerAddress, makerPhone, SUPPORT_EMAIL } from "@/lib/brand";
+import { APP_FULL_NAME, appName, INFO_EMAIL, MAKER_CONTACT, makerPhone, SUPPORT_EMAIL } from "@/lib/brand";
 import { DEMO_SLUG, demoCompany } from "@/lib/demo";
 import { alternatesFor, SITE_URL, twinOf, type SiteLang } from "@/lib/site";
 import { PublicFooter, PublicHeader } from "../PublicFrame";
@@ -353,9 +353,8 @@ export async function Landing({ lang }: { lang: SiteLang }) {
               <p><b>{t("Sign in with your email and password")}</b></p>
             </Link>
             <a className="lp-box" href={`tel:${MAKER_CONTACT.phone.tel}`}>
-              <h3>{t("Call or visit us")}</h3>
+              <h3>{t("Call us")}</h3>
               <p><b dir="ltr">{makerPhone(lang)}</b></p>
-              <p>{makerAddress(lang)}</p>
             </a>
           </div>
         </section>
