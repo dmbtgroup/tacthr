@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
   // The report PDF route runs headless Chrome: kept out of the bundle, its binary shipped with the route.
   serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
-  outputFileTracingIncludes: { "/api/report-pdf": ["./node_modules/@sparticuz/chromium/bin/**"] },
+  outputFileTracingIncludes: { "/api/report-pdf": ["./node_modules/@sparticuz/chromium/bin/**", "./assets/pdf/**"] },
   async redirects() {
     return basePath
       ? [{ source: "/", destination: basePath, basePath: false, permanent: false }]

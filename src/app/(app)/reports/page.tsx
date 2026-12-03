@@ -127,7 +127,7 @@ function factorMeans(period: ReportPeriod, rows: ResultRow[], kind?: "EFFICIENCY
 export default async function ReportsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string; period?: string; dept?: string; person?: string }>;
+  searchParams: Promise<{ view?: string; period?: string; dept?: string; person?: string; pdf?: string }>;
 }) {
   const user = await requireUser();
   const t = await getT();
@@ -323,15 +323,18 @@ export default async function ReportsPage({
         {signBox(t("HR manager"), signer?.name ?? null)}
         {person && signBox(t("Supervisor"), person.manager ? `${person.manager.firstName} ${person.manager.lastName}` : null)}
       </div>
-      <div className="flex items-center justify-center gap-3 border-t border-slate-300 pt-3 text-xs text-slate-500">
-        <img src="/home-logo.webp" width={120} height={59} alt={t("House Of Management Engineering")} className="h-9 w-auto" />
-        <span className="flex flex-col gap-0.5">
-          <span>{t("Created by House Of Management Engineering")}</span>
-          <span>
-            {makerAddress(t.lang)} · {t("Phone")}: <span dir="ltr">{makerPhone(t.lang)}</span>
+      {/* The PDF download draws this at the foot of every page instead. */}
+      {sp.pdf !== "1" && (
+        <div className="flex items-center justify-center gap-3 border-t border-slate-300 pt-3 text-xs text-slate-500">
+          <img src="/home-logo.webp" width={120} height={59} alt={t("House Of Management Engineering")} className="h-9 w-auto" />
+          <span className="flex flex-col gap-0.5">
+            <span>{t("Created by House Of Management Engineering")}</span>
+            <span>
+              {makerAddress(t.lang)} · {t("Phone")}: <span dir="ltr">{makerPhone(t.lang)}</span>
+            </span>
           </span>
-        </span>
-      </div>
+        </div>
+      )}
     </div>
   );
 
