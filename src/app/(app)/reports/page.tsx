@@ -30,6 +30,78 @@ function Card({ t, title, help, children, className = "" }: { t: T; title: strin
   );
 }
 
+/**
+ * The end of a person's report: their strongest factor (highest score; on a tie, furthest above the
+ * organization) and their development priority (lowest score; on a tie, furthest below it), each against
+ * the organization and the department.
+ */
+function Highlights({ t, factors, values }: { t: T; factors: string[]; values: (number | null)[][] }) {
+  const [person, dept, org] = values;
+  const items = factors
+    .map((name, i) => ({ name, p: person[i], d: dept[i], o: org[i] }))
+    .filter((x): x is { name: string; p: number; d: number | null; o: number | null } => x.p != null);
+  if (items.length < 2) return null;
+  const gap = (x: (typeof items)[number]) => x.p - (x.o ?? x.p);
+  const best = [...items].sort((a, b) => b.p - a.p || gap(b) - gap(a))[0];
+  const worst = [...items].sort((a, b) => a.p - b.p || gap(a) - gap(b))[0];
+  if (best === worst) return null;
+  const vs = (x: (typeof items)[number]) => {
+    const parts: string[] = [];
+    if (x.o != null) {
+      const d = x.p - x.o;
+      parts.push(
+        Math.abs(d) < 0.05
+          ? t("equal to the organization average ({avg})", { avg: pct(t, x.o, 1) })
+          : t(d > 0 ? "{d} above the organization average ({avg})" : "{d} below the organization average ({avg})", { d: pct(t, Math.abs(d), 1), avg: pct(t, x.o, 1) }),
+      );
+    }
+    if (x.d != null && Math.abs(x.p - x.d) >= 0.05)
+      parts.push(t(x.p > x.d ? "and {d} above the department" : "and {d} below the department", { d: pct(t, Math.abs(x.p - x.d), 1) }));
+    return parts.join(" ");
+  };
+  const card = (tone: "good" | "work", label: string, x: (typeof items)[number], note: string, icon: React.ReactNode) => (
+    <section className="card flex items-center gap-4 break-inside-avoid rounded-3xl">
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <p className={`flex items-center gap-1.5 text-sm font-semibold ${tone === "good" ? "text-emerald-700" : "text-amber-700"}`}>
+          <span className={`h-2 w-2 rounded-full ${tone === "good" ? "bg-emerald-500" : "bg-amber-500"}`} aria-hidden />
+          {label}
+        </p>
+        <h3 className="text-xl font-bold text-ink">
+          {x.name} ({pct(t, x.p, 1)})
+        </h3>
+        <p className="text-sm leading-6 text-slate-500">{note}</p>
+      </div>
+      <span className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ${tone === "good" ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-600"}`} aria-hidden>
+        {icon}
+      </span>
+    </section>
+  );
+  const below = worst.o != null && worst.p < worst.o;
+  return (
+    <div className="grid gap-5 lg:col-span-2 lg:grid-cols-2">
+      {card(
+        "good",
+        t("Top strength"),
+        best,
+        vs(best),
+        <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" strokeLinecap="round">
+          <path d="M12 4l1.8 4.7L18.5 10.5 13.8 12.3 12 17l-1.8-4.7L5.5 10.5l4.7-1.8z" />
+          <path d="M18.5 3.5v3M17 5h3M5.5 16.5v3M4 18h3" />
+        </svg>,
+      )}
+      {card(
+        "work",
+        t("Development priority"),
+        worst,
+        below ? `${vs(worst)} ${t("— needs a development plan")}` : vs(worst),
+        <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" strokeLinecap="round">
+          <path d="M13 3L5 13.5h6L10 21l8-10.5h-6z" />
+        </svg>,
+      )}
+    </div>
+  );
+}
+
 function Kpi({ label, value, note }: { label: string; value: React.ReactNode; note?: React.ReactNode }) {
   return (
     <div className="card break-inside-avoid">
@@ -408,6 +480,7 @@ export default async function ReportsPage({
                   </Card>
                 }
               />
+              <Highlights t={t} factors={period.factors.map(fname)} values={series3().map((s) => s.values)} />
             </>
           )}
         </div>

@@ -815,4 +815,12 @@ export const FA: Record<string, string> = {
   "{name} (person)": "{name} (فرد)",
   "Comparison view": "نمای مقایسه‌ای",
   "Radar charts: {n} factors": "نمودار راداری {n} شاخص",
+  "Top strength": "برجسته‌ترین نقطه قوت",
+  "Development priority": "اولویت توسعه و بهبود",
+  "equal to the organization average ({avg})": "برابر با میانگین سازمان ({avg})",
+  "{d} above the organization average ({avg})": "{d} بالاتر از میانگین سازمان ({avg})",
+  "{d} below the organization average ({avg})": "{d} پایین‌تر از میانگین سازمان ({avg})",
+  "and {d} above the department": "و {d} بالاتر از واحد",
+  "and {d} below the department": "و {d} پایین‌تر از واحد",
+  "— needs a development plan": "— نیازمند برنامه‌ریزی رشد",
 };
