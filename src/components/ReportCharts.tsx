@@ -251,6 +251,115 @@ export function GroupedBars({
   );
 }
 
+/** The person's bar colour by score: green at 90 % and over, blue from 70, amber from 50, red under 50. */
+function band(v: number) {
+  if (v >= 90) return { bar: `linear-gradient(90deg, ${PERSON}, #2fbf8f)`, badge: "border-emerald-200 bg-emerald-50 text-emerald-700" };
+  if (v >= 70) return { bar: PERSON, badge: "border-blue-200 bg-blue-50 text-blue-700" };
+  if (v >= 50) return { bar: "#e8a23a", badge: "border-amber-200 bg-amber-50 text-amber-700" };
+  return { bar: "#dc4a4a", badge: "border-red-200 bg-red-50 text-red-700" };
+}
+
+/** A glassy fill: the colour under a soft highlight, with a light inner edge. */
+const glass = (background: string): React.CSSProperties => ({
+  background: `linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.12) 48%, rgba(255,255,255,0) 52%, rgba(0,0,0,0.06) 100%), ${background}`,
+  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.7), inset 0 -1px 0 rgba(0,0,0,0.08), 0 1px 3px rgba(15,23,42,0.12)",
+});
+
+/**
+ * For each factor, the person's score as one glassy bar on 0–100, the department as an orange mark and the
+ * organization as a purple line with a diamond, then the score and its difference from the organization.
+ * The legend chips show or hide each of the three.
+ */
+export function FactorBars({
+  rows,
+  names,
+  text,
+  locale,
+}: {
+  rows: { label: string; person: number | null; dept: number | null; org: number | null }[];
+  names: { person: string; dept: string; org: string };
+  text: { legend: string; factor: string; score: string };
+  locale: string;
+}) {
+  const [show, setShow] = useState({ person: true, dept: true, org: true });
+  const fmt = (v: number) => pctSign(locale, v);
+  const diff = (v: number) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" }).format(v / 100);
+  const at = (v: number) => ({ insetInlineStart: `${Math.max(0, Math.min(100, v))}%` });
+  const chip = (key: keyof typeof show, label: string, mark: React.ReactNode, tone: string) => (
+    <button
+      type="button"
+      aria-pressed={show[key]}
+      onClick={() => setShow((s) => ({ ...s, [key]: !s[key] }))}
+      className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold transition-opacity ${tone} ${show[key] ? "" : "opacity-40"}`}
+    >
+      {mark}
+      {label}
+    </button>
+  );
+  const header = (
+    <div className="hidden grid-cols-[minmax(5.5rem,10rem)_1fr_7.5rem] items-end gap-4 border border-transparent px-4 text-[11px] text-slate-500 md:grid">
+      <span>{text.factor}</span>
+      <span className="relative h-4">
+        {[0, 25, 50, 75, 100].map((v) => (
+          <span key={v} className="absolute -translate-x-1/2 rtl:translate-x-1/2" style={at(v)}>{fmt(v)}</span>
+        ))}
+      </span>
+      <span className="text-end">{text.score}</span>
+    </div>
+  );
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-4">
+        <span className="me-1 text-xs text-slate-500">{text.legend}</span>
+        {chip("person", names.person, <span className="h-3 w-3 rounded-[3px]" style={glass(PERSON)} />, "border-blue-200 bg-blue-50/70 text-blue-800")}
+        {chip("dept", names.dept, <span className="h-3.5 w-1.5 rounded-full" style={{ background: DEPT }} />, "border-orange-200 bg-orange-50/70 text-orange-800")}
+        {chip("org", names.org, <span className="h-2.5 w-2.5 rotate-45 rounded-[2px]" style={{ background: ORG }} />, "border-purple-200 bg-purple-50/70 text-purple-800")}
+      </div>
+      <div className="grid gap-x-8 gap-y-3 md:grid-cols-2">
+        {header}
+        <div className="hidden md:block">{header}</div>
+        {rows.map((r) => {
+          const b = r.person == null ? null : band(r.person);
+          const d = r.person != null && r.org != null ? r.person - r.org : null;
+          return (
+            <div
+              key={r.label}
+              className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 rounded-2xl border border-slate-200/70 bg-slate-50/60 px-4 py-3 text-sm md:grid-cols-[minmax(5.5rem,10rem)_1fr_7.5rem] md:gap-4"
+              title={[`${names.person}: ${r.person == null ? "—" : fmt(r.person)}`, `${names.dept}: ${r.dept == null ? "—" : fmt(r.dept)}`, `${names.org}: ${r.org == null ? "—" : fmt(r.org)}`].join(" · ")}
+            >
+              <span className="font-medium text-slate-800">{r.label}</span>
+              <span className="relative order-last col-span-2 block h-7 md:order-none md:col-span-1">
+                <span className="absolute inset-x-0 top-1/2 h-3.5 -translate-y-1/2 rounded-full bg-slate-200/70 shadow-[inset_0_1px_2px_rgba(15,23,42,0.08)]">
+                  {show.person && b && (
+                    <span className="absolute inset-y-0 start-0 overflow-hidden rounded-full" style={{ width: `${Math.max(0, Math.min(100, r.person!))}%`, ...glass(b.bar) }}>
+                      {[25, 50, 75].map((q) => (
+                        <span key={q} className="absolute inset-y-0 w-px bg-white/70" style={{ insetInlineStart: `${(q / r.person!) * 100}%` }} />
+                      ))}
+                    </span>
+                  )}
+                </span>
+                {show.dept && r.dept != null && (
+                  <span className="absolute top-1/2 h-6 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-sm rtl:translate-x-1/2" style={{ ...at(r.dept), background: DEPT }} />
+                )}
+                {show.org && r.org != null && (
+                  <span className="absolute inset-y-0 -translate-x-1/2 rtl:translate-x-1/2" style={at(r.org)}>
+                    <span className="absolute inset-y-0 start-1/2 w-0.5 -translate-x-1/2 rtl:translate-x-1/2" style={{ background: ORG }} />
+                    <span className="absolute -top-1 start-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 rounded-[2px] shadow-sm rtl:translate-x-1/2" style={{ background: ORG }} />
+                  </span>
+                )}
+              </span>
+              <span className="flex items-center justify-end gap-2 whitespace-nowrap">
+                <b className="text-slate-800">{r.person == null ? "—" : fmt(r.person)}</b>
+                {d != null && b && <span className={`rounded-md border px-1.5 py-0.5 text-[11px] font-semibold ${b.badge}`} dir="ltr">{diff(d)}</span>}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 /** "Download PDF": prints the report; the browser saves it as a PDF named after the report. */
 export function PdfButton({ label, fileName }: { label: string; fileName: string }) {
   return (

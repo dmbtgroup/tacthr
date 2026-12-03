@@ -11,7 +11,7 @@ import { finalizeDue, teamOf } from "@/lib/evaluations";
 import { BANDS, loadResults, mean, rankOf, type ReportPeriod, type ResultRow } from "@/lib/reports";
 import type { HelpKey } from "@/lib/help";
 import { LineChart, BarList } from "@/components/Charts";
-import { ColumnChart, DEPT, GroupedBars, Legend, ORG, PERSON, POOR, PdfButton, RadarChart } from "@/components/ReportCharts";
+import { ColumnChart, DEPT, FactorBars, GroupedBars, Legend, ORG, PERSON, POOR, PdfButton, RadarChart } from "@/components/ReportCharts";
 import { AutoSelect } from "@/components/AutoSelect";
 import { Help } from "@/components/Help";
 import { ScorePct } from "@/components/Score";
@@ -385,11 +385,14 @@ export default async function ReportsPage({
                 <RadarChart locale={t.locale} axes={effvFactors.map(fname)} series={series3("EFFECTIVENESS")} />
               </Card>
               <Card t={t} title={t("Factors: person, department and organization")} help="personFactors" className="lg:col-span-2">
-                <GroupedBars
+                <FactorBars
                   locale={t.locale}
-                  columns={2}
-                  series={series3().map((s) => ({ name: s.name, color: s.color }))}
-                  rows={period.factors.map((f, i) => ({ label: fname(f), values: series3().map((s) => s.values[i]) }))}
+                  names={{ person: t("{name} (person)", { name: pName }), dept: t("{name} (department)", { name: dName }), org: t("Organization (reference line)") }}
+                  text={{ legend: t("Show or hide:"), factor: t("Factor"), score: t("Score / difference") }}
+                  rows={(() => {
+                    const [pv, dv, ov] = series3().map((s) => s.values);
+                    return period.factors.map((f, i) => ({ label: fname(f), person: pv[i], dept: dv[i], org: ov[i] }));
+                  })()}
                 />
               </Card>
             </>

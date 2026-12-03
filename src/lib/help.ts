@@ -130,7 +130,7 @@ export const HELP = {
   },
   personFactors: {
     title: "Factors: person, department and organization",
-    text: "The person's strengths and the factors to work on, compared with the department and the organization.",
+    text: "The person's score on each factor. The orange mark is the department's average, the purple line the organization's; the figure beside the score is the difference from the organization.",
   },
 } as const;
 

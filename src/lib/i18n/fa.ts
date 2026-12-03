@@ -631,7 +631,6 @@ export const FA: Record<string, string> = {
   "The person's efficiency and effectiveness as points out of the total weight, and the total, for every period.": "کارایی و اثربخشی فرد به‌صورت امتیاز از جمع وزن‌ها، و امتیاز کل، برای هر دوره.",
   "The person's profile across the 12 efficiency factors. The further out on a spoke, the higher the share of that factor's weight; the outlines are the department and the organization.": "وضعیت فرد در ۱۲ شاخص کارایی. هرچه روی هر محور دورتر از مرکز باشد، سهم بیشتری از وزن آن شاخص کسب شده است؛ خطوط، واحد و سازمان هستند.",
   "The person's profile across the 4 effectiveness factors, compared with the department and the organization.": "وضعیت فرد در ۴ شاخص اثربخشی، در مقایسه با واحد و سازمان.",
-  "The person's strengths and the factors to work on, compared with the department and the organization.": "نقاط قوت فرد و شاخص‌هایی که باید بهتر شوند، در مقایسه با واحد و سازمان.",
   "Where the department does better or worse than the organization, factor by factor.": "واحد در کدام شاخص‌ها بهتر یا ضعیف‌تر از سازمان است.",
   "Whether the department is above or below the organization, and how that has changed.": "واحد بالاتر یا پایین‌تر از سازمان است و این وضعیت چگونه تغییر کرده است.",
   "Which factors the organization is strongest and weakest in, as the share of the weight earned.": "قوی‌ترین و ضعیف‌ترین شاخص‌های سازمان، به‌صورت سهم وزن کسب‌شده.",
@@ -808,4 +807,10 @@ export const FA: Record<string, string> = {
   "Go to company": "ورود به شرکت",
   "Only demo companies take demo data.": "داده نمایشی فقط برای شرکت‌های نمایشی است.",
   "Platform admin: you are viewing {company}.": "مدیر سامانه: شما در حال مشاهده {company} هستید.",
+  "Organization (reference line)": "سازمان (خط تراز)",
+  "Score / difference": "امتیاز / اختلاف",
+  "Show or hide:": "نمایش یا پنهان کردن:",
+  "The person's score on each factor. The orange mark is the department's average, the purple line the organization's; the figure beside the score is the difference from the organization.": "امتیاز فرد در هر شاخص. نشان نارنجی میانگین واحد و خط بنفش میانگین سازمان است؛ عدد کنار امتیاز، اختلاف با سازمان است.",
+  "{name} (department)": "{name} (واحد)",
+  "{name} (person)": "{name} (فرد)",
 };
