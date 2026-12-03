@@ -2,7 +2,7 @@ import Link from "next/link";
 import { makeT } from "@/lib/i18n";
 import { twinOf, type SiteLang } from "@/lib/site";
 import { jalaliYear } from "@/lib/dates";
-import { APP_FULL_NAME, appName } from "@/lib/brand";
+import { APP_FULL_NAME, appName, MAKER_CONTACT, makerAddress, makerPhone } from "@/lib/brand";
 import "./landing/landing.css";
 
 /**
@@ -52,7 +52,12 @@ export function PublicFooter({ lang }: { lang: SiteLang }) {
         <span><a href="mailto:support@dmbtgroup.com" dir="ltr">support@dmbtgroup.com</a></span>
         <div className="lp-made">
           <img src="/home-logo.webp" width={120} height={59} alt={t("House Of Management Engineering")} />
-          <span>{t("Created by House Of Management Engineering")}</span>
+          <span className="lp-made-text">
+            <span>{t("Created by House Of Management Engineering")}</span>
+            <span>
+              {makerAddress(lang)} · {t("Phone")}: <a href={`tel:${MAKER_CONTACT.phone.tel}`} dir="ltr">{makerPhone(lang)}</a>
+            </span>
+          </span>
         </div>
       </div>
     </footer>
