@@ -389,10 +389,14 @@ export default async function ReportsPage({
                   locale={t.locale}
                   names={{ person: t("{name} (person)", { name: pName }), dept: t("{name} (department)", { name: dName }), org: t("Organization (reference line)") }}
                   text={{ legend: t("Show or hide:"), factor: t("Factor"), score: t("Score / difference") }}
-                  rows={(() => {
-                    const [pv, dv, ov] = series3().map((s) => s.values);
-                    return period.factors.map((f, i) => ({ label: fname(f), person: pv[i], dept: dv[i], org: ov[i] }));
-                  })()}
+                  groups={(["EFFICIENCY", "EFFECTIVENESS"] as const).map((kind) => {
+                    const [pv, dv, ov] = series3(kind).map((s) => s.values);
+                    const fs = kind === "EFFICIENCY" ? effFactors : effvFactors;
+                    return {
+                      title: kind === "EFFICIENCY" ? t("Efficiency factors") : t("Effectiveness factors"),
+                      rows: fs.map((f, i) => ({ label: fname(f), person: pv[i], dept: dv[i], org: ov[i] })),
+                    };
+                  })}
                 />
               </Card>
             </>

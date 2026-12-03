@@ -271,12 +271,13 @@ const glass = (background: string): React.CSSProperties => ({
  * The legend chips show or hide each of the three.
  */
 export function FactorBars({
-  rows,
+  groups,
   names,
   text,
   locale,
 }: {
-  rows: { label: string; person: number | null; dept: number | null; org: number | null }[];
+  /** Each group (efficiency, effectiveness) under its own heading. */
+  groups: { title: string; rows: { label: string; person: number | null; dept: number | null; org: number | null }[] }[];
   names: { person: string; dept: string; org: string };
   text: { legend: string; factor: string; score: string };
   locale: string;
@@ -315,10 +316,16 @@ export function FactorBars({
         {chip("dept", names.dept, <span className="h-3.5 w-1.5 rounded-full" style={{ background: DEPT }} />, "border-orange-200 bg-orange-50/70 text-orange-800")}
         {chip("org", names.org, <span className="h-2.5 w-2.5 rotate-45 rounded-[2px]" style={{ background: ORG }} />, "border-purple-200 bg-purple-50/70 text-purple-800")}
       </div>
+      {groups.filter((g) => g.rows.length).map((g) => (
+      <section key={g.title} className="space-y-3">
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+        <span className="h-4 w-1 rounded-full bg-brand-500" aria-hidden />
+        {g.title}
+      </h3>
       <div className="grid gap-x-8 gap-y-3 md:grid-cols-2">
         {header}
         <div className="hidden md:block">{header}</div>
-        {rows.map((r) => {
+        {g.rows.map((r) => {
           const b = r.person == null ? null : band(r.person);
           const d = r.person != null && r.org != null ? r.person - r.org : null;
           return (
@@ -356,6 +363,8 @@ export function FactorBars({
           );
         })}
       </div>
+      </section>
+      ))}
     </div>
   );
 }
