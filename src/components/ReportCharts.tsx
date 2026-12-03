@@ -591,20 +591,44 @@ export function FactorTable({
   );
 }
 
-/** "Download PDF": prints the report; the browser saves it as a PDF named after the report. */
-export function PdfButton({ label, fileName }: { label: string; fileName: string }) {
+/**
+ * "Download PDF": the server makes the report into a PDF file (the same as printing it) and the browser saves
+ * it under the report's name. If that fails, the browser's print window opens instead.
+ */
+export function PdfButton({ label, busy, fileName }: { label: string; busy: string; fileName: string }) {
+  const [working, setWorking] = useState(false);
+  const print = () => {
+    const old = document.title;
+    document.title = fileName;
+    window.print();
+    document.title = old;
+  };
+  const download = async () => {
+    setWorking(true);
+    try {
+      const q = new URLSearchParams(window.location.search);
+      q.set("name", fileName);
+      const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+      const res = await fetch(`${base}/api/report-pdf?${q}`);
+      if (!res.ok) throw new Error(String(res.status));
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${fileName}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    } catch {
+      print();
+    } finally {
+      setWorking(false);
+    }
+  };
   return (
-    <button
-      type="button"
-      className="btn bg-emerald-600 text-white hover:bg-emerald-700 print:hidden"
-      onClick={() => {
-        const old = document.title;
-        document.title = fileName;
-        window.print();
-        document.title = old;
-      }}
-    >
-      {label}
+    <button type="button" disabled={working} aria-busy={working} className="btn bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-70 print:hidden" onClick={download}>
+      {working && <span className="me-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white align-[-3px]" aria-hidden />}
+      {working ? busy : label}
     </button>
   );
 }

@@ -20,10 +20,12 @@
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
+    "@sparticuz/chromium": "147.0.2",
     "bcryptjs": "^3.0.3",
     "jalaali-js": "^1.2.8",
     "jose": "^6.2.13",
     "next": "^15.5.28",
+    "puppeteer-core": "24.42.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "read-excel-file": "^9.3.12",

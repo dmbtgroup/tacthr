@@ -231,6 +231,7 @@ export default async function ReportsPage({
       <span className="ms-auto" />
       <PdfButton
         label={t("Download PDF")}
+        busy={t("Preparing the PDF…")}
         fileName={[user.org.name, title, subjectName, periodLabel(t, period), fileDate].filter(Boolean).join(" - ")}
       />
     </div>
