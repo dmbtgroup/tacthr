@@ -371,7 +371,7 @@ export function FactorBars({
 
 /**
  * Two views of the same factors, one at a time on screen: the comparison bars and the radar charts. The
- * printed report (PDF) has both, the radar charts first.
+ * printed report (PDF) has all three: the radar charts, then the bars, then the table.
  */
 export function FactorViews({
   labels,
@@ -427,7 +427,7 @@ export function FactorViews({
       </div>
       <div role="tabpanel" className={`${tab === "radar" ? "" : "hidden"} print:block`}>{radar}</div>
       <div role="tabpanel" className={`${tab === "bars" ? "" : "hidden"} print:mt-5 print:block`}>{bars}</div>
-      <div role="tabpanel" className={`${tab === "table" ? "" : "hidden"} print:hidden`}>{table}</div>
+      <div role="tabpanel" className={`${tab === "table" ? "" : "hidden"} print:mt-5 print:block`}>{table}</div>
     </div>
   );
 }
@@ -503,7 +503,7 @@ export function FactorTable({
   const cols = 3 + (show.person ? 1 : 0) + (show.dept ? 1 : 0) + (show.org ? 1 : 0) + 1;
   let index = 0;
   return (
-    <section className="card space-y-4 p-0">
+    <section className="card space-y-4 p-0 print:break-inside-auto">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 px-4 pb-4 pt-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="me-1 text-xs text-slate-500">{text.legend}</span>
@@ -511,7 +511,7 @@ export function FactorTable({
           {chip("dept", names.dept, <span className="h-3.5 w-1.5 rounded-full" style={{ background: DEPT }} />, "border-orange-200 bg-orange-50/70 text-orange-800")}
           {chip("org", names.org, <span className="h-2.5 w-2.5 rotate-45 rounded-[2px]" style={{ background: ORG }} />, "border-purple-200 bg-purple-50/70 text-purple-800")}
         </div>
-        <div className="flex flex-col items-stretch gap-2 sm:items-end">
+        <div className="flex flex-col items-stretch gap-2 sm:items-end print:hidden">
           <div className="inline-flex flex-wrap gap-1 rounded-2xl border border-slate-200/80 bg-slate-100/70 p-1">
             {pill("all", text.all, count.all)}
             {pill("above", text.above, count.above)}
