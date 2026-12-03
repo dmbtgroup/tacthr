@@ -68,6 +68,10 @@ model Organization {
   active          Boolean      @default(true)
   /// A demo company: only these take made-up demo data and can have it reloaded.
   isDemo          Boolean      @default(false)
+  /// The company's logo for reports, as a data URL (PNG, JPEG or WebP, up to 300 KB).
+  logo            String?
+  /// The HR user who signs reports; when empty or no longer HR, the company's first HR user.
+  reportHrId      String?
   createdAt       DateTime     @default(now())
   users           User[]
   departments     Department[]

@@ -9,6 +9,12 @@ import { frequencyName, modeName, parseNum } from "@/lib/format";
 import { Flash } from "@/components/Flash";
 import { SplitField } from "@/components/SplitField";
 import { Help } from "@/components/Help";
+import { TrashIcon } from "@/components/TrashIcon";
+import { hrUsers } from "@/lib/signer";
+
+/** Logos up to this size, in these types, become part of the company record. */
+const LOGO_MAX = 300 * 1024;
+const LOGO_TYPES = ["image/png", "image/jpeg", "image/webp"];
 
 async function saveSettings(form: FormData) {
   "use server";
@@ -17,18 +23,44 @@ async function saveSettings(form: FormData) {
   if (share == null || !validShare(share))
     redirect(`/settings?error=${encodeURIComponent(msg("The efficiency share is a whole number from 0 to 100."))}`);
   const languages = ["fa", "en"].filter((l) => form.get(`lang_${l}`));
+  const signer = String(form.get("reportHrId") ?? "");
+  const hr = await hrUsers(user.org.id);
+  const file = form.get("logo");
+  let logo: string | undefined;
+  if (file instanceof File && file.size > 0) {
+    if (!LOGO_TYPES.includes(file.type)) redirect(`/settings?error=${encodeURIComponent(msg("The logo must be a PNG, JPEG or WebP picture."))}`);
+    if (file.size > LOGO_MAX) redirect(`/settings?error=${encodeURIComponent(msg("The logo must be 300 KB or smaller."))}`);
+    logo = `data:${file.type};base64,${Buffer.from(await file.arrayBuffer()).toString("base64")}`;
+  }
   await db.organization.update({
     where: { id: user.org.id },
-    data: { efficiencyShare: share!, languages: languages.length ? languages : ["fa"] },
+    data: {
+      efficiencyShare: share!,
+      languages: languages.length ? languages : ["fa"],
+      reportHrId: hr.some((u) => u.id === signer) ? signer : null,
+      ...(logo ? { logo } : {}),
+    },
   });
   revalidatePath("/", "layout");
   redirect(`/settings?notice=${encodeURIComponent(msg("Settings saved."))}`);
+}
+
+async function removeLogo() {
+  "use server";
+  const user = await requireUser(canManage);
+  await db.organization.update({ where: { id: user.org.id }, data: { logo: null } });
+  revalidatePath("/settings");
+  redirect(`/settings?notice=${encodeURIComponent(msg("Logo removed."))}`);
 }
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ error?: string; notice?: string }> }) {
   const user = await requireUser(canManage);
   const t = await getT();
   const org = user.org;
+  const [extra, hr] = await Promise.all([
+    db.organization.findUnique({ where: { id: org.id }, select: { logo: true, reportHrId: true } }),
+    hrUsers(org.id),
+  ]);
   return (
     <form action={saveSettings} className="max-w-3xl space-y-5">
       <div className="flex flex-wrap items-center gap-3">
@@ -39,6 +71,40 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <section className="card space-y-3">
         <h2 className="flex items-center font-semibold">{t("Efficiency / effectiveness split")}<Help t={t} k="split" /></h2>
         <SplitField name="efficiencyShare" value={org.efficiencyShare} />
+      </section>
+      <section className="card space-y-3">
+        <h2 className="flex items-center font-semibold">{t("Reports")}<Help t={t} k="reportSettings" /></h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className="label" htmlFor="logo">{t("Company logo")}</label>
+            <div className="flex items-center gap-3">
+              {extra?.logo ? (
+                <>
+                  <img src={extra.logo} alt={t("Company logo")} className="h-12 max-w-[9rem] rounded border border-slate-200 bg-white object-contain p-1" />
+                  <button
+                    type="submit"
+                    formAction={removeLogo}
+                    formNoValidate
+                    className="rounded p-1.5 text-red-600 hover:bg-red-50"
+                    aria-label={t("Remove the logo")}
+                    title={t("Remove the logo")}
+                  >
+                    <TrashIcon />
+                  </button>
+                </>
+              ) : null}
+              <input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp" className="min-w-0 flex-1 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label className="label" htmlFor="reportHrId">{t("HR manager who signs reports")}</label>
+            <select id="reportHrId" name="reportHrId" className="input" defaultValue={hr.some((u) => u.id === extra?.reportHrId) ? extra!.reportHrId! : (hr[0]?.id ?? "")}>
+              {hr.map((u) => (
+                <option key={u.id} value={u.id}>{u.name}</option>
+              ))}
+            </select>
+          </div>
+        </div>
       </section>
       <section className="card space-y-3">
         <h2 className="flex items-center font-semibold">{t("Company")}<Help t={t} k="company" /></h2>

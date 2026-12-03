@@ -15,6 +15,7 @@ import { ColumnChart, DEPT, FactorBars, FactorTable, FactorViews, GroupedBars, L
 import { AutoSelect } from "@/components/AutoSelect";
 import { Help } from "@/components/Help";
 import { ScorePct } from "@/components/Score";
+import { reportSigner } from "@/lib/signer";
 
 type View = "org" | "dept" | "person";
 
@@ -201,6 +202,9 @@ export default async function ReportsPage({
   const subject = view === "dept" ? dept?.name : view === "person" ? staff.find((e) => e.id === personId) : null;
   const subjectName = typeof subject === "string" ? subject : subject ? `${subject.firstName} ${subject.lastName}` : "";
 
+  const fileDate = new Intl.DateTimeFormat(t.lang === "fa" ? "fa-IR-u-nu-latn" : "en-CA", { year: "numeric", month: "2-digit", day: "2-digit" })
+    .format(today())
+    .replace(/[^0-9]+/g, "-");
   const filters = (
     <div className="flex flex-wrap items-end gap-3 print:hidden">
       <form className="flex flex-wrap items-end gap-3">
@@ -226,16 +230,99 @@ export default async function ReportsPage({
       <span className="ms-auto" />
       <PdfButton
         label={t("Download PDF")}
-        fileName={[user.org.name, title, subjectName, periodLabel(t, period)].filter(Boolean).join(" - ")}
+        fileName={[user.org.name, title, subjectName, periodLabel(t, period), fileDate].filter(Boolean).join(" - ")}
       />
     </div>
   );
+  // The formal document that printing shows: the company, the report, the person and their scorers, then
+  // the sign-off and who made the software.
+  const company = await db.organization.findUnique({ where: { id: user.org.id }, select: { logo: true, reportHrId: true } });
+  const [signer, person, evaluation] = await Promise.all([
+    reportSigner(user.org.id, company?.reportHrId ?? null),
+    view === "person" && personId
+      ? db.employee.findUnique({
+          where: { id: personId },
+          select: { code: true, firstName: true, lastName: true, jobTitle: true, department: { select: { name: true } }, manager: { select: { firstName: true, lastName: true } } },
+        })
+      : null,
+    view === "person" && personId
+      ? db.evaluation.findFirst({
+          where: { periodId: period.id, employeeId: personId },
+          select: { sheets: { orderBy: { slot: "asc" }, select: { slot: true, completedAt: true, scorer: { select: { firstName: true, lastName: true } } } } },
+        })
+      : null,
+  ]);
+  const reportDate = formatDate(today(), t.locale);
+  const slotName = (slot: number) => (slot === 1 ? t("Supervisor") : slot === 2 ? t("Second scorer") : t("Third scorer"));
+  const cell = "border border-slate-300 px-2 py-1.5 text-start";
   const printHead = (
-    <div className="hidden border-b border-slate-300 pb-2 print:block">
-      <p className="text-lg font-semibold">{user.org.name} · {title}{subjectName && ` · ${subjectName}`}</p>
-      <p className="text-sm text-slate-600">
-        {periodLabel(t, period)} · {formatDate(today(), t.locale)}
-      </p>
+    <div className="hidden space-y-4 print:block">
+      <div className="flex items-center gap-4 border-b-2 border-slate-800 pb-3">
+        {company?.logo && <img src={company.logo} alt="" className="h-14 max-w-[8rem] object-contain" />}
+        <div className="min-w-0 flex-1">
+          <p className="text-xl font-bold">{user.org.name}</p>
+          <p className="text-base font-semibold text-slate-700">{title}{subjectName && ` · ${subjectName}`}</p>
+        </div>
+        <div className="shrink-0 text-end text-sm leading-6 text-slate-700">
+          <p>{t("Evaluation period: {period}", { period: periodLabel(t, period) })}</p>
+          <p>{t("Report date: {date}", { date: reportDate })}</p>
+        </div>
+      </div>
+      {person && (
+        <div className="grid grid-cols-2 gap-4 break-inside-avoid">
+          <table className="w-full border-collapse text-sm">
+            <tbody>
+              <tr><th className={`${cell} w-1/3 bg-slate-50 font-medium`}>{t("Name")}</th><td className={cell}>{person.firstName} {person.lastName}</td></tr>
+              <tr><th className={`${cell} bg-slate-50 font-medium`}>{t("Personnel no.")}</th><td className={cell} dir="ltr">{person.code}</td></tr>
+              <tr><th className={`${cell} bg-slate-50 font-medium`}>{t("Job title")}</th><td className={cell}>{person.jobTitle ?? "—"}</td></tr>
+              <tr><th className={`${cell} bg-slate-50 font-medium`}>{t("Department")}</th><td className={cell}>{person.department?.name ?? "—"}</td></tr>
+              <tr><th className={`${cell} bg-slate-50 font-medium`}>{t("Supervisor")}</th><td className={cell}>{person.manager ? `${person.manager.firstName} ${person.manager.lastName}` : "—"}</td></tr>
+            </tbody>
+          </table>
+          <table className="w-full self-start border-collapse text-sm">
+            <thead>
+              <tr>
+                <th className={`${cell} bg-slate-50 font-medium`}>{t("Scored by")}</th>
+                <th className={`${cell} bg-slate-50 font-medium`}>{t("As")}</th>
+                <th className={`${cell} bg-slate-50 font-medium`}>{t("Completed")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(evaluation?.sheets ?? []).map((s) => (
+                <tr key={s.slot}>
+                  <td className={cell}>{s.scorer.firstName} {s.scorer.lastName}</td>
+                  <td className={cell}>{slotName(s.slot)}</td>
+                  <td className={cell}>{s.completedAt ? formatDate(s.completedAt, t.locale) : t("Not yet")}</td>
+                </tr>
+              ))}
+              {!evaluation?.sheets.length && (
+                <tr><td colSpan={3} className={`${cell} text-slate-500`}>—</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+  const signBox = (role: string, name: string | null) => (
+    <div className="space-y-3 rounded border border-slate-300 p-3 text-sm">
+      <p className="font-semibold">{role}</p>
+      <p>{t("Name")}: {name ?? "—"}</p>
+      <p className="flex gap-2">{t("Signature")}: <span className="mt-4 flex-1 border-b border-dotted border-slate-400" /></p>
+      <p className="flex gap-2">{t("Date")}: <span className="mt-4 flex-1 border-b border-dotted border-slate-400" /></p>
+    </div>
+  );
+  const printFoot = (
+    <div className="hidden space-y-5 break-inside-avoid pt-4 print:block">
+      <p className="text-sm text-slate-700">{t("Prepared by {name} on {date}.", { name: user.name, date: reportDate })}</p>
+      <div className={`grid gap-4 ${person ? "grid-cols-2" : "grid-cols-1 max-w-sm"}`}>
+        {signBox(t("HR manager"), signer?.name ?? null)}
+        {person && signBox(t("Supervisor"), person.manager ? `${person.manager.firstName} ${person.manager.lastName}` : null)}
+      </div>
+      <div className="flex items-center justify-center gap-3 border-t border-slate-300 pt-3 text-xs text-slate-500">
+        <img src="/home-logo.webp" width={120} height={59} alt={t("House Of Management Engineering")} className="h-9 w-auto" />
+        <span>{t("Created by House Of Management Engineering")}</span>
+      </div>
     </div>
   );
 
@@ -517,6 +604,7 @@ export default async function ReportsPage({
       {filters}
       {printHead}
       {body}
+      {printFoot}
     </div>
   );
 }

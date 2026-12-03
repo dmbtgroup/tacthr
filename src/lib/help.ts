@@ -8,6 +8,10 @@ export const HELP = {
     title: "Efficiency / effectiveness split",
     text: "How much efficiency and effectiveness count in the total score; together they make 100. Use 75 / 25 while job descriptions are incomplete.",
   },
+  reportSettings: {
+    title: "Reports",
+    text: "The company logo appears at the top of every report PDF, and the HR manager chosen here signs them. PNG, JPEG or WebP, up to 300 KB.",
+  },
   company: { title: "Company", text: "The company name and the evaluation frequency are set by the system administrator." },
   staff: {
     title: "Staff",
