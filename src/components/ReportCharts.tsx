@@ -310,7 +310,7 @@ export function FactorBars({
   );
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-4">
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-4 print:hidden">
         <span className="me-1 text-xs text-slate-500">{text.legend}</span>
         {chip("person", names.person, <span className="h-3 w-3 rounded-[3px]" style={glass(PERSON)} />, "border-blue-200 bg-blue-50/70 text-blue-800")}
         {chip("dept", names.dept, <span className="h-3.5 w-1.5 rounded-full" style={{ background: DEPT }} />, "border-orange-200 bg-orange-50/70 text-orange-800")}
@@ -504,7 +504,7 @@ export function FactorTable({
   let index = 0;
   return (
     <section className="card space-y-4 p-0 print:break-inside-auto">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 px-4 pb-4 pt-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 px-4 pb-4 pt-4 print:hidden">
         <div className="flex flex-wrap items-center gap-2">
           <span className="me-1 text-xs text-slate-500">{text.legend}</span>
           {chip("person", names.person, <span className="h-3 w-3 rounded-[3px]" style={glass(PERSON)} />, "border-blue-200 bg-blue-50/70 text-blue-800")}
