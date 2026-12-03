@@ -76,10 +76,10 @@ export function AppShell({
       if (!bar || !cur) return setGlow(null);
       const b = bar.getBoundingClientRect();
       const c = cur.getBoundingClientRect();
-      // Kept on the straight part of the edge, clear of the rounded corners.
+      // The bar's ends leave room for the rise, so it centres on the first and last items too.
       const x = c.left - b.left + c.width / 2;
-      const r = Math.round(c.width * 1.75);
-      setGlow({ x: Math.min(Math.max(x, 18 + r / 2), b.width - 18 - r / 2), w: b.width, h: b.height, r });
+      const r = Math.round(c.width * 1.6);
+      setGlow({ x: Math.min(Math.max(x, 22 + r / 2), b.width - 22 - r / 2), w: b.width, h: b.height, r });
     };
     place();
     window.addEventListener("resize", place);
@@ -163,7 +163,7 @@ export function AppShell({
 
       <nav aria-label={t("Menu")} className="fixed inset-x-0 bottom-3 z-30 flex justify-center px-2 print:hidden">
         <div ref={barRef} className="relative max-w-full">
-          <ul className="flex max-w-full gap-0.5 rounded-3xl border border-slate-300/70 bg-white/45 px-8 pb-2.5 pt-2.5 shadow-[0_10px_40px_rgba(15,23,42,0.18)] backdrop-blur-sm backdrop-saturate-150 sm:gap-1 sm:px-8">
+          <ul className="flex max-w-full gap-0.5 rounded-3xl border border-slate-300/70 bg-white/45 px-[42px] pb-2.5 pt-2.5 shadow-[0_10px_40px_rgba(15,23,42,0.18)] backdrop-blur-sm backdrop-saturate-150 sm:gap-1 sm:px-12">
             {links.map((l) => (
               <li key={l.href} className={`shrink-0 ${l.extra ? "hidden sm:block" : ""}`}>
                 <Link
