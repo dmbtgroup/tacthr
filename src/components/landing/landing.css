@@ -792,3 +792,41 @@
     animation: none !important;
   }
 }
+
+/* The home page's moving background, behind everything and fixed while the page scrolls. */
+.lp-home {
+  position: relative;
+  isolation: isolate;
+}
+.lp-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--lp-bg) url("/home/bg-light.webp") center / cover no-repeat;
+  pointer-events: none;
+}
+.lp-bg video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.lp-home {
+  background: transparent;
+}
+.lp-home .lp-header {
+  background: color-mix(in srgb, var(--lp-surface) 72%, transparent);
+}
+.lp-home .lp-strip,
+.lp-home .lp-demo {
+  background: color-mix(in srgb, var(--lp-soft) 78%, transparent);
+}
+.lp-home .lp-footer {
+  background: color-mix(in srgb, var(--lp-bg) 70%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  .lp-home.lp-dark .lp-bg {
+    background-image: url("/home/bg-dark.webp");
+  }
+}
+

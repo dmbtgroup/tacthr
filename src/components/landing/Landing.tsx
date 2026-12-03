@@ -8,6 +8,7 @@ import { alternatesFor, SITE_URL, twinOf, type SiteLang } from "@/lib/site";
 import { PublicFooter, PublicHeader } from "../PublicFrame";
 import { DemoCard, type DemoPerson } from "./DemoCard";
 import { HeroVideo } from "./HeroVideo";
+import { PageBackground } from "./PageBackground";
 
 /** Titles and descriptions in the words people search for. */
 const SEO = {
@@ -109,7 +110,8 @@ export async function Landing({ lang }: { lang: SiteLang }) {
   const pricing = twinOf("/pricing", lang);
   const num = (n: number) => new Intl.NumberFormat(lang === "fa" ? "fa-IR" : "en-US").format(n);
   return (
-    <div className="lp lp-dark" lang={lang} dir={lang === "fa" ? "rtl" : "ltr"}>
+    <div className="lp lp-dark lp-home" lang={lang} dir={lang === "fa" ? "rtl" : "ltr"}>
+      <PageBackground />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(lang)) }} />
       <PublicHeader lang={lang} path={twinOf("/", lang)} />
       <main className="lp-wrap">
