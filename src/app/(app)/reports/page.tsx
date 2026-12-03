@@ -11,7 +11,7 @@ import { finalizeDue, teamOf } from "@/lib/evaluations";
 import { BANDS, loadResults, mean, rankOf, type ReportPeriod, type ResultRow } from "@/lib/reports";
 import type { HelpKey } from "@/lib/help";
 import { LineChart, BarList } from "@/components/Charts";
-import { ColumnChart, DEPT, FactorBars, GroupedBars, Legend, ORG, PERSON, POOR, PdfButton, RadarChart } from "@/components/ReportCharts";
+import { ColumnChart, DEPT, FactorBars, FactorViews, GroupedBars, Legend, ORG, PERSON, POOR, PdfButton, RadarChart } from "@/components/ReportCharts";
 import { AutoSelect } from "@/components/AutoSelect";
 import { Help } from "@/components/Help";
 import { ScorePct } from "@/components/Score";
@@ -378,27 +378,36 @@ export default async function ReportsPage({
           </Card>
           {me && (
             <>
-              <Card t={t} title={t("Efficiency: {n} factors", { n: num(t, effFactors.length) })} help="personRadarEfficiency">
-                <RadarChart locale={t.locale} axes={effFactors.map(fname)} series={series3("EFFICIENCY")} />
-              </Card>
-              <Card t={t} title={t("Effectiveness: {n} factors", { n: num(t, effvFactors.length) })} help="personRadarEffectiveness">
-                <RadarChart locale={t.locale} axes={effvFactors.map(fname)} series={series3("EFFECTIVENESS")} />
-              </Card>
-              <Card t={t} title={t("Factors: person, department and organization")} help="personFactors" className="lg:col-span-2">
-                <FactorBars
-                  locale={t.locale}
-                  names={{ person: t("{name} (person)", { name: pName }), dept: t("{name} (department)", { name: dName }), org: t("Organization (reference line)") }}
-                  text={{ legend: t("Show or hide:"), factor: t("Factor"), score: t("Score / difference") }}
-                  groups={(["EFFICIENCY", "EFFECTIVENESS"] as const).map((kind) => {
-                    const [pv, dv, ov] = series3(kind).map((s) => s.values);
-                    const fs = kind === "EFFICIENCY" ? effFactors : effvFactors;
-                    return {
-                      title: kind === "EFFICIENCY" ? t("Efficiency factors") : t("Effectiveness factors"),
-                      rows: fs.map((f, i) => ({ label: fname(f), person: pv[i], dept: dv[i], org: ov[i] })),
-                    };
-                  })}
-                />
-              </Card>
+              <FactorViews
+                labels={{ bars: t("Comparison view"), radar: t("Radar charts: {n} factors", { n: num(t, effFactors.length + effvFactors.length) }) }}
+                radar={
+                  <div className="grid gap-5 lg:grid-cols-2">
+                    <Card t={t} title={t("Efficiency: {n} factors", { n: num(t, effFactors.length) })} help="personRadarEfficiency">
+                      <RadarChart locale={t.locale} axes={effFactors.map(fname)} series={series3("EFFICIENCY")} />
+                    </Card>
+                    <Card t={t} title={t("Effectiveness: {n} factors", { n: num(t, effvFactors.length) })} help="personRadarEffectiveness">
+                      <RadarChart locale={t.locale} axes={effvFactors.map(fname)} series={series3("EFFECTIVENESS")} />
+                    </Card>
+                  </div>
+                }
+                bars={
+                  <Card t={t} title={t("Factors: person, department and organization")} help="personFactors">
+                    <FactorBars
+                      locale={t.locale}
+                      names={{ person: t("{name} (person)", { name: pName }), dept: t("{name} (department)", { name: dName }), org: t("Organization (reference line)") }}
+                      text={{ legend: t("Show or hide:"), factor: t("Factor"), score: t("Score / difference") }}
+                      groups={(["EFFICIENCY", "EFFECTIVENESS"] as const).map((kind) => {
+                        const [pv, dv, ov] = series3(kind).map((s) => s.values);
+                        const fs = kind === "EFFICIENCY" ? effFactors : effvFactors;
+                        return {
+                          title: kind === "EFFICIENCY" ? t("Efficiency factors") : t("Effectiveness factors"),
+                          rows: fs.map((f, i) => ({ label: fname(f), person: pv[i], dept: dv[i], org: ov[i] })),
+                        };
+                      })}
+                    />
+                  </Card>
+                }
+              />
             </>
           )}
         </div>

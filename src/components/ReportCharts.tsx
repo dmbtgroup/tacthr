@@ -298,7 +298,7 @@ export function FactorBars({
     </button>
   );
   const header = (
-    <div className="hidden grid-cols-[minmax(5.5rem,10rem)_1fr_7.5rem] items-end gap-4 border border-transparent px-4 text-[11px] text-slate-500 md:grid">
+    <div className="factor-head hidden grid-cols-[minmax(5.5rem,10rem)_1fr_7.5rem] items-end gap-4 border border-transparent px-4 text-[11px] text-slate-500 md:grid">
       <span>{text.factor}</span>
       <span className="relative h-4">
         {[0, 25, 50, 75, 100].map((v) => (
@@ -324,18 +324,18 @@ export function FactorBars({
       </h3>
       <div className="grid gap-x-8 gap-y-3 md:grid-cols-2">
         {header}
-        <div className="hidden md:block">{header}</div>
+        <div className="factor-head hidden md:block">{header}</div>
         {g.rows.map((r) => {
           const b = r.person == null ? null : band(r.person);
           const d = r.person != null && r.org != null ? r.person - r.org : null;
           return (
             <div
               key={r.label}
-              className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 rounded-2xl border border-slate-200/70 bg-slate-50/60 px-4 py-3 text-sm md:grid-cols-[minmax(5.5rem,10rem)_1fr_7.5rem] md:gap-4"
+              className="factor-row grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 rounded-2xl border border-slate-200/70 bg-slate-50/60 px-4 py-3 text-sm md:grid-cols-[minmax(5.5rem,10rem)_1fr_7.5rem] md:gap-4"
               title={[`${names.person}: ${r.person == null ? "—" : fmt(r.person)}`, `${names.dept}: ${r.dept == null ? "—" : fmt(r.dept)}`, `${names.org}: ${r.org == null ? "—" : fmt(r.org)}`].join(" · ")}
             >
               <span className="font-medium text-slate-800">{r.label}</span>
-              <span className="relative order-last col-span-2 block h-7 md:order-none md:col-span-1">
+              <span className="factor-bar relative order-last col-span-2 block h-7 md:order-none md:col-span-1">
                 <span className="absolute inset-x-0 top-1/2 h-3.5 -translate-y-1/2 rounded-full bg-slate-200/70 shadow-[inset_0_1px_2px_rgba(15,23,42,0.08)]">
                   {show.person && b && (
                     <span className="absolute inset-y-0 start-0 overflow-hidden rounded-full" style={{ width: `${Math.max(0, Math.min(100, r.person!))}%`, ...glass(b.bar) }}>
@@ -365,6 +365,50 @@ export function FactorBars({
       </div>
       </section>
       ))}
+    </div>
+  );
+}
+
+/**
+ * Two views of the same factors, one at a time on screen: the comparison bars and the radar charts. The
+ * printed report (PDF) has both, the radar charts first.
+ */
+export function FactorViews({ labels, radar, bars }: { labels: { bars: string; radar: string }; radar: React.ReactNode; bars: React.ReactNode }) {
+  const [tab, setTab] = useState<"radar" | "bars">("radar");
+  const button = (id: "radar" | "bars", label: string, icon: React.ReactNode) => (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={tab === id}
+      onClick={() => setTab(id)}
+      className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+        tab === id ? "bg-white text-ink shadow-sm ring-1 ring-slate-200/70" : "text-slate-600 hover:text-ink"
+      }`}
+    >
+      {icon}
+      {label}
+    </button>
+  );
+  return (
+    <div className="space-y-4 lg:col-span-2">
+      <div role="tablist" className="inline-flex flex-wrap gap-1 rounded-2xl border border-slate-200/80 bg-slate-100/70 p-1 print:hidden">
+        {button(
+          "bars",
+          labels.bars,
+          <svg className="h-4 w-4 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
+            <path d="M4 6h16M4 12h10M4 18h13" />
+          </svg>,
+        )}
+        {button(
+          "radar",
+          labels.radar,
+          <svg className="h-4 w-4 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" aria-hidden>
+            <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" />
+          </svg>,
+        )}
+      </div>
+      <div role="tabpanel" className={`${tab === "radar" ? "" : "hidden"} print:block`}>{radar}</div>
+      <div role="tabpanel" className={`${tab === "bars" ? "" : "hidden"} print:mt-5 print:block`}>{bars}</div>
     </div>
   );
 }

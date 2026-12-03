@@ -813,4 +813,6 @@ export const FA: Record<string, string> = {
   "The person's score on each factor. The orange mark is the department's average, the purple line the organization's; the figure beside the score is the difference from the organization.": "امتیاز فرد در هر شاخص. نشان نارنجی میانگین واحد و خط بنفش میانگین سازمان است؛ عدد کنار امتیاز، اختلاف با سازمان است.",
   "{name} (department)": "{name} (واحد)",
   "{name} (person)": "{name} (فرد)",
+  "Comparison view": "نمای مقایسه‌ای",
+  "Radar charts: {n} factors": "نمودار راداری {n} شاخص",
 };

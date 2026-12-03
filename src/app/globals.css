@@ -133,6 +133,18 @@
   .report .lg\:col-span-2 {
     grid-column: span 2 / span 2;
   }
+  /* The factor bars on paper: name and score on one line, the bar across the card below. */
+  .report .factor-head {
+    display: none !important;
+  }
+  .report .factor-row {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    padding: 6px 10px;
+  }
+  .report .factor-row > .factor-bar {
+    order: 9;
+    grid-column: span 2 / span 2;
+  }
   .report .card {
     padding: 10px;
   }
