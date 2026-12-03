@@ -373,9 +373,19 @@ export function FactorBars({
  * Two views of the same factors, one at a time on screen: the comparison bars and the radar charts. The
  * printed report (PDF) has both, the radar charts first.
  */
-export function FactorViews({ labels, radar, bars }: { labels: { bars: string; radar: string }; radar: React.ReactNode; bars: React.ReactNode }) {
-  const [tab, setTab] = useState<"radar" | "bars">("radar");
-  const button = (id: "radar" | "bars", label: string, icon: React.ReactNode) => (
+export function FactorViews({
+  labels,
+  radar,
+  bars,
+  table,
+}: {
+  labels: { bars: string; radar: string; table: string };
+  radar: React.ReactNode;
+  bars: React.ReactNode;
+  table: React.ReactNode;
+}) {
+  const [tab, setTab] = useState<"radar" | "bars" | "table">("radar");
+  const button = (id: "radar" | "bars" | "table", label: string, icon: React.ReactNode) => (
     <button
       type="button"
       role="tab"
@@ -406,10 +416,178 @@ export function FactorViews({ labels, radar, bars }: { labels: { bars: string; r
             <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" />
           </svg>,
         )}
+        {button(
+          "table",
+          labels.table,
+          <svg className="h-4 w-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" aria-hidden>
+            <rect x="3.5" y="5" width="17" height="14" rx="2" />
+            <path d="M3.5 10h17M3.5 14.5h17M10 10v9" />
+          </svg>,
+        )}
       </div>
       <div role="tabpanel" className={`${tab === "radar" ? "" : "hidden"} print:block`}>{radar}</div>
       <div role="tabpanel" className={`${tab === "bars" ? "" : "hidden"} print:mt-5 print:block`}>{bars}</div>
+      <div role="tabpanel" className={`${tab === "table" ? "" : "hidden"} print:hidden`}>{table}</div>
     </div>
+  );
+}
+
+type TableRow = { label: string; person: number | null; dept: number | null; org: number | null };
+
+/**
+ * The factors as a table: the person, the department and the organization side by side, the difference
+ * from the organization and a status. Filters (all, above the organization, needs improvement), a sort, and
+ * legend chips that show or hide the three columns. Efficiency and effectiveness stay in their own parts.
+ */
+export function FactorTable({
+  groups,
+  names,
+  text,
+  locale,
+}: {
+  groups: { title: string; rows: TableRow[] }[];
+  names: { person: string; dept: string; org: string };
+  text: {
+    legend: string;
+    all: string;
+    above: string;
+    below: string;
+    sort: string;
+    sorts: { standard: string; high: string; low: string; gap: string };
+    factor: string;
+    diff: string;
+    status: string;
+    better: string;
+    equal: string;
+    improve: string;
+  };
+  locale: string;
+}) {
+  const [show, setShow] = useState({ person: true, dept: true, org: true });
+  const [filter, setFilter] = useState<"all" | "above" | "below">("all");
+  const [sort, setSort] = useState<"standard" | "high" | "low" | "gap">("standard");
+  const fmt = (v: number | null) => (v == null ? "—" : pctSign(locale, v));
+  const diffOf = (r: TableRow) => (r.person != null && r.org != null ? r.person - r.org : null);
+  const signed = (v: number) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" }).format(v / 100);
+  const all = groups.flatMap((g) => g.rows);
+  const count = { all: all.length, above: all.filter((r) => (diffOf(r) ?? 0) > 0.05).length, below: all.filter((r) => (diffOf(r) ?? 0) < -0.05).length };
+  const keep = (r: TableRow) => filter === "all" || (filter === "above" ? (diffOf(r) ?? 0) > 0.05 : (diffOf(r) ?? 0) < -0.05);
+  const order = (rows: TableRow[]) => {
+    const n = (v: number | null, d: number) => v ?? d;
+    if (sort === "high") return [...rows].sort((a, b) => n(b.person, -1) - n(a.person, -1));
+    if (sort === "low") return [...rows].sort((a, b) => n(a.person, 101) - n(b.person, 101));
+    if (sort === "gap") return [...rows].sort((a, b) => Math.abs(n(diffOf(b), 0)) - Math.abs(n(diffOf(a), 0)));
+    return rows;
+  };
+  const chip = (key: keyof typeof show, label: string, mark: React.ReactNode, tone: string) => (
+    <button
+      type="button"
+      aria-pressed={show[key]}
+      onClick={() => setShow((s) => ({ ...s, [key]: !s[key] }))}
+      className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold transition-opacity ${tone} ${show[key] ? "" : "opacity-40"}`}
+    >
+      {mark}
+      {label}
+    </button>
+  );
+  const pill = (id: "all" | "above" | "below", label: string, n: number) => (
+    <button
+      type="button"
+      aria-pressed={filter === id}
+      onClick={() => setFilter(id)}
+      className={`rounded-xl px-3 py-1.5 text-sm transition ${filter === id ? "bg-white font-semibold text-ink shadow-sm ring-1 ring-slate-200/70" : "text-slate-600 hover:text-ink"}`}
+    >
+      {label} ({pctFmt(locale, n, 0)})
+    </button>
+  );
+  const cols = 3 + (show.person ? 1 : 0) + (show.dept ? 1 : 0) + (show.org ? 1 : 0) + 1;
+  let index = 0;
+  return (
+    <section className="card space-y-4 p-0">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 px-4 pb-4 pt-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="me-1 text-xs text-slate-500">{text.legend}</span>
+          {chip("person", names.person, <span className="h-3 w-3 rounded-[3px]" style={glass(PERSON)} />, "border-blue-200 bg-blue-50/70 text-blue-800")}
+          {chip("dept", names.dept, <span className="h-3.5 w-1.5 rounded-full" style={{ background: DEPT }} />, "border-orange-200 bg-orange-50/70 text-orange-800")}
+          {chip("org", names.org, <span className="h-2.5 w-2.5 rotate-45 rounded-[2px]" style={{ background: ORG }} />, "border-purple-200 bg-purple-50/70 text-purple-800")}
+        </div>
+        <div className="flex flex-col items-stretch gap-2 sm:items-end">
+          <div className="inline-flex flex-wrap gap-1 rounded-2xl border border-slate-200/80 bg-slate-100/70 p-1">
+            {pill("all", text.all, count.all)}
+            {pill("above", text.above, count.above)}
+            {pill("below", text.below, count.below)}
+          </div>
+          <label className="flex items-center gap-2 text-sm text-slate-600">
+            <span className="sr-only">{text.sort}</span>
+            <select className="input py-1.5 text-sm" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
+              <option value="standard">{text.sort} {text.sorts.standard}</option>
+              <option value="high">{text.sort} {text.sorts.high}</option>
+              <option value="low">{text.sort} {text.sorts.low}</option>
+              <option value="gap">{text.sort} {text.sorts.gap}</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div className="overflow-x-auto px-2 pb-3 sm:px-4">
+        <table className="w-full min-w-[40rem] border-separate border-spacing-0 text-sm">
+          <thead>
+            <tr className="text-slate-500">
+              <th className="rounded-s-xl bg-slate-50 px-3 py-3 text-start font-medium">#</th>
+              <th className="bg-slate-50 px-3 py-3 text-start font-medium">{text.factor}</th>
+              {show.person && <th className="bg-slate-50 px-3 py-3 text-center font-semibold" style={{ color: PERSON }}>{names.person}</th>}
+              {show.dept && <th className="bg-slate-50 px-3 py-3 text-center font-semibold" style={{ color: DEPT }}>{names.dept}</th>}
+              {show.org && <th className="bg-slate-50 px-3 py-3 text-center font-semibold" style={{ color: ORG }}>{names.org}</th>}
+              <th className="bg-slate-50 px-3 py-3 text-center font-medium">{text.diff}</th>
+              <th className="rounded-e-xl bg-slate-50 px-3 py-3 text-center font-medium">{text.status}</th>
+            </tr>
+          </thead>
+          {groups.map((g) => {
+            const rows = order(g.rows).filter(keep);
+            if (!rows.length) return null;
+            return (
+              <tbody key={g.title}>
+                <tr>
+                  <td colSpan={cols} className="px-3 pb-1 pt-4">
+                    <span className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                      <span className="h-4 w-1 rounded-full bg-brand-500" aria-hidden />
+                      {g.title}
+                    </span>
+                  </td>
+                </tr>
+                {rows.map((r) => {
+                  const d = diffOf(r);
+                  const state = d == null ? null : d > 0.05 ? "better" : d < -0.05 ? "improve" : "equal";
+                  index += 1;
+                  return (
+                    <tr key={r.label} className="[&>td]:border-b [&>td]:border-slate-100">
+                      <td className="px-3 py-3 text-slate-400">{pctFmt(locale, index, 0)}</td>
+                      <td className="px-3 py-3 font-medium text-slate-800">{r.label}</td>
+                      {show.person && <td className="px-3 py-3 text-center font-semibold" style={{ color: PERSON }}>{fmt(r.person)}</td>}
+                      {show.dept && <td className="px-3 py-3 text-center font-semibold" style={{ color: DEPT }}>{fmt(r.dept)}</td>}
+                      {show.org && <td className="px-3 py-3 text-center font-semibold" style={{ color: ORG }}>{fmt(r.org)}</td>}
+                      <td className={`px-3 py-3 text-center font-semibold ${d == null ? "text-slate-400" : d > 0.05 ? "text-emerald-600" : d < -0.05 ? "text-amber-600" : "text-slate-500"}`} dir="ltr">
+                        {d == null ? "—" : signed(d)}
+                      </td>
+                      <td className="px-3 py-3 text-center">
+                        {state && (
+                          <span
+                            className={`inline-block whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold ${
+                              state === "better" ? "border-blue-200 bg-blue-50 text-blue-700" : state === "improve" ? "border-amber-200 bg-amber-50 text-amber-700" : "border-slate-200 bg-slate-50 text-slate-600"
+                            }`}
+                          >
+                            {state === "better" ? text.better : state === "improve" ? text.improve : text.equal}
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            );
+          })}
+        </table>
+      </div>
+    </section>
   );
 }
 

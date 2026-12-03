@@ -11,7 +11,7 @@ import { finalizeDue, teamOf } from "@/lib/evaluations";
 import { BANDS, loadResults, mean, rankOf, type ReportPeriod, type ResultRow } from "@/lib/reports";
 import type { HelpKey } from "@/lib/help";
 import { LineChart, BarList } from "@/components/Charts";
-import { ColumnChart, DEPT, FactorBars, FactorViews, GroupedBars, Legend, ORG, PERSON, POOR, PdfButton, RadarChart } from "@/components/ReportCharts";
+import { ColumnChart, DEPT, FactorBars, FactorTable, FactorViews, GroupedBars, Legend, ORG, PERSON, POOR, PdfButton, RadarChart } from "@/components/ReportCharts";
 import { AutoSelect } from "@/components/AutoSelect";
 import { Help } from "@/components/Help";
 import { ScorePct } from "@/components/Score";
@@ -389,6 +389,15 @@ export default async function ReportsPage({
       { name: t("Organization"), color: ORG, values: factorMeans(period, allRows, kind) },
     ];
     const change = me && before ? me.total - before.total : null;
+    /** The factors by kind, with the person's, the department's and the organization's share of each. */
+    const factorGroups = (["EFFICIENCY", "EFFECTIVENESS"] as const).map((kind) => {
+      const [pv, dv, ov] = series3(kind).map((s) => s.values);
+      const fs = kind === "EFFICIENCY" ? effFactors : effvFactors;
+      return {
+        title: kind === "EFFICIENCY" ? t("Efficiency factors") : t("Effectiveness factors"),
+        rows: fs.map((f, i) => ({ label: fname(f), person: pv[i], dept: dv[i], org: ov[i] })),
+      };
+    });
     body = (
       <>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
@@ -451,7 +460,7 @@ export default async function ReportsPage({
           {me && (
             <>
               <FactorViews
-                labels={{ bars: t("Comparison view"), radar: t("Radar charts: {n} factors", { n: num(t, effFactors.length + effvFactors.length) }) }}
+                labels={{ bars: t("Comparison view"), radar: t("Radar charts: {n} factors", { n: num(t, effFactors.length + effvFactors.length) }), table: t("Analytical table") }}
                 radar={
                   <div className="grid gap-5 lg:grid-cols-2">
                     <Card t={t} title={t("Efficiency: {n} factors", { n: num(t, effFactors.length) })} help="personRadarEfficiency">
@@ -468,16 +477,30 @@ export default async function ReportsPage({
                       locale={t.locale}
                       names={{ person: t("{name} (person)", { name: pName }), dept: t("{name} (department)", { name: dName }), org: t("Organization (reference line)") }}
                       text={{ legend: t("Show or hide:"), factor: t("Factor"), score: t("Score / difference") }}
-                      groups={(["EFFICIENCY", "EFFECTIVENESS"] as const).map((kind) => {
-                        const [pv, dv, ov] = series3(kind).map((s) => s.values);
-                        const fs = kind === "EFFICIENCY" ? effFactors : effvFactors;
-                        return {
-                          title: kind === "EFFICIENCY" ? t("Efficiency factors") : t("Effectiveness factors"),
-                          rows: fs.map((f, i) => ({ label: fname(f), person: pv[i], dept: dv[i], org: ov[i] })),
-                        };
-                      })}
+                      groups={factorGroups}
                     />
                   </Card>
+                }
+                table={
+                  <FactorTable
+                    locale={t.locale}
+                    names={{ person: pName, dept: dName, org: t("Organization") }}
+                    text={{
+                      legend: t("Show or hide:"),
+                      all: t("All"),
+                      above: t("Above the organization"),
+                      below: t("Needs improvement"),
+                      sort: t("Sort:"),
+                      sorts: { standard: t("standard order"), high: t("highest score first"), low: t("lowest score first"), gap: t("largest difference first") },
+                      factor: t("Factor"),
+                      diff: t("Difference from the organization"),
+                      status: t("Status"),
+                      better: t("Better than the organization"),
+                      equal: t("Same as the organization"),
+                      improve: t("Needs improvement"),
+                    }}
+                    groups={factorGroups}
+                  />
                 }
               />
               <Highlights t={t} factors={period.factors.map(fname)} values={series3().map((s) => s.values)} />
