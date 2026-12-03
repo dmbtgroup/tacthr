@@ -529,7 +529,7 @@ export function FactorTable({
         </div>
       </div>
       <div className="overflow-x-auto px-2 pb-3 sm:px-4">
-        <table className="w-full min-w-[40rem] border-separate border-spacing-0 text-sm">
+        <table className="factor-table w-full min-w-[40rem] border-separate border-spacing-0 text-sm">
           <thead>
             <tr className="text-slate-500">
               <th className="rounded-s-xl bg-slate-50 px-3 py-3 text-start font-medium">#</th>

@@ -137,6 +137,25 @@
   .report .lg\:col-span-2 {
     grid-column: span 2 / span 2;
   }
+  /* The analytical table on paper: small and tight, on one page. */
+  .report .factor-table {
+    min-width: 0;
+    font-size: 9.5px;
+    break-inside: avoid;
+  }
+  .report .factor-table th,
+  .report .factor-table td {
+    padding: 3px 6px !important;
+    line-height: 1.35;
+  }
+  .report .factor-table td > span {
+    font-size: 9px;
+    padding: 1px 8px;
+  }
+  .report .factor-table td[colspan] > span {
+    font-size: 10px;
+    padding: 0;
+  }
   /* The factor bars on paper: name and score on one line, the bar across the card below. */
   .report .factor-head {
     display: none !important;
