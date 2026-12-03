@@ -802,12 +802,29 @@
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: var(--lp-bg) url("/home/bg-light.webp") center / cover no-repeat;
+  background: var(--lp-bg);
   pointer-events: none;
 }
+/* The still frame until the video plays; both quiet behind the content in the middle and a little more
+   visible in the open space at the sides. */
+.lp-bg::before,
 .lp-bg video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, rgba(0, 0, 0, 0.45), #000 85%);
+  mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, rgba(0, 0, 0, 0.45), #000 85%);
+}
+.lp-bg::before {
+  content: "";
+  background: url("/home/soft-light.webp") center / cover no-repeat;
+  transition: opacity 0.8s;
+}
+.lp-bg.lp-bg-playing::before {
+  opacity: 0;
+}
+.lp-bg video {
   object-fit: cover;
   display: block;
 }
@@ -825,8 +842,8 @@
   background: color-mix(in srgb, var(--lp-bg) 70%, transparent);
 }
 @media (prefers-color-scheme: dark) {
-  .lp-home.lp-dark .lp-bg {
-    background-image: url("/home/bg-dark.webp");
+  .lp-home.lp-dark .lp-bg::before {
+    background-image: url("/home/soft-dark.webp");
   }
 }
 
