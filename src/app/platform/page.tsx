@@ -13,6 +13,7 @@ import { logout } from "../login/actions";
 import { addAdmin, addCompany, deleteCompany, demoData, editCompany, openCompany, reloadDemo, removeAdmin, saveCompanyManager } from "./actions";
 import { Logo } from "@/components/Logo";
 import { Help } from "@/components/Help";
+import { MakerFooter } from "@/components/MakerFooter";
 
 type Company = { id: string; name: string; slug: string; mode: "OWN" | "STANDARD"; frequency: Frequency; allowedStaff: number; languages: string[]; active: boolean; isDemo: boolean };
 
@@ -90,6 +91,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
     db.user.findMany({ where: { isPlatformAdmin: true }, orderBy: { name: "asc" } }),
   ]);
   return (
+    <>
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6">
       <header className="flex flex-wrap items-center gap-3">
         <Logo className="h-8 w-auto" textClassName="text-xl" />
@@ -293,5 +295,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
         </ul>
       </section>
     </div>
+    <MakerFooter />
+    </>
   );
 }

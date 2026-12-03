@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useT } from "./I18nProvider";
+import { MakerFooter } from "./MakerFooter";
 
 /** `extra`: on phones, in the ☰ menu rather than the Dock. */
 export type ShellLink = { href: string; label: string; icon: keyof typeof ICONS; extra?: boolean };
@@ -125,7 +126,9 @@ export function AppShell({
           <div className="ms-auto flex items-center gap-3 text-sm text-slate-500">{account}</div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-36 pt-6 print:max-w-none print:p-0">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-10 pt-6 print:max-w-none print:p-0">{children}</main>
+      {/* Room under the footer for the menu that floats over the bottom of the page. */}
+      <MakerFooter className="pb-28" />
 
       {/* Phones: the extra pages in a menu above the Dock. */}
       {open && (
