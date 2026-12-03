@@ -19,3 +19,7 @@ export function makerAddress(lang: string) {
 export function makerPhone(lang: string) {
   return lang === "fa" ? MAKER_CONTACT.phone.fa : MAKER_CONTACT.phone.en;
 }
+
+/** Email: info for new customers and general questions, support for customers already using RASD. */
+export const INFO_EMAIL = "info@shirouyehzad.ir";
+export const SUPPORT_EMAIL = "support@shirouyehzad.ir";

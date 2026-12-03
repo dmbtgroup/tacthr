@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useT } from "./I18nProvider";
+import { INFO_EMAIL } from "@/lib/brand";
 
 type Freq = "YEARLY" | "HALF" | "QUARTER" | "MONTH";
 const FREQS: { id: Freq; label: string }[] = [
@@ -125,7 +126,7 @@ export function Pricing() {
                 {t("About {price} per person a year at {n} staff", { price: `${perPerson(s)}${fa ? ` ${t("toman")}` : ""}`, n: new Intl.NumberFormat(t.locale).format(s.top) })}
               </p>
               <a
-                href="mailto:support@dmbtgroup.com?subject=RASD"
+                href={`mailto:${INFO_EMAIL}?subject=RASD`}
                 className={`mt-3 rounded-lg px-3 py-2 text-center text-sm font-semibold ${featured ? "bg-brand-500 text-white hover:bg-brand-600" : "border border-ink text-ink hover:bg-slate-50"}`}
               >
                 {t("Get started")}

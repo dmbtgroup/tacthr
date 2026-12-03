@@ -850,4 +850,5 @@ export const FA: Record<string, string> = {
   "The logo must be a PNG, JPEG or WebP picture.": "لوگو باید تصویر PNG، JPEG یا WebP باشد.",
   "Call or visit us": "تماس یا مراجعه حضوری",
   "Preparing the PDF…": "در حال آماده‌سازی PDF…",
+  "Support for customers:": "پشتیبانی مشتریان:",
 };

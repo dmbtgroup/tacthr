@@ -2,7 +2,7 @@ import Link from "next/link";
 import { makeT } from "@/lib/i18n";
 import { twinOf, type SiteLang } from "@/lib/site";
 import { jalaliYear } from "@/lib/dates";
-import { APP_FULL_NAME, appName, MAKER_CONTACT, makerAddress, makerPhone } from "@/lib/brand";
+import { APP_FULL_NAME, appName, INFO_EMAIL, MAKER_CONTACT, makerAddress, makerPhone, SUPPORT_EMAIL } from "@/lib/brand";
 import "./landing/landing.css";
 
 /**
@@ -49,7 +49,8 @@ export function PublicFooter({ lang }: { lang: SiteLang }) {
       <div className="lp-wrap">
         <span>© {lang === "fa" ? new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(jalaliYear(new Date())) : new Date().getFullYear()} {appName(lang)}{lang === "en" && ` · ${APP_FULL_NAME}`}</span>
         <span><Link href={twinOf("/pricing", lang)}>{t("Pricing")}</Link></span>
-        <span><a href="mailto:support@dmbtgroup.com" dir="ltr">support@dmbtgroup.com</a></span>
+        <span><a href={`mailto:${INFO_EMAIL}`} dir="ltr">{INFO_EMAIL}</a></span>
+        <span><a href={`mailto:${SUPPORT_EMAIL}`} dir="ltr">{SUPPORT_EMAIL}</a></span>
         <div className="lp-made">
           <img src="/home-logo.webp" width={120} height={59} alt={t("House Of Management Engineering")} />
           <span className="lp-made-text">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { makeT } from "@/lib/i18n";
-import { APP_FULL_NAME, appName, MAKER_CONTACT, makerAddress, makerPhone } from "@/lib/brand";
+import { APP_FULL_NAME, appName, INFO_EMAIL, MAKER_CONTACT, makerAddress, makerPhone, SUPPORT_EMAIL } from "@/lib/brand";
 import { DEMO_SLUG, demoCompany } from "@/lib/demo";
 import { alternatesFor, SITE_URL, twinOf, type SiteLang } from "@/lib/site";
 import { PublicFooter, PublicHeader } from "../PublicFrame";
@@ -54,7 +54,7 @@ function jsonLd(lang: SiteLang) {
       name: "DMBT",
       url: SITE_URL,
       logo: `${SITE_URL}/tacthr-mark.png`,
-      email: "support@dmbtgroup.com",
+      email: INFO_EMAIL,
     },
     {
       "@context": "https://schema.org",
@@ -343,10 +343,11 @@ export async function Landing({ lang }: { lang: SiteLang }) {
             </Link>
           </p>
           <div className="lp-contact-boxes">
-            <a className="lp-box" href="mailto:support@dmbtgroup.com">
+            <div className="lp-box">
               <h3>{t("Email us")}</h3>
-              <p><b dir="ltr">support@dmbtgroup.com</b></p>
-            </a>
+              <p><a href={`mailto:${INFO_EMAIL}`}><b dir="ltr">{INFO_EMAIL}</b></a></p>
+              <p className="lp-mail-note">{t("Support for customers:")} <a href={`mailto:${SUPPORT_EMAIL}`} dir="ltr">{SUPPORT_EMAIL}</a></p>
+            </div>
             <Link className="lp-box" href={twinOf("/signin", lang)}>
               <h3>{t("Already a customer?")}</h3>
               <p><b>{t("Sign in with your email and password")}</b></p>

@@ -705,6 +705,13 @@
 .lp-contact-boxes .lp-box b {
   color: var(--lp-accent);
 }
+.lp-contact-boxes .lp-mail-note {
+  margin-top: 6px;
+  font-size: 0.85rem;
+}
+.lp-contact-boxes .lp-mail-note a {
+  color: var(--lp-accent);
+}
 .lp-footer {
   border-top: 1px solid var(--lp-line);
   padding: 22px 0 32px;
