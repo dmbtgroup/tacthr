@@ -236,7 +236,9 @@ export default async function ReportsPage({
   );
   // The formal document that printing shows: the company, the report, the person and their scorers, then
   // the sign-off and who made the software.
-  const company = await db.organization.findUnique({ where: { id: user.org.id }, select: { logo: true, reportHrId: true } });
+  const company = await db.organization.findUnique({ where: { id: user.org.id }, select: { logo: true, reportHrId: true, isDemo: true } });
+  // Demo companies show the RASD logo until one is uploaded.
+  const companyLogo = company?.logo ?? (company?.isDemo ? "/tacthr-mark.png" : null);
   const [signer, person, evaluation] = await Promise.all([
     reportSigner(user.org.id, company?.reportHrId ?? null),
     view === "person" && personId
@@ -258,7 +260,7 @@ export default async function ReportsPage({
   const printHead = (
     <div className="hidden space-y-4 print:block">
       <div className="flex items-center gap-4 border-b-2 border-slate-800 pb-3">
-        {company?.logo && <img src={company.logo} alt="" className="h-14 max-w-[8rem] object-contain" />}
+        {companyLogo && <img src={companyLogo} alt="" className="h-14 max-w-[8rem] object-contain" />}
         <div className="min-w-0 flex-1">
           <p className="text-xl font-bold">{user.org.name}</p>
           <p className="text-base font-semibold text-slate-700">{title}{subjectName && ` · ${subjectName}`}</p>
