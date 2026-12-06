@@ -12,6 +12,7 @@ import { Help } from "@/components/Help";
 import { TrashIcon } from "@/components/TrashIcon";
 import { hrUsers } from "@/lib/signer";
 import { seedFactors } from "@/lib/orgs";
+import { ModeField } from "@/components/ModeField";
 import type { EvalMode } from "@prisma/client";
 
 /** Logos up to this size, in these types, become part of the company record. */
@@ -123,10 +124,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </div>
           <div>
             <label className="label">{t("Evaluation mode")}</label>
-            <select className="input" name="mode" defaultValue={org.mode}>
-              <option value="OWN">{modeName(t, "OWN")}</option>
-              <option value="STANDARD">{modeName(t, "STANDARD")}</option>
-            </select>
+            <ModeField value={org.mode} names={{ OWN: modeName(t, "OWN"), STANDARD: modeName(t, "STANDARD") }} />
           </div>
           <div>
             <label className="label">{t("Evaluation frequency")}</label>

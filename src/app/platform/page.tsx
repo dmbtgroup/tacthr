@@ -13,6 +13,7 @@ import { logout } from "../login/actions";
 import { addAdmin, addCompany, deleteCompany, demoData, editCompany, openCompany, reloadDemo, removeAdmin, saveCompanyManager } from "./actions";
 import { Logo } from "@/components/Logo";
 import { Help } from "@/components/Help";
+import { ModeField } from "@/components/ModeField";
 
 type Company = { id: string; name: string; slug: string; mode: "OWN" | "STANDARD"; frequency: Frequency; allowedStaff: number; languages: string[]; active: boolean; isDemo: boolean };
 
@@ -43,10 +44,14 @@ function CompanyFields({ t, c }: { t: T; c?: Company }) {
       <div className="grid gap-3 sm:grid-cols-3">
         <div>
           <label className="label">{t("Evaluation mode")}</label>
-          <select className="input" name="mode" defaultValue={c?.mode ?? "STANDARD"}>
-            <option value="OWN">{modeName(t, "OWN")}</option>
-            <option value="STANDARD">{modeName(t, "STANDARD")}</option>
-          </select>
+          {c ? (
+            <ModeField value={c.mode} names={{ OWN: modeName(t, "OWN"), STANDARD: modeName(t, "STANDARD") }} />
+          ) : (
+            <select className="input" name="mode" defaultValue="STANDARD">
+              <option value="OWN">{modeName(t, "OWN")}</option>
+              <option value="STANDARD">{modeName(t, "STANDARD")}</option>
+            </select>
+          )}
         </div>
         <div>
           <label className="label">{t("Evaluation frequency")}</label>
