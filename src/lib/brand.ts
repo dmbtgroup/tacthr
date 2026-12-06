@@ -1,6 +1,6 @@
-/** The product's name: RASAD (Results Analytics & Staff Development), رصد in Persian. */
+/** The product's name: RASAD (Results Analytics for Staff Assessment & Development), رصد in Persian. */
 export const APP_NAME = { en: "RASAD", fa: "رصد" } as const;
-export const APP_FULL_NAME = "Results Analytics & Staff Development";
+export const APP_FULL_NAME = "Results Analytics for Staff Assessment & Development";
 
 export function appName(lang: string) {
   return lang === "fa" ? APP_NAME.fa : APP_NAME.en;
