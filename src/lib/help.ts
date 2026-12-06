@@ -12,7 +12,7 @@ export const HELP = {
     title: "Reports",
     text: "The company logo appears at the top of every report PDF, and the HR manager chosen here signs them. PNG, JPEG or WebP, up to 300 KB.",
   },
-  company: { title: "Company", text: "The company name and the evaluation frequency are set by the system administrator. Changing the evaluation mode replaces the factors with that mode's factors; periods already opened keep theirs." },
+  company: { title: "Company", text: "The company name and the evaluation frequency are set by the system administrator. Changing the evaluation mode replaces the factors with that mode's factors, in open periods too; closed periods keep theirs." },
   staff: {
     title: "Staff",
     text: "The company's staff. Add people one by one or import them from Excel. Active staff can't exceed the number the company's plan allows.",

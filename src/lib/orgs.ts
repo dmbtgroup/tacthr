@@ -3,12 +3,13 @@ import bcrypt from "bcryptjs";
 import type { EvalMode, Frequency, Prisma } from "@prisma/client";
 import { db } from "./db";
 import { CURRENT_FACTORS, STANDARD_EFFECTIVENESS } from "./defaults";
+import { syncPeriodFactors } from "./evaluations";
 
 type Tx = Prisma.TransactionClient;
 
 /**
  * Gives a company the default factors: the 12 efficiency and 4 effectiveness factors, locked in mode B
- * (standard) and editable in mode A (own).
+ * (standard) and editable in mode A (own). Open periods take them too.
  */
 export async function seedFactors(tx: Tx, organizationId: string, mode: EvalMode) {
   await tx.indicator.deleteMany({ where: { organizationId } });
@@ -19,6 +20,7 @@ export async function seedFactors(tx: Tx, organizationId: string, mode: EvalMode
       ...STANDARD_EFFECTIVENESS.map((f, i) => ({ organizationId, kind: "EFFECTIVENESS" as const, ...f, locked, position: i })),
     ],
   });
+  await syncPeriodFactors(tx, organizationId);
 }
 
 export async function createCompany(input: {

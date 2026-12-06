@@ -70,7 +70,7 @@ Following specification v1.1:
 - In both modes the system shows the total of each group's weights, and the efficiency / effectiveness
   split. The split is set in Settings (default 50 / 50, e.g. 75 / 25) and is only shown here.
 
-The factors are reviewed every year. Each period keeps its own copy, so later changes never alter it.
+The factors are reviewed every year. Open periods follow every change to the factors, and their results are recalculated; a closed period keeps its own copy. A completed score sheet that misses a newly weighted factor goes back to its scorer.
 
 ## 4. Periodic performance evaluation
 ![Process 4](bpmn/p4_half_year_evaluation.png)

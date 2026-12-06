@@ -207,6 +207,8 @@ model PeriodIndicator {
   id          String        @id @default(cuid())
   periodId    String
   period      Period        @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  /// The company factor it was copied from; open periods follow its changes.
+  sourceId    String?
   kind        IndicatorKind
   name        String
   description String?

@@ -47,9 +47,9 @@ async function saveSettings(form: FormData) {
         ...(logo ? { logo } : {}),
       },
     });
-    // A new mode brings its own default factors; periods already opened keep theirs.
+    // A new mode brings its own default factors, in open periods too.
     if (user.org.mode !== mode) await seedFactors(tx, user.org.id, mode);
-  });
+  }, { timeout: 60_000 });
   revalidatePath("/", "layout");
   redirect(`/settings?notice=${encodeURIComponent(msg("Settings saved."))}`);
 }

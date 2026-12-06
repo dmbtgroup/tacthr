@@ -1,7 +1,7 @@
 import "server-only";
 import type { Frequency, Prisma } from "@prisma/client";
 import { db } from "./db";
-import { averageScores, eligible, result, twoLowInARow, type Factor } from "./calc";
+import { averageScores, eligible, result, sheetComplete, twoLowInARow, type Factor } from "./calc";
 import { graceDays, periodDeadline, periodRange, today } from "./dates";
 import type { OrgUser } from "./auth";
 import { notifyTwoLow } from "./notify";
@@ -89,7 +89,7 @@ export function opensFrom(end: Date, frequency: Frequency) {
   return d;
 }
 
-/** Opens a period: copies the company's factors (so later changes never alter it) and adds everyone eligible. */
+/** Opens a period: copies the company's factors (open periods follow later changes) and adds everyone eligible. */
 export async function openPeriod(orgId: string, year: number, index: number) {
   const org = await db.organization.findUniqueOrThrow({ where: { id: orgId } });
   const factors = await db.indicator.findMany({ where: { organizationId: orgId }, orderBy: { position: "asc" } });
@@ -109,13 +109,66 @@ export async function openPeriod(orgId: string, year: number, index: number) {
         },
       });
       await tx.periodIndicator.createMany({
-        data: factors.map((f) => ({ periodId: period.id, kind: f.kind, name: f.name, description: f.description, weight: f.weight, position: f.position })),
+        data: factors.map((f) => ({ periodId: period.id, sourceId: f.id, kind: f.kind, name: f.name, description: f.description, weight: f.weight, position: f.position })),
       });
       await addEligible(tx, period.id);
       return period;
     },
     { timeout: 60_000 },
   );
+}
+
+/**
+ * Brings the open periods' factors in line with the company's after a factor changes: names, weights and
+ * order follow, deleted factors go with their scores, and new ones are added. A completed score sheet that
+ * now misses a weighted factor goes back to its scorer, and every result is recomputed.
+ */
+export async function syncPeriodFactors(tx: Tx, orgId: string) {
+  const factors = await tx.indicator.findMany({ where: { organizationId: orgId } });
+  const periods = await tx.period.findMany({ where: { organizationId: orgId, closed: false }, include: { indicators: true } });
+  for (const period of periods) {
+    // Factors copied before periods remembered their source: match them by name, then by place in the list.
+    const taken = new Set(period.indicators.map((pi) => pi.sourceId).filter((id) => id && factors.some((f) => f.id === id)));
+    for (const match of [
+      (pi: (typeof period.indicators)[number], f: (typeof factors)[number]) => f.kind === pi.kind && f.name === pi.name,
+      (pi: (typeof period.indicators)[number], f: (typeof factors)[number]) => f.kind === pi.kind && f.position === pi.position,
+    ])
+      for (const pi of period.indicators) {
+        if (pi.sourceId) continue;
+        const f = factors.find((x) => !taken.has(x.id) && match(pi, x));
+        if (f) {
+          pi.sourceId = f.id;
+          taken.add(f.id);
+        }
+      }
+    const linked = new Set<string>();
+    for (const pi of period.indicators) {
+      const f = factors.find((x) => x.id === pi.sourceId);
+      if (!f) {
+        await tx.periodIndicator.delete({ where: { id: pi.id } });
+        continue;
+      }
+      linked.add(f.id);
+      await tx.periodIndicator.update({
+        where: { id: pi.id },
+        data: { sourceId: f.id, name: f.name, description: f.description, weight: f.weight, position: f.position, kind: f.kind },
+      });
+    }
+    const added = factors.filter((f) => !linked.has(f.id));
+    if (added.length)
+      await tx.periodIndicator.createMany({
+        data: added.map((f) => ({ periodId: period.id, sourceId: f.id, kind: f.kind, name: f.name, description: f.description, weight: f.weight, position: f.position })),
+      });
+    const current = sheetFactors(await tx.periodIndicator.findMany({ where: { periodId: period.id } }));
+    const evs = await tx.evaluation.findMany({ where: { periodId: period.id }, include: { sheets: { include: { scores: true } } } });
+    for (const ev of evs) {
+      for (const sh of ev.sheets) {
+        if (sh.completedAt && !sheetComplete(current, new Map(sh.scores.map((x) => [x.indicatorId, x.score]))))
+          await tx.scoreSheet.update({ where: { id: sh.id }, data: { completedAt: null } });
+      }
+      await recompute(tx, ev.id);
+    }
+  }
 }
 
 /**

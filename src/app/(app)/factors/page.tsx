@@ -166,7 +166,7 @@ export default async function FactorsPage({ searchParams }: { searchParams: Prom
       </div>
       <Modal buttonLabel={t("Restore defaults")} buttonClassName="btn-secondary" title={t("Restore defaults")}>
         <form action={resetFactors} className="space-y-3">
-          <p className="text-sm text-slate-600">{t("Replaces every factor and weight with the defaults. Periods already open keep theirs.")}</p>
+          <p className="text-sm text-slate-600">{t("Replaces every factor and weight with the defaults, in open periods too. Closed periods keep theirs.")}</p>
           <button className="btn-danger" type="submit">{t("Restore defaults")}</button>
         </form>
       </Modal>

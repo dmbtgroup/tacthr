@@ -70,9 +70,9 @@ export async function editCompany(form: FormData) {
       where: { id },
       data: { ...company, active: !!form.get("active") },
     });
-    // A new mode brings its own default factors; periods already opened keep theirs.
+    // A new mode brings its own default factors, in open periods too.
     if (org!.mode !== c.mode) await seedFactors(tx, id, c.mode);
-  });
+  }, { timeout: 60_000 });
   revalidatePath("/platform");
   done("Company {name} saved.", { name: c.name });
 }

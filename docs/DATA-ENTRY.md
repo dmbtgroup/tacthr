@@ -56,14 +56,14 @@ company's details.
 |---|---|---|---|---|
 | Company name | نام شرکت | | Shown only | Set by the system administrator; not editable here |
 | Efficiency / effectiveness split | نسبت کارایی / اثربخشی | ✓ | Default 50 / 50; any split totalling 100 (e.g. 75 / 25) | 75 / 25 while job descriptions are incomplete |
-| Evaluation mode | حالت ارزیابی | ✓ | A: own factors / B: standard factors | Also set by the system administrator; changing it replaces the factors with that mode's factors, and periods already opened keep theirs |
+| Evaluation mode | حالت ارزیابی | ✓ | A: own factors / B: standard factors | Also set by the system administrator; changing it replaces the factors with that mode's factors, in open periods too; closed periods keep theirs |
 | Evaluation frequency | دفعات ارزیابی | | Shown only | Set by the system administrator; to change it, contact the administrator |
 | Languages | زبان‌ها | ✓ | فارسی, English | |
 
 **Help (ⓘ):**
 - **Settings:** The company's settings.
 - **Efficiency / effectiveness split:** How much efficiency and effectiveness count in the total score; together they make 100. Use 75 / 25 while job descriptions are incomplete.
-- **Company:** The company name and the evaluation frequency are set by the system administrator. Changing the evaluation mode replaces the factors with that mode's factors; periods already opened keep theirs.
+- **Company:** The company name and the evaluation frequency are set by the system administrator. Changing the evaluation mode replaces the factors with that mode's factors, in open periods too; closed periods keep theirs.
 
 ## 3. Staff (HR / CEO)
 **New person** and the pencil on a row. Process 2.
@@ -221,8 +221,9 @@ Process 3. Fields depend on the evaluation mode.
 In both modes the efficiency / effectiveness split is shown under the factors but can't be changed here;
 it is set in section 2.
 
-**Restore defaults** puts back the instruction's factors and weights. A period already open keeps its
-own copy.
+**Restore defaults** puts back the instruction's factors and weights. Open periods take
+them too; closed periods keep their own copy. Every change to the factors also reaches open periods,
+and their totals and results are recalculated.
 
 **Help (ⓘ):**
 - **Factors:** What people are scored on: the 12 standard efficiency factors and the 4 effectiveness factors. Their titles are fixed; give each a weight, or 0 to leave it out. The total of the weights is shown under each list.

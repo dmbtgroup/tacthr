@@ -65,7 +65,7 @@ export function ModeField({ value, names }: { value: Mode; names: Record<Mode, s
             </button>
           </div>
           <p className="text-sm text-slate-600">
-            {t("The factors and weights will be replaced with the factors of {mode}. Factors you added or changed will be removed. Periods already opened keep theirs.", { mode: names[mode] })}
+            {t("The factors and weights will be replaced with the factors of {mode}, in open periods too. Factors you added or changed will be removed with their scores. Closed periods keep theirs.", { mode: names[mode] })}
           </p>
           <button type="button" className="btn-danger" onClick={go}>{t("Change and save")}</button>
         </div>
