@@ -9,7 +9,7 @@ import { dateToJalali, graceDays, periodRange, today } from "@/lib/dates";
 import { parseNum } from "@/lib/format";
 import { msg } from "@/lib/i18n/message";
 import { notifyCompleted } from "@/lib/notify";
-import { addEligible, factorProblems, openPeriod, periodChoices, recompute, sheetFactors } from "@/lib/evaluations";
+import { addEligible, factorProblems, openPeriod, periodChoices, recompute, reopenable, sheetFactors } from "@/lib/evaluations";
 
 type Vars = Record<string, string | number>;
 const go = (path: string, kind: "error" | "notice", key: string, vars?: Vars): never =>
@@ -51,7 +51,10 @@ export async function setClosed(form: FormData) {
   const user = await requireUser(canManage);
   const id = String(form.get("periodId"));
   const closed = form.get("closed") === "1";
-  await db.period.updateMany({ where: { id, organizationId: user.org.id }, data: { closed } });
+  const p = await db.period.findFirst({ where: { id, organizationId: user.org.id } });
+  if (!p) go("/evaluations", "error", "Period not found.");
+  if (!closed && !reopenable(p!, user)) go(`/evaluations/${id}`, "error", "A month has passed since this period was closed. Only the system administrator can reopen it.");
+  await db.period.update({ where: { id }, data: { closed, closedAt: closed ? new Date() : null } });
   revalidatePath(`/evaluations/${id}`);
   go(`/evaluations/${id}`, "notice", closed ? "Period closed." : "Period reopened.");
 }

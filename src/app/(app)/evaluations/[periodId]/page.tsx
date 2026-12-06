@@ -5,7 +5,7 @@ import { canManage, canScore, requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import { formatDate, today } from "@/lib/dates";
 import { num, periodLabel, pointsOf } from "@/lib/format";
-import { finalizeDue, scoredBy, teamOf } from "@/lib/evaluations";
+import { finalizeDue, reopenable, scoredBy, teamOf } from "@/lib/evaluations";
 import { Flash } from "@/components/Flash";
 import { ScorePct, StatusBadge } from "@/components/Score";
 import { addNewPeople, setClosed } from "../actions";
@@ -70,7 +70,7 @@ export default async function PeriodPage({
             <button className="btn-secondary" type="submit">{t("Add new staff")}</button>
           </form>
         )}
-        {manage && (
+        {manage && reopenable(period, user) && (
           <form action={setClosed}>
             <input type="hidden" name="periodId" value={period.id} />
             <input type="hidden" name="closed" value={period.closed ? "0" : "1"} />

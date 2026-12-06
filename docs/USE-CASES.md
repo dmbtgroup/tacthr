@@ -193,7 +193,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Trigger | Everyone's result is in |
 | Preconditions | No result missing |
 | Main steps | 1. HR checks the period's progress.<br>2. HR closes the period. |
-| Alternatives and exceptions | Results still missing: HR follows them up first. |
+| Alternatives and exceptions | Results still missing: HR follows them up first. HR or the CEO can reopen the period within one month of closing it; after that only the system administrator can reopen it. |
 | Result | Results final; they feed the reports and the ranking |
 | Process / page | Process 4 (Periodic performance evaluation) · Data entry, section 6 (Evaluations) |
 

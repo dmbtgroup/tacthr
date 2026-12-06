@@ -118,6 +118,14 @@ export async function openPeriod(orgId: string, year: number, index: number) {
   );
 }
 
+/** A closed period can be reopened by the company for one month after closing; later only by the system administrator. */
+export function reopenable(p: { closed: boolean; closedAt: Date | null }, user: { viewing: boolean }) {
+  if (!p.closed || user.viewing || !p.closedAt) return true;
+  const until = new Date(p.closedAt);
+  until.setUTCMonth(until.getUTCMonth() + 1);
+  return new Date() <= until;
+}
+
 /**
  * Brings the open periods' factors in line with the company's after a factor changes: names, weights and
  * order follow, deleted factors go with their scores, and new ones are added. A completed score sheet that

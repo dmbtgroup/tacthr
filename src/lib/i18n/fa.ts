@@ -423,6 +423,7 @@ export const FA: Record<string, string> = {
   "Change the evaluation mode?": "حالت ارزیابی تغییر کند؟",
   "The factors and weights will be replaced with the factors of {mode}, in open periods too. Factors you added or changed will be removed with their scores. Closed periods keep theirs.": "شاخص‌ها و وزن‌ها با شاخص‌های «{mode}» جایگزین می‌شوند، در دوره‌های باز هم. شاخص‌هایی که اضافه یا تغییر داده‌اید همراه با امتیازهایشان حذف می‌شوند. دوره‌های بسته‌شده شاخص‌های خود را نگه می‌دارند.",
   "Change and save": "تغییر و ذخیره",
+  "A month has passed since this period was closed. Only the system administrator can reopen it.": "یک ماه از بستن این دوره گذشته است. فقط مدیر سیستم می‌تواند آن را دوباره باز کند.",
   "Evaluation period": "دوره ارزیابی",
   "Every 3 months": "هر ۳ ماه (فصلی)",
   "Every 6 months": "هر ۶ ماه",

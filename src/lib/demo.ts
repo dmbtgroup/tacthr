@@ -263,7 +263,7 @@ async function demoEvaluations(
     await db.$transaction(
       async (tx) => {
         for (const ev of full.evaluations) await recompute(tx, ev.id);
-        if (pi < periods.length - 1) await tx.period.update({ where: { id: period.id }, data: { closed: true } });
+        if (pi < periods.length - 1) await tx.period.update({ where: { id: period.id }, data: { closed: true, closedAt: period.deadline } });
       },
       { timeout: 120_000 },
     );

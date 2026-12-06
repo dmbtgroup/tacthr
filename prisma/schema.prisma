@@ -196,6 +196,8 @@ model Period {
   /// Last day for scoring: 20 days after the period ends (10 for monthly evaluation).
   deadline        DateTime          @db.Date
   closed          Boolean           @default(false)
+  /// When it was closed: the company can reopen it for one month after; later only the system administrator.
+  closedAt        DateTime?
   createdAt       DateTime          @default(now())
   indicators      PeriodIndicator[]
   evaluations     Evaluation[]
