@@ -48,8 +48,8 @@ function CompanyFields({ t, c }: { t: T; c?: Company }) {
             <ModeField value={c.mode} names={{ OWN: modeName(t, "OWN"), STANDARD: modeName(t, "STANDARD") }} />
           ) : (
             <select className="input" name="mode" defaultValue="STANDARD">
-              <option value="OWN">{modeName(t, "OWN")}</option>
               <option value="STANDARD">{modeName(t, "STANDARD")}</option>
+              <option value="OWN">{modeName(t, "OWN")}</option>
             </select>
           )}
         </div>
@@ -153,7 +153,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                   {!c.active && <span className="ms-1 text-xs">({t("suspended")})</span>}
                 </td>
                 <td data-label={t("Short name")} dir="ltr" className="text-start">{c.slug}</td>
-                <td data-label={t("Mode")}>{c.mode === "OWN" ? t("Mode A") : t("Mode B")}</td>
+                <td data-label={t("Mode")}>{modeName(t, c.mode)}</td>
                 <td data-label={t("Evaluation frequency")}>{frequencyName(t, c.frequency)}</td>
                 <td data-label={t("Staff")}>{t("Active: {n} of {max}", { n: num(t, c._count.employees), max: num(t, c.allowedStaff) })}</td>
                 <td data-label={t("Users")}>{c._count.users}</td>

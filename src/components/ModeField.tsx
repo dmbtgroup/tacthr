@@ -41,8 +41,8 @@ export function ModeField({ value, names }: { value: Mode; names: Record<Mode, s
   return (
     <>
       <select ref={select} className="input" name="mode" value={mode} onChange={(e) => setMode(e.target.value as Mode)}>
-        <option value="OWN">{names.OWN}</option>
         <option value="STANDARD">{names.STANDARD}</option>
+        <option value="OWN">{names.OWN}</option>
       </select>
       <dialog
         ref={dialog}

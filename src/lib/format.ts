@@ -82,5 +82,5 @@ export function frequencyName(t: T, f: Freq): string {
 }
 
 export function modeName(t: T, m: "OWN" | "STANDARD"): string {
-  return m === "OWN" ? t("Mode A: own factors") : t("Mode B: standard factors");
+  return m === "OWN" ? t("Custom") : t("Standard");
 }
