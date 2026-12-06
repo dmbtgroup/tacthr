@@ -239,7 +239,7 @@ export default async function ReportsPage({
   // The formal document that printing shows: the company, the report, the person and their scorers, then
   // the sign-off and who made the software.
   const company = await db.organization.findUnique({ where: { id: user.org.id }, select: { logo: true, reportHrId: true, isDemo: true } });
-  // Demo companies show the RASD logo until one is uploaded.
+  // Demo companies show the RASAD logo until one is uploaded.
   const companyLogo = company?.logo ?? (company?.isDemo ? "/tacthr-mark.png" : null);
   const [signer, person, evaluation] = await Promise.all([
     reportSigner(user.org.id, company?.reportHrId ?? null),

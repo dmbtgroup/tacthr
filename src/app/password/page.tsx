@@ -7,7 +7,7 @@ import { parseMsg } from "@/lib/i18n/message";
 import { logout, setOwnPassword } from "../login/actions";
 import { SignInFrame } from "@/components/landing/SignIn";
 
-export const metadata: Metadata = { title: "RASD" };
+export const metadata: Metadata = { title: "RASAD" };
 
 /** The first sign-in with a password set by HR or the platform: the person chooses their own. */
 export default async function PasswordPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {

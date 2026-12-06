@@ -13,7 +13,7 @@ import { PageBackground } from "./PageBackground";
 /** Titles and descriptions in the words people search for. */
 const SEO = {
   en: {
-    headline: "RASD: staff performance evaluation software",
+    headline: "RASAD: staff performance evaluation software",
     summary:
       "Evaluate staff on weighted efficiency and effectiveness factors, with up to three scorers per person, automatic averages, reminders and reports. In English and Persian.",
   },
@@ -60,7 +60,7 @@ function jsonLd(lang: SiteLang) {
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      name: "RASD",
+      name: "RASAD",
       alternateName: ["رصد", APP_FULL_NAME],
       url: alternatesFor(twinOf("/", lang)).canonical,
       applicationCategory: "BusinessApplication",
@@ -171,7 +171,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
             </div>
           </div>
           <p className="lp-answer">
-            <b>{t("RASD fixes all three:")}</b> {t("up to three scorers per person, weighted factors everyone can see, and points that show exactly how the result was reached.")}
+            <b>{t("RASAD fixes all three:")}</b> {t("up to three scorers per person, weighted factors everyone can see, and points that show exactly how the result was reached.")}
           </p>
         </section>
 
@@ -191,8 +191,8 @@ export async function Landing({ lang }: { lang: SiteLang }) {
             </li>
             <li className="lp-box">
               <span className="lp-num">{num(3)}</span>
-              <h3>{t("Scorers score, RASD does the rest")}</h3>
-              <p>{t("Each scorer scores from 1 to 5. RASD works out the points and averages, reminds whoever hasn't finished and builds the reports.")}</p>
+              <h3>{t("Scorers score, RASAD does the rest")}</h3>
+              <p>{t("Each scorer scores from 1 to 5. RASAD works out the points and averages, reminds whoever hasn't finished and builds the reports.")}</p>
             </li>
           </ol>
         </section>
@@ -325,7 +325,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
               [t("Can we use our own factors?"), t("Yes. Use the ready-made efficiency and effectiveness factors, or define your own and give each one its weight.")],
               [t("Can a scorer be changed?"), t("Yes. HR can change a person's supervisor or other scorers at any time, or give a whole department a new scorer at once.")],
               [t("What happens if someone is under 50 % twice in a row?"), t("HR gets an alert and records a decision, so it is followed up early, with a conversation, training or a change of role.")],
-              [t("Does RASD work in Persian with Jalali dates?"), t("Yes. Every screen is in Persian and English, and Persian screens use Jalali dates.")],
+              [t("Does RASAD work in Persian with Jalali dates?"), t("Yes. Every screen is in Persian and English, and Persian screens use Jalali dates.")],
               [t("What will it cost for our company?"), t("It depends on how many staff you evaluate and how often. The pricing page shows the price for every size.")],
             ].map(([q, a]) => (
               <details key={q}>
@@ -337,7 +337,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
         </section>
 
         <section className="lp-contact">
-          <h2>{t("Want RASD for your company?")}</h2>
+          <h2>{t("Want RASAD for your company?")}</h2>
           <p className="lp-muted">
             {t("We set up your company and import your staff, and you are ready to score.")}{" "}
             <Link href={pricing} className="lp-accent-link" style={{ color: "var(--lp-accent)", fontWeight: 700 }}>

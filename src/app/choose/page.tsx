@@ -7,7 +7,7 @@ import { roleName } from "@/lib/roles";
 import { chooseAccount, logout } from "../login/actions";
 import { SignInFrame } from "@/components/landing/SignIn";
 
-export const metadata: Metadata = { title: "RASD" };
+export const metadata: Metadata = { title: "RASAD" };
 
 /** After sign-in, for someone with an account in several companies: which one to open. */
 export default async function ChoosePage() {

@@ -49,7 +49,7 @@ export default async function TryPage() {
       </header>
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-4 py-10">
         <div className="max-w-2xl space-y-2">
-          <h1 className="text-3xl font-bold text-ink">{t("Try RASD")}</h1>
+          <h1 className="text-3xl font-bold text-ink">{t("Try RASAD")}</h1>
           <p className="text-lg text-slate-600">{t("Choose who you want to be in a sample company with made-up staff and results.")}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

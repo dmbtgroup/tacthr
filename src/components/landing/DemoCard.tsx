@@ -27,7 +27,7 @@ export function DemoCard({
       <div className="lp-card-head">
         <span className="lp-brand lp-brand-sm" dir={lang === "fa" ? "rtl" : "ltr"}>
           <img src="/tacthr-mark.png" alt="" />
-          <span className={lang === "fa" ? "lp-name lp-name-fa" : "lp-name"}>{lang === "fa" ? "رصد" : "RASD"}</span>
+          <span className={lang === "fa" ? "lp-name lp-name-fa" : "lp-name"}>{lang === "fa" ? "رصد" : "RASAD"}</span>
         </span>
         <b>{company}</b>
         <span className="lp-tag">{text.demo}</span>

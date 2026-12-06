@@ -8,7 +8,7 @@ export function pricingMetadata(lang: SiteLang): Metadata {
   const t = makeT(lang);
   return {
     metadataBase: new URL(SITE_URL),
-    title: { absolute: lang === "fa" ? "قیمت نرم‌افزار ارزیابی عملکرد کارکنان | رصد" : "Pricing: staff performance evaluation software | RASD" },
+    title: { absolute: lang === "fa" ? "قیمت نرم‌افزار ارزیابی عملکرد کارکنان | رصد" : "Pricing: staff performance evaluation software | RASAD" },
     description: t("Every feature in every plan. The price depends only on how many staff you evaluate, and how often."),
     alternates: alternatesFor(twinOf("/pricing", lang)),
   };

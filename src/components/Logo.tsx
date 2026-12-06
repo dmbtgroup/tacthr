@@ -5,7 +5,7 @@ import { appName } from "@/lib/brand";
 import { useT } from "./I18nProvider";
 
 /**
- * The RASD logo: the two figures and the name beside them (RASD, or رصد on Persian screens), in the
+ * The RASAD logo: the two figures and the name beside them (RASAD, or رصد on Persian screens), in the
  * logo blue. `className` sizes the figures; the name follows the font size of `textClassName`.
  */
 export function Logo({
