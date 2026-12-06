@@ -6,6 +6,10 @@ of sign-ins. Prices are in US dollars, **per year**, paid once a year; tax is ad
 
 ![Pricing page](screens/en/7-pricing.png)
 
+The system administrator changes the staff ranges, the toman and dollar prices for each evaluation
+frequency, and the first-year discount in the **Pricing** section of the platform page; the pricing page
+and the home page show them at once. The figures below are the starting prices.
+
 ## 1. Sizes
 | Size | Staff |
 |---|---|

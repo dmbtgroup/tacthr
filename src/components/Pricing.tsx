@@ -4,8 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useT } from "./I18nProvider";
 import { INFO_EMAIL } from "@/lib/brand";
+import type { Band, PriceFreq, Prices } from "@/lib/pricing";
 
-type Freq = "YEARLY" | "HALF" | "QUARTER" | "MONTH";
+type Freq = PriceFreq;
 const FREQS: { id: Freq; label: string }[] = [
   { id: "YEARLY", label: "Once a year" },
   { id: "HALF", label: "Every 6 months" },
@@ -14,43 +15,8 @@ const FREQS: { id: Freq; label: string }[] = [
 ];
 const EVALUATIONS: Record<Freq, number> = { YEARLY: 1, HALF: 2, QUARTER: 4, MONTH: 12 };
 
-/**
- * The yearly prices of the pricing chapter (docs/PRICING.md): dollars on English pages, toman on Persian
- * ones, by size and by how often staff are evaluated. `top` is the staff count the price per person is
- * shown at.
- */
-const SIZES: { label: string; top: number; usd: Record<Freq, number>; toman: Record<Freq, number> }[] = [
-  {
-    label: "1–50 staff",
-    top: 50,
-    usd: { YEARLY: 490, HALF: 610, QUARTER: 780, MONTH: 1080 },
-    toman: { YEARLY: 25_000_000, HALF: 31_000_000, QUARTER: 40_000_000, MONTH: 55_000_000 },
-  },
-  {
-    label: "51–100 staff",
-    top: 100,
-    usd: { YEARLY: 880, HALF: 1100, QUARTER: 1410, MONTH: 1940 },
-    toman: { YEARLY: 45_000_000, HALF: 56_000_000, QUARTER: 72_000_000, MONTH: 99_000_000 },
-  },
-  {
-    label: "101–150 staff",
-    top: 150,
-    usd: { YEARLY: 1270, HALF: 1590, QUARTER: 2040, MONTH: 2800 },
-    toman: { YEARLY: 65_000_000, HALF: 81_000_000, QUARTER: 104_000_000, MONTH: 143_000_000 },
-  },
-  {
-    label: "151–250 staff",
-    top: 250,
-    usd: { YEARLY: 1860, HALF: 2330, QUARTER: 2980, MONTH: 4100 },
-    toman: { YEARLY: 95_000_000, HALF: 119_000_000, QUARTER: 152_000_000, MONTH: 209_000_000 },
-  },
-  {
-    label: "251 staff or more",
-    top: 500,
-    usd: { YEARLY: 2550, HALF: 3190, QUARTER: 4080, MONTH: 5610 },
-    toman: { YEARLY: 130_000_000, HALF: 163_000_000, QUARTER: 208_000_000, MONTH: 286_000_000 },
-  },
-];
+/** The staff count a range's price per person is shown at: its top, or twice its start when open-ended. */
+const topOf = (b: Band) => b.maxStaff ?? Math.max(b.minStaff, (b.minStaff - 1) * 2);
 
 function Check() {
   return (
@@ -60,17 +26,21 @@ function Check() {
   );
 }
 
-/** "Simple pricing, sized to your company": five sizes, a frequency switch, the yearly price of each. */
-export function Pricing() {
+/** "Simple pricing, sized to your company": the staff ranges, a frequency switch, the yearly price of each. */
+export function Pricing({ prices }: { prices: Prices }) {
   const t = useT();
   const [freq, setFreq] = useState<Freq>("HALF");
   const fa = t.lang === "fa";
-  const money = (s: (typeof SIZES)[number]) =>
+  const fmt = (v: number) => new Intl.NumberFormat(t.locale).format(v);
+  const label = (b: Band) =>
+    b.maxStaff == null ? t("{n} staff or more", { n: fmt(b.minStaff) }) : t("{from}–{to} staff", { from: fmt(b.minStaff), to: fmt(b.maxStaff) });
+  const off = prices.discount;
+  const money = (s: Band) =>
     fa ? new Intl.NumberFormat("fa-IR").format(s.toman[freq]) : `$${new Intl.NumberFormat("en-US").format(s.usd[freq])}`;
-  const perPerson = (s: (typeof SIZES)[number]) =>
+  const perPerson = (s: Band) =>
     fa
-      ? new Intl.NumberFormat("fa-IR").format(Math.round(s.toman[freq] / s.top / 1000) * 1000)
-      : `$${(s.usd[freq] / s.top).toFixed(2)}`;
+      ? new Intl.NumberFormat("fa-IR").format(Math.round(s.toman[freq] / topOf(s) / 1000) * 1000)
+      : `$${(s.usd[freq] / topOf(s)).toFixed(2)}`;
   const n = EVALUATIONS[freq];
   return (
     <section id="pricing" className="scroll-mt-6 space-y-6">
@@ -78,7 +48,7 @@ export function Pricing() {
         <h2 className="text-3xl font-bold text-ink">{t("Simple pricing, sized to your company")}</h2>
         <p className="text-slate-600">{t("Every feature in every plan. The price depends only on how many staff you evaluate, and how often.")}</p>
         <div className="flex flex-wrap justify-center gap-2 text-xs font-semibold">
-          <span className="rounded-full bg-brand-50 px-3 py-1.5 text-brand-700">{t("Launch price: 30 % off the first year")}</span>
+          {off > 0 && <span className="rounded-full bg-brand-50 px-3 py-1.5 text-brand-700">{t("Launch price: {n} % off the first year", { n: fmt(off) })}</span>}
           <span className="rounded-full bg-brand-50 px-3 py-1.5 text-brand-700">{t("Paid once a year · tax added")}</span>
         </div>
       </div>
@@ -98,24 +68,24 @@ export function Pricing() {
           ))}
         </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {SIZES.map((s, i) => {
+      <div className={`grid gap-4 sm:grid-cols-2 ${["lg:grid-cols-1", "lg:grid-cols-2", "lg:grid-cols-3", "lg:grid-cols-4", "lg:grid-cols-5", "lg:grid-cols-3", "lg:grid-cols-4"][Math.min(prices.bands.length, 7) - 1] ?? "lg:grid-cols-4"}`}>
+        {prices.bands.map((s, i) => {
           const featured = i === 1;
-          const last = i === SIZES.length - 1;
+          const last = i === prices.bands.length - 1;
           return (
-            <div key={s.label} className={`relative flex flex-col rounded-2xl bg-white p-5 shadow-sm ${featured ? "border-2 border-brand-500" : "border border-slate-200"}`}>
+            <div key={s.id} className={`relative flex flex-col rounded-2xl bg-white p-5 shadow-sm ${featured ? "border-2 border-brand-500" : "border border-slate-200"}`}>
               {featured && (
                 <span className="absolute -top-3 start-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand-500 px-3 py-1 text-[10px] font-bold uppercase text-white rtl:translate-x-1/2">
                   {t("Most chosen")}
                 </span>
               )}
-              <p className="font-bold text-ink">{t(s.label)}</p>
+              <p className="font-bold text-ink">{label(s)}</p>
               <p className="mt-3 whitespace-nowrap text-3xl font-extrabold text-slate-800">
                 {money(s)}
                 {fa && <span className="ms-1 text-sm font-medium text-slate-500">{t("toman")}</span>}
               </p>
               <p className="text-xs text-slate-500">{t("a year, before tax")}</p>
-              <span className="mt-3 self-start rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">{t("−30 % in the first year")}</span>
+              {off > 0 && <span className="mt-3 self-start rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">{t("−{n} % in the first year", { n: fmt(off) })}</span>}
               <ul className="my-4 space-y-2 text-sm text-slate-700">
                 <li className="flex gap-2"><Check />{t("Every feature included")}</li>
                 <li className="flex gap-2"><Check />{t("Unlimited sign-ins")}</li>
@@ -123,7 +93,7 @@ export function Pricing() {
                 {last && <li className="flex gap-2"><Check />{t("Help with setup and import")}</li>}
               </ul>
               <p className="mt-auto rounded-lg bg-slate-100 px-3 py-2 text-xs text-slate-600">
-                {t("About {price} per person a year at {n} staff", { price: `${perPerson(s)}${fa ? ` ${t("toman")}` : ""}`, n: new Intl.NumberFormat(t.locale).format(s.top) })}
+                {t("About {price} per person a year at {n} staff", { price: `${perPerson(s)}${fa ? ` ${t("toman")}` : ""}`, n: fmt(topOf(s)) })}
               </p>
               <a
                 href={`mailto:${INFO_EMAIL}?subject=RASAD`}

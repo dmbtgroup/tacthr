@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { makeT } from "@/lib/i18n";
 import { alternatesFor, SITE_URL, twinOf, type SiteLang } from "@/lib/site";
 import { Pricing } from "../Pricing";
+import { getPrices } from "@/lib/pricing";
 import { PublicFooter, PublicHeader } from "../PublicFrame";
 
 export function pricingMetadata(lang: SiteLang): Metadata {
@@ -15,12 +16,13 @@ export function pricingMetadata(lang: SiteLang): Metadata {
 }
 
 /** The pricing page: yearly prices by company size and how often staff are evaluated. */
-export function PricingPage({ lang }: { lang: SiteLang }) {
+export async function PricingPage({ lang }: { lang: SiteLang }) {
+  const prices = await getPrices();
   return (
     <div className="lp" lang={lang} dir={lang === "fa" ? "rtl" : "ltr"}>
       <PublicHeader lang={lang} path={twinOf("/pricing", lang)} active="pricing" />
       <main className="lp-wrap" style={{ paddingTop: 48, paddingBottom: 64 }}>
-        <Pricing />
+        <Pricing prices={prices} />
       </main>
       <PublicFooter lang={lang} />
     </div>

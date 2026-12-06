@@ -171,3 +171,60 @@ export async function removeAdmin(form: FormData) {
   revalidatePath("/platform");
   done("Platform admin removed.");
 }
+
+/** The public pages that show prices. */
+function refreshPrices() {
+  for (const p of ["/platform", "/", "/fa", "/pricing", "/fa/pricing"]) revalidatePath(p);
+}
+
+/** A whole number from a box that may hold Persian digits or thousands separators; null when empty or not a number. */
+function wholeNumber(v: FormDataEntryValue | null) {
+  const s = latinDigits(String(v ?? "")).replace(/[,٬\s]/g, "");
+  return /^\d+$/.test(s) ? Number(s) : null;
+}
+
+const PRICE_FIELDS = ["tomanYearly", "tomanHalf", "tomanQuarter", "tomanMonth", "usdYearly", "usdHalf", "usdQuarter", "usdMonth"] as const;
+
+/** Adds or changes a staff range of the public prices. */
+export async function savePriceBand(form: FormData) {
+  await requirePlatformAdmin();
+  const id = String(form.get("id") ?? "");
+  const minStaff = wholeNumber(form.get("minStaff"));
+  const maxRaw = String(form.get("maxStaff") ?? "").trim();
+  const maxStaff = maxRaw ? wholeNumber(maxRaw) : null;
+  if (minStaff == null || minStaff < 1) fail("Staff from is a whole number, 1 or more.");
+  if (maxRaw && (maxStaff == null || maxStaff < minStaff!)) fail("Staff to is a whole number, not below staff from; leave it empty for “or more”.");
+  const prices = {} as Record<(typeof PRICE_FIELDS)[number], number>;
+  for (const f of PRICE_FIELDS) {
+    const v = wholeNumber(form.get(f));
+    if (v == null || v < 1) fail("Every price is a whole number above 0.");
+    prices[f] = v!;
+  }
+  const others = await db.priceBand.findMany({ where: id ? { NOT: { id } } : {} });
+  const top = maxStaff ?? Infinity;
+  const clash = others.find((b) => minStaff! <= (b.maxStaff ?? Infinity) && b.minStaff <= top);
+  if (clash)
+    fail("This range overlaps the range {range}.", { range: clash.maxStaff == null ? `${clash.minStaff}+` : `${clash.minStaff}–${clash.maxStaff}` });
+  const data = { minStaff: minStaff!, maxStaff, ...prices };
+  if (id) await db.priceBand.update({ where: { id }, data });
+  else await db.priceBand.create({ data });
+  refreshPrices();
+  done("Prices saved.");
+}
+
+export async function deletePriceBand(form: FormData) {
+  await requirePlatformAdmin();
+  await db.priceBand.deleteMany({ where: { id: String(form.get("id")) } });
+  refreshPrices();
+  done("Range deleted.");
+}
+
+/** The first-year discount shown with the prices; 0 shows none. */
+export async function savePriceDiscount(form: FormData) {
+  await requirePlatformAdmin();
+  const discount = wholeNumber(form.get("discount"));
+  if (discount == null || discount > 100) fail("The discount is a whole number from 0 to 100.");
+  await db.priceSettings.upsert({ where: { id: 1 }, create: { id: 1, discount: discount! }, update: { discount: discount! } });
+  refreshPrices();
+  done("Prices saved.");
+}

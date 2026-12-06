@@ -10,7 +10,8 @@ import { EditIcon } from "@/components/EditIcon";
 import { TrashIcon } from "@/components/TrashIcon";
 import { LangSwitch } from "@/components/LangSwitch";
 import { logout } from "../login/actions";
-import { addAdmin, addCompany, deleteCompany, demoData, editCompany, openCompany, reloadDemo, removeAdmin, saveCompanyManager } from "./actions";
+import { addAdmin, addCompany, deleteCompany, deletePriceBand, demoData, editCompany, openCompany, reloadDemo, removeAdmin, saveCompanyManager, savePriceBand, savePriceDiscount } from "./actions";
+import { getPrices, PRICE_FREQS, type Band } from "@/lib/pricing";
 import { Logo } from "@/components/Logo";
 import { Help } from "@/components/Help";
 import { ModeField } from "@/components/ModeField";
@@ -83,16 +84,58 @@ function CompanyFields({ t, c }: { t: T; c?: Company }) {
   );
 }
 
+function staffRange(t: T, b: { minStaff: number; maxStaff: number | null }) {
+  return b.maxStaff == null ? t("{n} staff or more", { n: num(t, b.minStaff) }) : t("{from}–{to} staff", { from: num(t, b.minStaff), to: num(t, b.maxStaff) });
+}
+
+/** A staff range and its yearly prices: one row per evaluation frequency, toman and dollars side by side. */
+function PriceBandForm({ t, b }: { t: T; b?: Band }) {
+  return (
+    <form action={savePriceBand} className="space-y-4 text-start">
+      {b && <input type="hidden" name="id" value={b.id} />}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label className="label">{t("Staff from")}</label>
+          <input className="input text-center" name="minStaff" inputMode="numeric" dir="ltr" defaultValue={b?.minStaff} required />
+        </div>
+        <div>
+          <label className="label">{t("Staff to")}</label>
+          <input className="input text-center" name="maxStaff" inputMode="numeric" dir="ltr" defaultValue={b?.maxStaff ?? ""} placeholder={t("or more")} />
+        </div>
+      </div>
+      <div className="grid grid-cols-[minmax(7rem,auto)_1fr_1fr] items-center gap-x-3 gap-y-2">
+        <span />
+        <span className="label mb-0">{t("Yearly price (toman)")}</span>
+        <span className="label mb-0">{t("Yearly price (dollars)")}</span>
+        {PRICE_FREQS.map((f) => {
+          const key = { YEARLY: "Yearly", HALF: "Half", QUARTER: "Quarter", MONTH: "Month" }[f];
+          return (
+            <div key={f} className="contents">
+              <span className="text-sm font-medium text-slate-700">{frequencyName(t, f)}</span>
+              <input className="input text-end" name={`toman${key}`} inputMode="numeric" dir="ltr" defaultValue={b?.toman[f]} required />
+              <input className="input text-end" name={`usd${key}`} inputMode="numeric" dir="ltr" defaultValue={b?.usd[f]} required />
+            </div>
+          );
+        })}
+      </div>
+      <div className="flex justify-end">
+        <button className="btn-primary" type="submit">{t("Save")}</button>
+      </div>
+    </form>
+  );
+}
+
 export default async function PlatformPage({ searchParams }: { searchParams: Promise<{ error?: string; notice?: string }> }) {
   const me = await requirePlatformAdmin();
   const t = await getT();
-  const [companies, admins] = await Promise.all([
+  const [companies, admins, prices] = await Promise.all([
     db.organization.findMany({ orderBy: { name: "asc" }, include: {
         _count: { select: { employees: { where: { active: true } }, users: true } },
         users: { where: { role: "HR" }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, email: true, active: true } },
       },
     }),
     db.user.findMany({ where: { isPlatformAdmin: true }, orderBy: { name: "asc" } }),
+    getPrices(),
   ]);
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6">
@@ -251,6 +294,75 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
             {companies.length === 0 && (
               <tr>
                 <td colSpan={7} className="text-slate-500">{t("No companies yet.")}</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="card space-y-3">
+        <div className="flex flex-wrap items-end gap-3">
+          <h2 className="me-auto flex items-center text-lg font-semibold">{t("Pricing")}<Help t={t} k="prices" /></h2>
+          <form action={savePriceDiscount} className="flex items-end gap-2">
+            <div>
+              <label className="label" htmlFor="discount">{t("First-year discount (%)")}</label>
+              <input id="discount" className="input w-24 text-center" name="discount" inputMode="numeric" dir="ltr" defaultValue={prices.discount} required />
+            </div>
+            <button className="btn-secondary" type="submit">{t("Save")}</button>
+          </form>
+          <Modal buttonLabel={`+ ${t("New range")}`} title={t("New range")} wide>
+            <PriceBandForm t={t} />
+          </Modal>
+        </div>
+        <table className="table table-stack">
+          <thead>
+            <tr>
+              <th>{t("Staff")}</th>
+              {PRICE_FREQS.map((f) => <th key={f} className="text-end">{frequencyName(t, f)}</th>)}
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {prices.bands.map((b) => (
+              <tr key={b.id}>
+                <td data-label={t("Staff")} className="whitespace-nowrap font-medium">{staffRange(t, b)}</td>
+                {PRICE_FREQS.map((f) => (
+                  <td key={f} data-label={frequencyName(t, f)} className="whitespace-nowrap text-end">
+                    <div>{num(t, b.toman[f])} <span className="text-xs text-slate-500">{t("toman")}</span></div>
+                    <div className="text-xs text-slate-500" dir="ltr">${num(t, b.usd[f])}</div>
+                  </td>
+                ))}
+                <td className="whitespace-nowrap text-end">
+                  <div className="inline-flex items-center gap-1">
+                    <Modal
+                      buttonLabel={<EditIcon />}
+                      buttonAriaLabel={t("Edit")}
+                      buttonClassName="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                      title={t("Edit range")}
+                      wide
+                    >
+                      <PriceBandForm t={t} b={b} />
+                    </Modal>
+                    <Modal
+                      buttonLabel={<TrashIcon />}
+                      buttonAriaLabel={t("Delete")}
+                      buttonClassName="rounded p-1.5 text-red-600 hover:bg-red-50"
+                      title={t("Delete the range {range}", { range: staffRange(t, b) })}
+                      small
+                    >
+                      <form action={deletePriceBand} className="space-y-3 text-start">
+                        <input type="hidden" name="id" value={b.id} />
+                        <p className="text-sm text-slate-600">{t("The range and its prices are removed from the pricing page.")}</p>
+                        <button className="btn-danger" type="submit">{t("Delete")}</button>
+                      </form>
+                    </Modal>
+                  </div>
+                </td>
+              </tr>
+            ))}
+            {prices.bands.length === 0 && (
+              <tr>
+                <td colSpan={6} className="text-center text-slate-500">{t("No prices yet.")}</td>
               </tr>
             )}
           </tbody>

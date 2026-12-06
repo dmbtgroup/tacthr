@@ -72,6 +72,10 @@ export const HELP = {
     title: "New company",
     text: "Creates a client company and its first HR user. The evaluation mode, evaluation frequency and allowed active staff follow the company's plan.",
   },
+  prices: {
+    title: "Pricing",
+    text: "The yearly prices on the pricing page: one row per staff range, with a price in toman and in dollars for each evaluation frequency. Leave “Staff to” empty for the last range. The first-year discount is shown with the prices; 0 shows none.",
+  },
   companyManagers: {
     title: "Company managers (HR)",
     text: "The company's HR users, the first one created at the top. Correct a name or sign-in email, or type a new password for someone who forgot theirs and send it to them.",

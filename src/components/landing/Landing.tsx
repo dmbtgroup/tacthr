@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getPrices, priceSpan, type Prices } from "@/lib/pricing";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { makeT } from "@/lib/i18n";
@@ -47,7 +48,9 @@ export function landingMetadata(lang: SiteLang): Metadata {
 }
 
 /** Organization and SoftwareApplication, with the yearly prices of the pricing page. */
-function jsonLd(lang: SiteLang) {
+function jsonLd(lang: SiteLang, prices: Prices) {
+  const toman = priceSpan(prices, "toman");
+  const usd = priceSpan(prices, "usd");
   return [
     {
       "@context": "https://schema.org",
@@ -67,10 +70,11 @@ function jsonLd(lang: SiteLang) {
       operatingSystem: "Web",
       inLanguage: ["en", "fa"],
       description: SEO[lang].summary,
+      // Toman are tens of rials.
       offers:
         lang === "fa"
-          ? { "@type": "AggregateOffer", priceCurrency: "IRR", lowPrice: 250000000, highPrice: 2860000000, offerCount: 20 }
-          : { "@type": "AggregateOffer", priceCurrency: "USD", lowPrice: 490, highPrice: 5610, offerCount: 20 },
+          ? toman && { "@type": "AggregateOffer", priceCurrency: "IRR", lowPrice: toman.low * 10, highPrice: toman.high * 10, offerCount: toman.count }
+          : usd && { "@type": "AggregateOffer", priceCurrency: "USD", lowPrice: usd.low, highPrice: usd.high, offerCount: usd.count },
     },
   ];
 }
@@ -106,13 +110,14 @@ async function demoPeople(lang: SiteLang): Promise<{ company: string; people: De
 export async function Landing({ lang }: { lang: SiteLang }) {
   const t = makeT(lang);
   const pic = (name: string) => `/home/${lang}/${name}.webp`;
-  const { company, people } = await demoPeople(lang);
+  const [{ company, people }, prices] = await Promise.all([demoPeople(lang), getPrices()]);
+  const from = priceSpan(prices, lang === "fa" ? "toman" : "usd")?.low;
   const pricing = twinOf("/pricing", lang);
   const num = (n: number) => new Intl.NumberFormat(lang === "fa" ? "fa-IR" : "en-US").format(n);
   return (
     <div className="lp lp-dark lp-home" lang={lang} dir={lang === "fa" ? "rtl" : "ltr"}>
       <PageBackground />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(lang)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(lang, prices)) }} />
       <PublicHeader lang={lang} path={twinOf("/", lang)} />
       <main className="lp-wrap">
         <section className="lp-hero">
@@ -273,7 +278,9 @@ export async function Landing({ lang }: { lang: SiteLang }) {
         <section className="lp-teaser">
           <p className="lp-eyebrow">{t("Pricing")}</p>
           <h2>{t("Simple pricing, sized to your company")}</h2>
-          <p className="lp-price">{lang === "fa" ? t("From {price} toman a year", { price: "۲۵٬۰۰۰٬۰۰۰" }) : t("From {price} a year", { price: "$490" })}</p>
+          {from != null && (
+            <p className="lp-price">{lang === "fa" ? t("From {price} toman a year", { price: num(from) }) : t("From {price} a year", { price: `$${num(from)}` })}</p>
+          )}
           <p className="lp-muted lp-narrow">{t("The price depends only on how many staff you evaluate, and how often, so a small company doesn't pay what a large one does. Every feature in every plan.")}</p>
           <Link className="lp-btn lp-btn-line" href={pricing}>{t("See pricing")}</Link>
         </section>

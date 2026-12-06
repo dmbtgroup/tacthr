@@ -314,3 +314,26 @@ model Notification {
   @@unique([userId, key])
   @@index([userId, readAt])
 }
+
+/// One staff range of the public prices: yearly prices in toman and dollars for each evaluation frequency.
+model PriceBand {
+  id           String @id @default(cuid())
+  /// Staff from and to; no "to" means "or more".
+  minStaff     Int
+  maxStaff     Int?
+  tomanYearly  Int
+  tomanHalf    Int
+  tomanQuarter Int
+  tomanMonth   Int
+  usdYearly    Int
+  usdHalf      Int
+  usdQuarter   Int
+  usdMonth     Int
+}
+
+/// Settings of the public prices; one row.
+model PriceSettings {
+  id       Int @id @default(1)
+  /// First-year discount, in percent; 0 shows none.
+  discount Int @default(30)
+}
