@@ -574,7 +574,7 @@ export const FA: Record<string, string> = {
   "Score each factor from 1 to 5; each option shows what it means. Points = weight × score ÷ 5, and the total shows points out of the total weight.": "به هر شاخص از ۱ تا ۵ امتیاز دهید؛ هر گزینه معنای خود را نشان می‌دهد. امتیاز کسب‌شده = وزن × امتیاز ÷ ۵ و جمع، امتیاز از جمع وزن‌ها را نشان می‌دهد.",
   "Scored the same way as efficiency. Save keeps a draft; Complete sends your scores and notifies HR.": "مانند کارایی امتیاز داده می‌شود. «ذخیره» پیش‌نویس را نگه می‌دارد؛ «ثبت نهایی» امتیازهای شما را ثبت و به منابع انسانی اعلان می‌دهد.",
   "Some people already have a scorer": "برخی افراد از قبل امتیازدهنده دارند",
-  "The company name and the evaluation frequency are set by the system administrator.": "نام شرکت و دفعات ارزیابی را مدیر سیستم تعیین می‌کند.",
+  "The company name and the evaluation frequency are set by the system administrator. Changing the evaluation mode replaces the factors with that mode's factors; periods already opened keep theirs.": "نام شرکت و دفعات ارزیابی را مدیر سیستم تعیین می‌کند. با تغییر حالت ارزیابی، شاخص‌ها با شاخص‌های همان حالت جایگزین می‌شوند؛ دوره‌هایی که باز شده‌اند شاخص‌های خود را نگه می‌دارند.",
   "The company's settings.": "تنظیمات شرکت.",
   "The company's staff. Add people one by one or import them from Excel. Active staff can't exceed the number the company's plan allows.": "پرسنل شرکت. افراد را یکی‌یکی اضافه کنید یا از اکسل وارد کنید. تعداد پرسنل فعال نمی‌تواند از تعداد مجاز طرح شرکت بیشتر شود.",
   "The evaluation periods. You are notified 20 days before each period ends; open it then to start the scoring.": "دوره‌های ارزیابی. ۲۰ روز مانده به پایان هر دوره به شما اعلان می‌رسد؛ در آن زمان دوره را باز کنید تا امتیازدهی شروع شود.",

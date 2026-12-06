@@ -11,6 +11,8 @@ import { SplitField } from "@/components/SplitField";
 import { Help } from "@/components/Help";
 import { TrashIcon } from "@/components/TrashIcon";
 import { hrUsers } from "@/lib/signer";
+import { seedFactors } from "@/lib/orgs";
+import type { EvalMode } from "@prisma/client";
 
 /** Logos up to this size, in these types, become part of the company record. */
 const LOGO_MAX = 300 * 1024;
@@ -32,14 +34,20 @@ async function saveSettings(form: FormData) {
     if (file.size > LOGO_MAX) redirect(`/settings?error=${encodeURIComponent(msg("The logo must be 300 KB or smaller."))}`);
     logo = `data:${file.type};base64,${Buffer.from(await file.arrayBuffer()).toString("base64")}`;
   }
-  await db.organization.update({
-    where: { id: user.org.id },
-    data: {
-      efficiencyShare: share!,
-      languages: languages.length ? languages : ["fa"],
-      reportHrId: hr.some((u) => u.id === signer) ? signer : null,
-      ...(logo ? { logo } : {}),
-    },
+  const mode: EvalMode = form.get("mode") === "OWN" ? "OWN" : "STANDARD";
+  await db.$transaction(async (tx) => {
+    await tx.organization.update({
+      where: { id: user.org.id },
+      data: {
+        efficiencyShare: share!,
+        languages: languages.length ? languages : ["fa"],
+        reportHrId: hr.some((u) => u.id === signer) ? signer : null,
+        mode,
+        ...(logo ? { logo } : {}),
+      },
+    });
+    // A new mode brings its own default factors; periods already opened keep theirs.
+    if (user.org.mode !== mode) await seedFactors(tx, user.org.id, mode);
   });
   revalidatePath("/", "layout");
   redirect(`/settings?notice=${encodeURIComponent(msg("Settings saved."))}`);
@@ -115,7 +123,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </div>
           <div>
             <label className="label">{t("Evaluation mode")}</label>
-            <p className="input bg-slate-50">{modeName(t, org.mode)}</p>
+            <select className="input" name="mode" defaultValue={org.mode}>
+              <option value="OWN">{modeName(t, "OWN")}</option>
+              <option value="STANDARD">{modeName(t, "STANDARD")}</option>
+            </select>
           </div>
           <div>
             <label className="label">{t("Evaluation frequency")}</label>

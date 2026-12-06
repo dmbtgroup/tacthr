@@ -56,13 +56,14 @@ company's details.
 |---|---|---|---|---|
 | Company name | نام شرکت | | Shown only | Set by the system administrator; not editable here |
 | Efficiency / effectiveness split | نسبت کارایی / اثربخشی | ✓ | Default 50 / 50; any split totalling 100 (e.g. 75 / 25) | 75 / 25 while job descriptions are incomplete |
+| Evaluation mode | حالت ارزیابی | ✓ | A: own factors / B: standard factors | Also set by the system administrator; changing it replaces the factors with that mode's factors, and periods already opened keep theirs |
 | Evaluation frequency | دفعات ارزیابی | | Shown only | Set by the system administrator; to change it, contact the administrator |
 | Languages | زبان‌ها | ✓ | فارسی, English | |
 
 **Help (ⓘ):**
 - **Settings:** The company's settings.
 - **Efficiency / effectiveness split:** How much efficiency and effectiveness count in the total score; together they make 100. Use 75 / 25 while job descriptions are incomplete.
-- **Company:** The company name and the evaluation frequency are set by the system administrator.
+- **Company:** The company name and the evaluation frequency are set by the system administrator. Changing the evaluation mode replaces the factors with that mode's factors; periods already opened keep theirs.
 
 ## 3. Staff (HR / CEO)
 **New person** and the pencil on a row. Process 2.
