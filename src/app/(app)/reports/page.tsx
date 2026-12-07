@@ -257,7 +257,8 @@ export default async function ReportsPage({
       : null,
   ]);
   const reportDate = formatDate(today(), t.locale);
-  const slotName = (slot: number) => (slot === 1 ? t("Supervisor") : slot === 2 ? t("Second scorer") : t("Third scorer"));
+  const slotName = (slot: number) => (slot === 1 ? t("Supervisor") : slot === 2 ? t("Second scorer") : slot === 3 ? t("Third scorer") : t("AI scorer"));
+  const aiName = evaluation?.sheets.some((s) => !s.scorer) ? (await db.aiScorer.findUnique({ where: { organizationId: user.org.id }, select: { name: true } }))?.name : null;
   const cell = "border border-slate-300 px-2 py-1.5 text-start";
   const printHead = (
     <div className="hidden space-y-4 print:block">
@@ -294,7 +295,7 @@ export default async function ReportsPage({
             <tbody>
               {(evaluation?.sheets ?? []).map((s) => (
                 <tr key={s.slot}>
-                  <td className={cell}>{s.scorer.firstName} {s.scorer.lastName}</td>
+                  <td className={cell}>{s.scorer ? `${s.scorer.firstName} ${s.scorer.lastName}` : (aiName ?? t("AI scorer"))}</td>
                   <td className={cell}>{slotName(s.slot)}</td>
                   <td className={cell}>{s.completedAt ? formatDate(s.completedAt, t.locale) : t("Not yet")}</td>
                 </tr>

@@ -48,12 +48,13 @@ export async function notifyCompleted(c: Client, sheetId: string) {
     include: { scorer: true, evaluation: { include: { employee: true, period: true } } },
   });
   const ev = s.evaluation;
+  if (!s.scorer) return;
   await notify(
     c,
     ev.period.organizationId,
     await hrUsers(c, ev.period.organizationId),
     `done:${s.id}`,
-    msg("{person}'s scoring has been completed by {scorer}.", { person: name(ev.employee), scorer: name(s.scorer) }),
+    msg("{person}'s scoring has been completed by {scorer}.", { person: name(ev.employee), scorer: name(s.scorer!) }),
     `/evaluations/${ev.periodId}/${ev.employeeId}`,
   );
 }
@@ -114,7 +115,8 @@ export async function runRules(organizationId: string) {
       let missing = 0;
       for (const ev of p.evaluations)
         for (const s of ev.sheets) {
-          if (s.completedAt) continue;
+          // Nobody waits for the AI (no staff scorer).
+          if (s.completedAt || !s.scorer) continue;
           missing++;
           const user = s.scorer.user?.active ? s.scorer.user.id : null;
           await notify(
@@ -142,7 +144,7 @@ export async function runRules(organizationId: string) {
         await notify(
           db,
           organizationId,
-          [...hr, sup.scorer.user?.active ? sup.scorer.user.id : null],
+          [...hr, sup.scorer?.user?.active ? sup.scorer.user.id : null],
           `missing:${ev.id}`,
           msg("{person} has no result for {period}: the supervisor's score is missing.", { person: name(ev.employee), period: label }),
           `/evaluations/${p.id}/${ev.employeeId}`,

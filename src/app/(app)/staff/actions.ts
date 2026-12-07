@@ -8,6 +8,7 @@ import { canManage, requireUser } from "@/lib/auth";
 import { parseDate, latinDigits } from "@/lib/dates";
 import { msg } from "@/lib/i18n/message";
 import { syncSheets } from "@/lib/evaluations";
+import { removeAiScores } from "@/lib/ai";
 
 const back = (kind: "error" | "notice", key: string, vars?: Record<string, string | number>) =>
   redirect(`/staff?${kind}=${encodeURIComponent(msg(key, vars))}`);
@@ -112,6 +113,8 @@ export async function saveEmployee(form: FormData) {
     fieldOfStudy: text(form, "fieldOfStudy") || null,
     priorExperience,
     active,
+    // The AI switch is on the form only when the company has an AI.
+    ...(form.get("aiField") ? { aiOff: !form.get("aiScored") } : {}),
   };
   if (id) {
     const e = await db.employee.findFirst({ where: { id, organizationId: orgId } });
@@ -120,6 +123,7 @@ export async function saveEmployee(form: FormData) {
     await db.$transaction(async (tx) => {
       await tx.employee.update({ where: { id }, data });
       await syncSheets(tx, orgId, [id]);
+      await removeAiScores(tx, orgId);
     });
   } else {
     await checkLimit(orgId, user.org.allowedStaff, 1);

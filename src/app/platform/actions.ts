@@ -11,6 +11,7 @@ import { loadDemoData, reloadDemoData } from "@/lib/demo";
 import { msg } from "@/lib/i18n/message";
 import { SLUG_PATTERN } from "@/lib/session";
 import { latinDigits } from "@/lib/dates";
+import { aiLog, newSecret, sha256 } from "@/lib/ai";
 
 /** App pages, which no company address may take. */
 const RESERVED = new Set(["login", "try", "pricing", "fa", "signin", "lang", "robots", "sitemap", "platform", "home", "staff", "users", "settings", "factors", "evaluations", "reports", "people", "me", "alerts", "notifications", "account", "api"]);
@@ -227,4 +228,38 @@ export async function savePriceDiscount(form: FormData) {
   await db.priceSettings.upsert({ where: { id: 1 }, create: { id: 1, discount: discount! }, update: { discount: discount! } });
   refreshPrices();
   done("Prices saved.");
+}
+
+export type AiCodeState = { code?: string; error?: string } | null;
+
+/** Adds the company's AI scorer, or gives it a new code: the old code and every connector signed in with it stop working. */
+export async function issueAiCode(_prev: AiCodeState, form: FormData): Promise<AiCodeState> {
+  await requirePlatformAdmin();
+  const orgId = String(form.get("orgId") ?? "");
+  const name = String(form.get("name") ?? "").trim();
+  if (!(await db.organization.findUnique({ where: { id: orgId } }))) return { error: msg("Company not found.") };
+  const code = newSecret();
+  const existing = await db.aiScorer.findUnique({ where: { organizationId: orgId } });
+  if (existing) {
+    await db.$transaction([
+      db.aiToken.deleteMany({ where: { aiScorerId: existing.id } }),
+      db.aiAuthCode.deleteMany({ where: { aiScorerId: existing.id } }),
+      db.aiScorer.update({ where: { id: existing.id }, data: { codeHash: sha256(code), ...(name ? { name } : {}) } }),
+    ]);
+    await aiLog(existing.id, "new_code");
+  } else {
+    const ai = await db.aiScorer.create({ data: { organizationId: orgId, name: name || "AI", codeHash: sha256(code) } });
+    await aiLog(ai.id, "added");
+  }
+  revalidatePath("/platform");
+  return { code };
+}
+
+/** Disconnects the company's AI: its code and connectors stop working. Scores it already gave stay. */
+export async function disconnectAi(form: FormData) {
+  await requirePlatformAdmin();
+  const orgId = String(form.get("orgId") ?? "");
+  await db.aiScorer.deleteMany({ where: { organizationId: orgId } });
+  revalidatePath("/platform");
+  done("The AI is disconnected.");
 }

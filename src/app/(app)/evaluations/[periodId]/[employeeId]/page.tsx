@@ -39,8 +39,13 @@ export default async function ScorePage({
   const factors = ev.period.indicators
     .filter((f) => f.weight > 0)
     .map((f) => ({ id: f.id, kind: f.kind, weight: f.weight, ...factorText(t.lang, f) }));
-  const slotName = (slot: number) => (slot === 1 ? t("Supervisor") : slot === 2 ? t("Second scorer") : t("Third scorer"));
+  const slotName = (slot: number) => (slot === 1 ? t("Supervisor") : slot === 2 ? t("Second scorer") : slot === 3 ? t("Third scorer") : t("AI scorer"));
   const done = ev.sheets.filter((s) => s.completedAt);
+  // The company's AI scores without a staff record; nobody waits for it.
+  const ai = await db.aiScorer.findUnique({ where: { organizationId: user.org.id }, select: { name: true } });
+  const who = (s: { scorer: { firstName: string; lastName: string } | null }) => (s.scorer ? `${s.scorer.firstName} ${s.scorer.lastName}` : (ai?.name ?? t("AI scorer")));
+  const people = ev.sheets.filter((s) => s.scorerId);
+  const aiSheet = done.find((s) => !s.scorerId);
 
   return (
     <div className="space-y-5">
@@ -59,7 +64,7 @@ export default async function ScorePage({
           </p>
         </div>
         <div className="flex flex-col items-end gap-1">
-          <StatusBadge t={t} final={ev.final} done={done.length} total={ev.sheets.length} />
+          <StatusBadge t={t} final={ev.final} done={people.filter((s) => s.completedAt).length} total={people.length} />
           <p className="text-xs text-slate-500">{t("Deadline: {date}", { date: formatDate(ev.period.deadline, t.locale) })}</p>
         </div>
       </div>
@@ -113,7 +118,7 @@ export default async function ScorePage({
               <tbody>
                 {ev.sheets.map((s) => (
                   <tr key={s.id}>
-                    <td data-label={t("Scorer")} className="ps-4">{s.scorer.firstName} {s.scorer.lastName}</td>
+                    <td data-label={t("Scorer")} className="ps-4">{who(s)}</td>
                     <td data-label={t("As")}>{slotName(s.slot)}</td>
                     <td data-label={t("Completed")}>
                       {s.completedAt ? formatDate(s.completedAt, t.locale) : <span className="text-slate-400">{t("Not yet")}</span>}
@@ -138,7 +143,7 @@ export default async function ScorePage({
                     <th className="ps-4">{t("Factor")}</th>
                     <th className="text-center">{t("Weight")}</th>
                     {done.map((s) => (
-                      <th key={s.id} className="text-center">{s.scorer.firstName} {s.scorer.lastName}</th>
+                      <th key={s.id} className="text-center">{who(s)}</th>
                     ))}
                     <th className="text-center">{t("Average (of 5)")}</th>
                     <th className="text-center">{t("Share of the weight")}</th>
@@ -167,13 +172,26 @@ export default async function ScorePage({
                   })}
                 </tbody>
               </table>
+              {aiSheet && (
+                <div className="space-y-1 px-4 pb-4 text-sm">
+                  <p className="font-medium">{t("Reasons of {name}", { name: who(aiSheet) })}</p>
+                  {factors.map((f) => {
+                    const r = aiSheet.scores.find((x) => x.indicatorId === f.id)?.reason;
+                    return r ? (
+                      <p key={f.id}>
+                        <span className="text-slate-500">{f.name}:</span> {r}
+                      </p>
+                    ) : null;
+                  })}
+                </div>
+              )}
               {done.some((s) => s.notes) && (
                 <div className="space-y-1 px-4 pb-4 text-sm">
                   {done
                     .filter((s) => s.notes)
                     .map((s) => (
                       <p key={s.id}>
-                        <span className="font-medium">{s.scorer.firstName} {s.scorer.lastName}:</span> {s.notes}
+                        <span className="font-medium">{who(s)}:</span> {s.notes}
                       </p>
                     ))}
                 </div>

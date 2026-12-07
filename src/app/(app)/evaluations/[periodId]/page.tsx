@@ -26,7 +26,7 @@ export default async function PeriodPage({
     where: { id: periodId, organizationId: user.org.id },
     include: {
       evaluations: {
-        include: { employee: { include: { department: true } }, sheets: { select: { completedAt: true } } },
+        include: { employee: { include: { department: true } }, sheets: { select: { completedAt: true, scorerId: true } } },
         orderBy: [{ employee: { lastName: "asc" } }, { employee: { firstName: "asc" } }],
       },
     },
@@ -134,7 +134,7 @@ export default async function PeriodPage({
                 <td data-label={t("Effectiveness")} className="text-end">{pointsOf(t, e.effectivenessPoints, e.effectivenessMax, e.effectiveness)}</td>
                 <td data-label={t("Total score")} className="text-end"><ScorePct t={t} value={e.total} /></td>
                 <td data-label={t("Status")}>
-                  <StatusBadge t={t} final={e.final} done={e.sheets.filter((s) => s.completedAt).length} total={e.sheets.length} />
+                  <StatusBadge t={t} final={e.final} done={e.sheets.filter((s) => s.scorerId && s.completedAt).length} total={e.sheets.filter((s) => s.scorerId).length} />
                 </td>
               </tr>
             ))}

@@ -72,7 +72,10 @@ model Organization {
   logo            String?
   /// The HR user who signs reports; when empty or no longer HR, the company's first HR user.
   reportHrId      String?
+  /// HR's switch: the company's AI scores its staff.
+  aiScoring       Boolean      @default(true)
   createdAt       DateTime     @default(now())
+  aiScorer        AiScorer?
   users           User[]
   departments     Department[]
   employees       Employee[]
@@ -113,6 +116,8 @@ model Department {
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   name           String
+  /// HR's switch: the company's AI doesn't score this department.
+  aiOff          Boolean      @default(false)
   createdAt      DateTime     @default(now())
   employees      Employee[]
 
@@ -156,6 +161,8 @@ model Employee {
   /// Years of relevant experience before joining.
   priorExperience Int?
   active          Boolean         @default(true)
+  /// HR's switch: the company's AI doesn't score this person.
+  aiOff           Boolean         @default(false)
   createdAt       DateTime        @default(now())
   user            User?
   evaluations     Evaluation[]
@@ -244,13 +251,14 @@ model Evaluation {
   @@unique([periodId, employeeId])
 }
 
-/// One scorer's scores for one person: slot 1 is the supervisor, 2 and 3 the other scorers.
+/// One scorer's scores for one person: slot 1 is the supervisor, 2 and 3 the other scorers, 4 the company's AI.
 model ScoreSheet {
   id           String       @id @default(cuid())
   evaluationId String
   evaluation   Evaluation   @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
-  scorerId     String
-  scorer       Employee     @relation(fields: [scorerId], references: [id], onDelete: Cascade)
+  /// Empty for the AI's sheet (slot 4).
+  scorerId     String?
+  scorer       Employee?    @relation(fields: [scorerId], references: [id], onDelete: Cascade)
   slot         Int
   notes        String?
   completedAt  DateTime?
@@ -270,6 +278,8 @@ model SheetScore {
   indicator   PeriodIndicator @relation(fields: [indicatorId], references: [id], onDelete: Cascade)
   /// 1–5: not achieved, weak, acceptable, good, excellent.
   score       Int
+  /// The AI's reason for the score.
+  reason      String?
 
   @@unique([sheetId, indicatorId])
 }
@@ -336,4 +346,62 @@ model PriceSettings {
   id       Int @id @default(1)
   /// First-year discount, in percent; 0 shows none.
   discount Int @default(30)
+}
+
+/// A company's AI, added by the system administrator. It connects with its code: as a key, or through the
+/// sign-in page of an AI connector, which then holds a token.
+model AiScorer {
+  id             String       @id @default(cuid())
+  organizationId String       @unique
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  /// SHA-256 of the code.
+  codeHash       String       @unique
+  createdAt      DateTime     @default(now())
+  lastUsedAt     DateTime?
+  tokens         AiToken[]
+  authCodes      AiAuthCode[]
+  logs           AiLog[]
+}
+
+/// Access held by an AI connector after it signed in with the company's code.
+model AiToken {
+  id         String   @id @default(cuid())
+  aiScorerId String
+  aiScorer   AiScorer @relation(fields: [aiScorerId], references: [id], onDelete: Cascade)
+  /// SHA-256 of the token.
+  tokenHash  String   @unique
+  createdAt  DateTime @default(now())
+}
+
+/// A short-lived grant from the sign-in page, exchanged by the connector for a token.
+model AiAuthCode {
+  id            String   @id @default(cuid())
+  aiScorerId    String
+  aiScorer      AiScorer @relation(fields: [aiScorerId], references: [id], onDelete: Cascade)
+  codeHash      String   @unique
+  clientId      String
+  redirectUri   String
+  codeChallenge String
+  expiresAt     DateTime
+}
+
+/// An AI connector that registered itself before signing in.
+model AiClient {
+  id           String   @id @default(cuid())
+  name         String?
+  redirectUris String[]
+  createdAt    DateTime @default(now())
+}
+
+/// What the AI did, and when.
+model AiLog {
+  id         String   @id @default(cuid())
+  aiScorerId String
+  aiScorer   AiScorer @relation(fields: [aiScorerId], references: [id], onDelete: Cascade)
+  at         DateTime @default(now())
+  action     String
+  detail     String?
+
+  @@index([aiScorerId, at])
 }

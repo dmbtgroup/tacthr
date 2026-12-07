@@ -14,6 +14,9 @@ import { addAdmin, addCompany, deleteCompany, deletePriceBand, demoData, editCom
 import { getPrices, PRICE_FREQS, type Band } from "@/lib/pricing";
 import { Logo } from "@/components/Logo";
 import { Help } from "@/components/Help";
+import { AiPanel } from "@/components/AiPanel";
+import { headers } from "next/headers";
+import { formatDate } from "@/lib/dates";
 import { ModeField } from "@/components/ModeField";
 
 type Company = { id: string; name: string; slug: string; mode: "OWN" | "STANDARD"; frequency: Frequency; allowedStaff: number; languages: string[]; active: boolean; isDemo: boolean };
@@ -131,12 +134,15 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
   const [companies, admins, prices] = await Promise.all([
     db.organization.findMany({ orderBy: { name: "asc" }, include: {
         _count: { select: { employees: { where: { active: true } }, users: true } },
+        aiScorer: { select: { name: true, lastUsedAt: true } },
         users: { where: { role: "HR" }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, email: true, active: true } },
       },
     }),
     db.user.findMany({ where: { isPlatformAdmin: true }, orderBy: { name: "asc" } }),
     getPrices(),
   ]);
+  const h = await headers();
+  const mcpUrl = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/mcp`;
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6">
       <header className="flex flex-wrap items-center gap-3">
@@ -242,6 +248,14 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                           <button className="btn-primary" type="submit">{t("Save")}</button>
                         </div>
                       </form>
+                      <div className="mt-5 space-y-2 border-t border-slate-200 pt-4 text-start">
+                        <h3 className="flex items-center font-semibold">{t("AI scorer")}<Help t={t} k="aiScorer" /></h3>
+                        <AiPanel
+                          orgId={c.id}
+                          url={mcpUrl}
+                          ai={c.aiScorer && { name: c.aiScorer.name, lastUsed: c.aiScorer.lastUsedAt && formatDate(c.aiScorer.lastUsedAt, t.locale) }}
+                        />
+                      </div>
                       <div className="mt-5 space-y-2 border-t border-slate-200 pt-4 text-start">
                         <h3 className="flex items-center font-semibold">
                           {t("Company managers (HR)")}

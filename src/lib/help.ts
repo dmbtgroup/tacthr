@@ -76,6 +76,14 @@ export const HELP = {
     title: "Pricing",
     text: "The yearly prices on the pricing page: one row per staff range, with a price in toman and in dollars for each evaluation frequency. Leave “Staff to” empty for the last range. The first-year discount is shown with the prices; 0 shows none.",
   },
+  aiScorer: {
+    title: "AI scorer",
+    text: "The company's AI scores everyone as a fourth scorer, from each person's name and personnel ID only. Add it to get its address and code: the company adds RASAD as a connector in its AI with the address, and enters the code when asked; an AI built by its own developers uses the code as its key. New code stops the old one; Disconnect stops the AI.",
+  },
+  aiSwitches: {
+    title: "AI scorer",
+    text: "The company's AI scores everyone as a fourth scorer. Untick the company, a department, or a person (in their staff record) to stop it; its scores for them in open periods are removed.",
+  },
   companyManagers: {
     title: "Company managers (HR)",
     text: "The company's HR users, the first one created at the top. Correct a name or sign-in email, or type a new password for someone who forgot theirs and send it to them.",

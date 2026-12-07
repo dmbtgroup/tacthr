@@ -36,6 +36,7 @@ type Person = {
   fieldOfStudy: string | null;
   priorExperience: number | null;
   active: boolean;
+  aiOff: boolean;
 };
 
 const EDUCATION = [
@@ -70,11 +71,14 @@ function EmployeeForm({
   e,
   departments,
   people,
+  ai,
 }: {
   t: T;
   e?: Person;
   departments: { id: string; name: string }[];
   people: Person[];
+  /** The company's AI scorer, when it has one. */
+  ai?: string | null;
 }) {
   const nameOf = (id: string | null) => {
     const p = id ? people.find((x) => x.id === id) : null;
@@ -204,6 +208,12 @@ function EmployeeForm({
           <p className="input bg-slate-50">{nameOf(e?.scorer3Id ?? null) || <span className="text-slate-400">{t("None")}</span>}</p>
         </div>
       </div>
+      {ai && (
+        <label className="flex items-center gap-1.5 text-sm">
+          <input type="hidden" name="aiField" value="1" />
+          <input type="checkbox" name="aiScored" defaultChecked={!e?.aiOff} /> {t("Scored by {name}", { name: ai })}
+        </label>
+      )}
       <div className="flex justify-end">
         <button className="btn-primary" type="submit">{t("Save")}</button>
       </div>
@@ -276,13 +286,14 @@ export default async function StaffPage({
   const sp = await searchParams;
   const manage = canManage(user);
   const orgId = user.org.id;
-  const [departments, all] = await Promise.all([
+  const [departments, all, ai] = await Promise.all([
     db.department.findMany({ where: { organizationId: orgId }, orderBy: { name: "asc" }, include: { _count: { select: { employees: true } } } }),
     db.employee.findMany({
       where: { organizationId: orgId },
       orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
       include: { department: true, manager: true, user: { select: { email: true } } },
     }),
+    db.aiScorer.findUnique({ where: { organizationId: orgId }, select: { name: true } }),
   ]);
   // A manager sees the people they supervise, directly or through their supervisors.
   let visible = all;
@@ -385,7 +396,7 @@ export default async function StaffPage({
               <ScorerForAll t={t} departments={departments} people={all} />
             </Modal>
             <Modal buttonLabel={`+ ${t("New person")}`} title={t("New person")} titleExtra={<Help t={t} k="editPerson" />} wide>
-              <EmployeeForm t={t} departments={departments} people={all} />
+              <EmployeeForm t={t} departments={departments} people={all} ai={ai?.name} />
             </Modal>
           </>
         )}
@@ -488,7 +499,7 @@ export default async function StaffPage({
                       titleExtra={<Help t={t} k="editPerson" />}
                       wide
                     >
-                      <EmployeeForm t={t} e={e} departments={departments} people={all} />
+                      <EmployeeForm t={t} e={e} departments={departments} people={all} ai={ai?.name} />
                     </Modal>
                     <form action={deleteEmployee} className="inline">
                       <input type="hidden" name="id" value={e.id} />

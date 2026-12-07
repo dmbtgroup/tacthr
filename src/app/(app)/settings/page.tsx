@@ -13,6 +13,7 @@ import { TrashIcon } from "@/components/TrashIcon";
 import { hrUsers } from "@/lib/signer";
 import { seedFactors } from "@/lib/orgs";
 import { ModeField } from "@/components/ModeField";
+import { removeAiScores } from "@/lib/ai";
 import type { EvalMode } from "@prisma/client";
 
 /** Logos up to this size, in these types, become part of the company record. */
@@ -49,6 +50,13 @@ async function saveSettings(form: FormData) {
     });
     // A new mode brings its own default factors, in open periods too.
     if (user.org.mode !== mode) await seedFactors(tx, user.org.id, mode);
+    // Whom the company's AI scores: switched off, its scores go.
+    if (form.get("aiField")) {
+      await tx.organization.update({ where: { id: user.org.id }, data: { aiScoring: !!form.get("aiScoring") } });
+      const depts = await tx.department.findMany({ where: { organizationId: user.org.id }, select: { id: true } });
+      for (const d of depts) await tx.department.update({ where: { id: d.id }, data: { aiOff: !form.get(`aiDept_${d.id}`) } });
+      await removeAiScores(tx, user.org.id);
+    }
   }, { timeout: 60_000 });
   revalidatePath("/", "layout");
   redirect(`/settings?notice=${encodeURIComponent(msg("Settings saved."))}`);
@@ -66,9 +74,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const user = await requireUser(canManage);
   const t = await getT();
   const org = user.org;
-  const [extra, hr] = await Promise.all([
-    db.organization.findUnique({ where: { id: org.id }, select: { logo: true, reportHrId: true } }),
+  const [extra, hr, ai, depts] = await Promise.all([
+    db.organization.findUnique({ where: { id: org.id }, select: { logo: true, reportHrId: true, aiScoring: true } }),
     hrUsers(org.id),
+    db.aiScorer.findUnique({ where: { organizationId: org.id }, select: { name: true } }),
+    db.department.findMany({ where: { organizationId: org.id }, orderBy: { name: "asc" }, select: { id: true, name: true, aiOff: true } }),
   ]);
   return (
     <form action={saveSettings} className="max-w-3xl space-y-5">
@@ -115,6 +125,27 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </div>
         </div>
       </section>
+      {ai && (
+        <section className="card space-y-3">
+          <input type="hidden" name="aiField" value="1" />
+          <h2 className="flex items-center font-semibold">{t("AI scorer")}<Help t={t} k="aiSwitches" /></h2>
+          <label className="flex items-center gap-1.5 text-sm font-medium">
+            <input type="checkbox" name="aiScoring" defaultChecked={extra?.aiScoring ?? true} /> {t("{name} scores the company's staff", { name: ai.name })}
+          </label>
+          {depts.length > 0 && (
+            <div>
+              <span className="label">{t("Departments scored by the AI")}</span>
+              <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
+                {depts.map((d) => (
+                  <label key={d.id} className="flex items-center gap-1.5">
+                    <input type="checkbox" name={`aiDept_${d.id}`} defaultChecked={!d.aiOff} /> {d.name}
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
       <section className="card space-y-3">
         <h2 className="flex items-center font-semibold">{t("Company")}<Help t={t} k="company" /></h2>
         <div className="grid gap-3 sm:grid-cols-2">

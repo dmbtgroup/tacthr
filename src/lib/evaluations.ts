@@ -57,7 +57,8 @@ export async function syncSheets(tx: Tx, orgId: string, employeeIds?: string[]) 
   for (const ev of evs) {
     const want = scorersOf(ev.employee);
     for (const s of ev.sheets) {
-      if (s.completedAt) continue;
+      // Completed sheets stay; so does the AI's, which has no staff scorer.
+      if (s.completedAt || !s.scorerId) continue;
       const w = want.find((x) => x.slot === s.slot);
       if (!w) await tx.scoreSheet.delete({ where: { id: s.id } });
       else if (w.scorerId !== s.scorerId) {
@@ -195,9 +196,11 @@ export async function recompute(tx: Tx, evaluationId: string) {
     factors.map((f) => f.id),
   );
   const r = done.length ? result(factors, avg, ev.period.efficiencyShare) : null;
-  const supervisor = ev.sheets.find((s) => s.slot === 1);
-  const leadDone = supervisor ? !!supervisor.completedAt : done.length > 0;
-  const allDone = ev.sheets.length > 0 && ev.sheets.every((s) => s.completedAt);
+  // The AI's sheet (no staff scorer) counts in the average, but nobody waits for it.
+  const people = ev.sheets.filter((s) => s.scorerId);
+  const supervisor = people.find((s) => s.slot === 1);
+  const leadDone = supervisor ? !!supervisor.completedAt : people.some((s) => s.completedAt);
+  const allDone = people.length > 0 && people.every((s) => s.completedAt);
   const final = !!r && r.total != null && leadDone && (allDone || ev.period.deadline < today());
   const updated = await tx.evaluation.update({
     where: { id: evaluationId },
