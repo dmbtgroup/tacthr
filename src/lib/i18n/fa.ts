@@ -836,6 +836,7 @@ export const FA: Record<string, string> = {
   "Passwords need at least 10 characters.": "رمز عبور باید دست‌کم ۱۰ نویسه باشد.",
   "Platform admin": "مدیر سامانه",
   "Short name": "نام کوتاه",
+  "Short name (in English, no spaces)": "اسم کوتاه (به انگلیسی و بدون فاصله)",
   "Sign in with your email and password": "با ایمیل و رمز عبور خود وارد شوید",
   "The email is the sign-in name. Send the person their password; they choose their own at the first sign-in.": "ایمیل نام کاربری ورود است. رمز عبور را برای فرد بفرستید؛ او در نخستین ورود رمز خودش را انتخاب می‌کند.",
   "The two new passwords are different.": "دو رمز عبور تازه یکسان نیستند.",

@@ -41,7 +41,7 @@ function CompanyFields({ t, c }: { t: T; c?: Company }) {
           <input className="input" name="name" defaultValue={c?.name} required />
         </div>
         <div>
-          <label className="label">{t("Short name")}</label>
+          <label className="label">{t("Short name (in English, no spaces)")}</label>
           <input className="input text-start" dir="ltr" name="slug" defaultValue={c?.slug} pattern="[a-z0-9][a-z0-9\-]{0,39}" required />
         </div>
       </div>

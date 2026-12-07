@@ -31,7 +31,7 @@ window with a short explanation and a × to close it. The help texts are listed 
 |---|---|---|---|---|
 | Company type | نوع شرکت | ✓ | Customer company / demo company (made-up data) | Only demo companies take demo data and can have it reloaded |
 | Company name | نام شرکت | ✓ | Text | Shown in the menu and in Choose your company |
-| Short name | نام کوتاه | ✓ | Small Latin letters, digits and dashes, up to 40, unique | Identifies the company on the platform |
+| Short name (in English, no spaces) | اسم کوتاه (به انگلیسی و بدون فاصله) | ✓ | Small Latin letters, digits and dashes, up to 40, unique | Identifies the company on the platform |
 | Evaluation mode | حالت ارزیابی | ✓ | Standard (استاندارد) / Custom (سفارشی) / AI-built (هوش مصنوعی) | See specification v1.1 and its section 8. Changing it on an existing company asks for confirmation and replaces the factors, in open periods too |
 | Evaluation frequency | دفعات ارزیابی | ✓ | Once a year / every 6 months / every 3 months (seasonal) / every month; default every 6 months | Sets the evaluation periods: the year (Farvardin–Esfand), the two halves, the four seasons, or each month |
 | Allowed active staff | تعداد نیروی انسانی مجاز | ✓ | Whole number, 1 or more | The most active staff the company's plan allows (pricing chapter) |
