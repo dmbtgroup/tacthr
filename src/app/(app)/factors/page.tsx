@@ -5,16 +5,68 @@ import type { T } from "@/lib/i18n";
 import { MAX_WEIGHT_OWN, MAX_WEIGHT_STANDARD_EFFECTIVENESS, MAX_WEIGHT_STANDARD_EFFICIENCY } from "@/lib/calc";
 import { factorText } from "@/lib/defaults";
 import { modeName, num } from "@/lib/format";
+import { MAX_SUGGESTED_WEIGHT } from "@/lib/ai";
 import { Flash } from "@/components/Flash";
 import { Modal } from "@/components/Modal";
 import { EditIcon } from "@/components/EditIcon";
 import { TrashIcon } from "@/components/TrashIcon";
 import { SplitField } from "@/components/SplitField";
-import { deleteFactor, resetFactors, saveFactor, saveWeights } from "./actions";
+import { acceptSuggestion, deleteFactor, rejectSuggestion, resetFactors, saveFactor, saveWeights } from "./actions";
 import { Help } from "@/components/Help";
 
 type Kind = "EFFICIENCY" | "EFFECTIVENESS";
-type F = { id: string; name: string; description: string | null; weight: number; locked: boolean };
+type F = { id: string; name: string; description: string | null; weight: number; locked: boolean; fromAi: boolean };
+type S = { id: string; kind: Kind; name: string; description: string | null; weight: number; reason: string };
+
+/** Marks a factor that came from the company's AI. */
+function AiBadge({ t }: { t: T }) {
+  return <span className="ms-1.5 rounded bg-violet-100 px-1.5 py-0.5 align-[1px] text-[10px] font-semibold text-violet-700">{t("AI")}</span>;
+}
+
+/** The factors the company's AI suggested, each accepted with a weight or rejected by HR. */
+function Suggestions({ t, list }: { t: T; list: S[] }) {
+  return (
+    <section className="card space-y-2 border-violet-200 p-0">
+      <h2 className="flex items-center px-4 pt-4 text-lg font-semibold">{t("Suggested by the AI")}<Help t={t} k="aiSuggestions" /></h2>
+      <table className="table table-stack">
+        <thead>
+          <tr>
+            <th className="ps-4">{t("Factor")}</th>
+            <th>{t("Why")}</th>
+            <th className="w-24 text-center">{t("Weight (0–{max})", { max: MAX_SUGGESTED_WEIGHT })}</th>
+            <th />
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((s) => (
+            <tr key={s.id}>
+              <td data-label={t("Factor")} className="ps-4">
+                <p className="font-medium">{s.name}</p>
+                <p className="text-xs text-slate-500">{s.kind === "EFFICIENCY" ? t("Efficiency") : t("Effectiveness")}{s.description ? ` · ${s.description}` : ""}</p>
+              </td>
+              <td data-label={t("Why")} className="text-sm text-slate-600">{s.reason}</td>
+              <td data-label={t("Weight")} className="text-center">
+                <input className="input w-20 text-center" form={`accept_${s.id}`} name="weight" type="number" min={0} max={MAX_SUGGESTED_WEIGHT} step={1} defaultValue={s.weight} aria-label={t("Weight")} required />
+              </td>
+              <td className="whitespace-nowrap text-end">
+                <form id={`accept_${s.id}`} action={acceptSuggestion} className="inline">
+                  <input type="hidden" name="id" value={s.id} />
+                  <button className="btn-primary px-3 py-1.5 text-sm" type="submit">{t("Accept")}</button>
+                </form>
+                <form action={rejectSuggestion} className="inline">
+                  <input type="hidden" name="id" value={s.id} />
+                  <button className="rounded p-1.5 text-red-600 hover:bg-red-50" type="submit" aria-label={t("Reject")} title={t("Reject")}>
+                    <TrashIcon />
+                  </button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
 
 function FactorForm({ t, f, kind }: { t: T; f?: F; kind: Kind }) {
   return (
@@ -40,16 +92,18 @@ function FactorForm({ t, f, kind }: { t: T; f?: F; kind: Kind }) {
   );
 }
 
-/** Mode A: the organization's own factors, each edited in a popup. */
-function OwnGroup({ t, title, kind, factors }: { t: T; title: string; kind: Kind; factors: F[] }) {
+/** Mode A: the organization's own factors, each edited in a popup. AI mode: the accepted suggestions, nothing added by hand. */
+function OwnGroup({ t, title, kind, factors, canAdd = true }: { t: T; title: string; kind: Kind; factors: F[]; canAdd?: boolean }) {
   const sum = factors.reduce((s, f) => s + f.weight, 0);
   return (
     <section className="card space-y-2 p-0">
       <div className="flex items-center gap-3 px-4 pt-4">
         <h2 className="me-auto flex items-center text-lg font-semibold">{title}<Help t={t} k={kind === "EFFICIENCY" ? "efficiencyFactors" : "effectivenessFactors"} /></h2>
-        <Modal buttonLabel={`+ ${t("Add")}`} buttonClassName="btn-secondary" title={t("New factor")}>
-          <FactorForm t={t} kind={kind} />
-        </Modal>
+        {canAdd && (
+          <Modal buttonLabel={`+ ${t("Add")}`} buttonClassName="btn-secondary" title={t("New factor")}>
+            <FactorForm t={t} kind={kind} />
+          </Modal>
+        )}
       </div>
       <table className="table table-stack">
         <thead>
@@ -63,7 +117,7 @@ function OwnGroup({ t, title, kind, factors }: { t: T; title: string; kind: Kind
           {factors.map((f) => (
             <tr key={f.id} className={f.weight === 0 ? "text-slate-400" : ""}>
               <td data-label={t("Factor")} className="ps-4">
-                <p className="font-medium">{f.name}</p>
+                <p className="font-medium">{f.name}{f.fromAi && <AiBadge t={t} />}</p>
                 {f.description && <p className="text-xs text-slate-500">{f.description}</p>}
               </td>
               <td data-label={t("Weight")} className="text-center">{num(t, f.weight)}</td>
@@ -85,6 +139,11 @@ function OwnGroup({ t, title, kind, factors }: { t: T; title: string; kind: Kind
               </td>
             </tr>
           ))}
+          {!factors.length && (
+            <tr>
+              <td colSpan={3} className="ps-4 text-sm text-slate-500">{t("No factors yet. Accept the AI's suggestions to add them.")}</td>
+            </tr>
+          )}
           <tr className="font-semibold">
             <td className="ps-4">{t("Total")}</td>
             <td className="text-center">{num(t, sum)}</td>
@@ -96,7 +155,7 @@ function OwnGroup({ t, title, kind, factors }: { t: T; title: string; kind: Kind
   );
 }
 
-/** Mode B: locked titles, a weight box each. */
+/** Mode B: locked titles, a weight box each; factors added from the AI can be removed. */
 function StandardGroup({ t, title, factors, max }: { t: T; title: string; factors: F[]; max: number }) {
   const sum = factors.reduce((s, f) => s + f.weight, 0);
   return (
@@ -107,20 +166,24 @@ function StandardGroup({ t, title, factors, max }: { t: T; title: string; factor
           <tr>
             <th className="ps-4">{t("Factor")}</th>
             <th className="w-24 text-center">{t("Weight (0–{max})", { max })}</th>
+            <th className="w-10" />
           </tr>
         </thead>
         <tbody>
           {factors.map((f) => {
-            const text = factorText(t.lang, f);
+            const text = f.locked ? factorText(t.lang, f) : f;
             return (
               <tr key={f.id}>
                 <td className="ps-4">
                   <p className="font-medium">
-                    <svg className="me-1.5 inline h-3.5 w-3.5 align-[-2px] text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" role="img" aria-label={t("Locked")}>
-                      <rect x="5" y="11" width="14" height="10" rx="2" />
-                      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                    </svg>
+                    {f.locked && (
+                      <svg className="me-1.5 inline h-3.5 w-3.5 align-[-2px] text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" role="img" aria-label={t("Locked")}>
+                        <rect x="5" y="11" width="14" height="10" rx="2" />
+                        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                      </svg>
+                    )}
                     {text.name}
+                    {f.fromAi && <AiBadge t={t} />}
                   </p>
                   {text.description && <p className="text-xs text-slate-500">{text.description}</p>}
                 </td>
@@ -130,12 +193,19 @@ function StandardGroup({ t, title, factors, max }: { t: T; title: string; factor
                     name={`w_${f.id}`}
                     type="number"
                     min={0}
-                    max={max}
+                    max={f.locked ? max : MAX_WEIGHT_OWN}
                     step={1}
                     defaultValue={f.weight}
                     aria-label={text.name}
                     required
                   />
+                </td>
+                <td className="text-end">
+                  {!f.locked && (
+                    <button className="rounded p-1.5 text-red-600 hover:bg-red-50" type="submit" form={`del_${f.id}`} aria-label={t("Delete")} title={t("Delete")}>
+                      <TrashIcon />
+                    </button>
+                  )}
                 </td>
               </tr>
             );
@@ -143,6 +213,7 @@ function StandardGroup({ t, title, factors, max }: { t: T; title: string; factor
           <tr className="font-semibold">
             <td className="ps-4">{t("Total")}</td>
             <td className="text-center">{num(t, sum)}</td>
+            <td />
           </tr>
         </tbody>
       </table>
@@ -153,23 +224,29 @@ function StandardGroup({ t, title, factors, max }: { t: T; title: string; factor
 export default async function FactorsPage({ searchParams }: { searchParams: Promise<{ error?: string; notice?: string }> }) {
   const user = await requireUser(canManage);
   const t = await getT();
-  const own = user.org.mode === "OWN";
-  const factors = await db.indicator.findMany({ where: { organizationId: user.org.id }, orderBy: { position: "asc" } });
+  const mode = user.org.mode;
+  const own = mode !== "STANDARD";
+  const [factors, suggestions] = await Promise.all([
+    db.indicator.findMany({ where: { organizationId: user.org.id }, orderBy: { position: "asc" } }),
+    db.aiSuggestion.findMany({ where: { organizationId: user.org.id, status: "PENDING" }, orderBy: { createdAt: "asc" } }),
+  ]);
   const efficiency = factors.filter((f) => f.kind === "EFFICIENCY");
   const effectiveness = factors.filter((f) => f.kind === "EFFECTIVENESS");
 
   const header = (
     <div className="flex flex-wrap items-center gap-3">
       <div className="me-auto">
-        <h1 className="flex items-center text-2xl font-semibold">{t("Factors")}<Help t={t} k={own ? "factorsOwn" : "factorsStandard"} /></h1>
+        <h1 className="flex items-center text-2xl font-semibold">{t("Factors")}<Help t={t} k={mode === "AI" ? "factorsAi" : own ? "factorsOwn" : "factorsStandard"} /></h1>
         <p className="text-sm text-slate-500">{modeName(t, user.org.mode)}</p>
       </div>
-      <Modal buttonLabel={t("Restore defaults")} buttonClassName="btn-secondary" title={t("Restore defaults")}>
-        <form action={resetFactors} className="space-y-3">
-          <p className="text-sm text-slate-600">{t("Replaces every factor and weight with the defaults, in open periods too. Closed periods keep theirs.")}</p>
-          <button className="btn-danger" type="submit">{t("Restore defaults")}</button>
-        </form>
-      </Modal>
+      {mode !== "AI" && (
+        <Modal buttonLabel={t("Restore defaults")} buttonClassName="btn-secondary" title={t("Restore defaults")}>
+          <form action={resetFactors} className="space-y-3">
+            <p className="text-sm text-slate-600">{t("Replaces every factor and weight with the defaults, in open periods too. Closed periods keep theirs.")}</p>
+            <button className="btn-danger" type="submit">{t("Restore defaults")}</button>
+          </form>
+        </Modal>
+      )}
       {!own && (
         <button className="btn-primary" type="submit" form="weights">{t("Save")}</button>
       )}
@@ -186,22 +263,31 @@ export default async function FactorsPage({ searchParams }: { searchParams: Prom
     <div className="space-y-5">
       {header}
       <Flash {...await searchParams} />
+      {suggestions.length > 0 && <Suggestions t={t} list={suggestions} />}
       {own ? (
         <div className="grid items-start gap-5 lg:grid-cols-2">
-          <OwnGroup t={t} title={t("Efficiency factors")} kind="EFFICIENCY" factors={efficiency} />
+          <OwnGroup t={t} title={t("Efficiency factors")} kind="EFFICIENCY" factors={efficiency} canAdd={mode === "OWN"} />
           <div className="space-y-5">
-            <OwnGroup t={t} title={t("Effectiveness factors")} kind="EFFECTIVENESS" factors={effectiveness} />
+            <OwnGroup t={t} title={t("Effectiveness factors")} kind="EFFECTIVENESS" factors={effectiveness} canAdd={mode === "OWN"} />
             {split}
           </div>
         </div>
       ) : (
-        <form id="weights" action={saveWeights} className="grid items-start gap-5 lg:grid-cols-2">
-          <StandardGroup t={t} title={t("The 12 efficiency factors")} factors={efficiency} max={MAX_WEIGHT_STANDARD_EFFICIENCY} />
-          <div className="space-y-5">
-            <StandardGroup t={t} title={t("The 4 effectiveness factors")} factors={effectiveness} max={MAX_WEIGHT_STANDARD_EFFECTIVENESS} />
-            {split}
-          </div>
-        </form>
+        <>
+          <form id="weights" action={saveWeights} className="grid items-start gap-5 lg:grid-cols-2">
+            <StandardGroup t={t} title={efficiency.some((f) => !f.locked) ? t("Efficiency factors") : t("The 12 efficiency factors")} factors={efficiency} max={MAX_WEIGHT_STANDARD_EFFICIENCY} />
+            <div className="space-y-5">
+              <StandardGroup t={t} title={effectiveness.some((f) => !f.locked) ? t("Effectiveness factors") : t("The 4 effectiveness factors")} factors={effectiveness} max={MAX_WEIGHT_STANDARD_EFFECTIVENESS} />
+              {split}
+            </div>
+          </form>
+          {/* Deleting a factor the AI added: forms of their own, outside the weights form. */}
+          {factors.filter((f) => !f.locked).map((f) => (
+            <form key={f.id} id={`del_${f.id}`} action={deleteFactor} className="hidden">
+              <input type="hidden" name="id" value={f.id} />
+            </form>
+          ))}
+        </>
       )}
     </div>
   );

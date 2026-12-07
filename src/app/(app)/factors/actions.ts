@@ -13,9 +13,10 @@ import { msg } from "@/lib/i18n/message";
 const fail = (key: string, vars?: Record<string, string | number>) => redirect(`/factors?error=${encodeURIComponent(msg(key, vars))}`);
 const done = (key: string, vars?: Record<string, string | number>) => redirect(`/factors?notice=${encodeURIComponent(msg(key, vars))}`);
 
-function maxWeight(mode: "OWN" | "STANDARD", kind: "EFFICIENCY" | "EFFECTIVENESS") {
-  if (mode === "OWN") return MAX_WEIGHT_OWN;
-  return kind === "EFFICIENCY" ? MAX_WEIGHT_STANDARD_EFFICIENCY : MAX_WEIGHT_STANDARD_EFFECTIVENESS;
+/** Standard factors keep their own caps; every other factor is weighted 0–10. */
+function maxWeight(f: { locked: boolean; kind: "EFFICIENCY" | "EFFECTIVENESS" }) {
+  if (!f.locked) return MAX_WEIGHT_OWN;
+  return f.kind === "EFFICIENCY" ? MAX_WEIGHT_STANDARD_EFFICIENCY : MAX_WEIGHT_STANDARD_EFFECTIVENESS;
 }
 
 function readWeight(v: FormDataEntryValue | null, max: number) {
@@ -24,12 +25,12 @@ function readWeight(v: FormDataEntryValue | null, max: number) {
   return w!;
 }
 
-/** Mode A: adds or changes one of the organization's own factors. */
+/** Mode A: adds or changes one of the organization's own factors; AI mode: changes one the AI suggested. */
 export async function saveFactor(form: FormData) {
   const user = await requireUser(canManage);
   const orgId = user.org.id;
-  if (user.org.mode !== "OWN") fail("The standard factors' titles can't be changed.");
   const id = String(form.get("id") ?? "");
+  if (user.org.mode === "STANDARD" || (user.org.mode === "AI" && !id)) fail("The standard factors' titles can't be changed.");
   const name = String(form.get("name") ?? "").trim();
   const description = String(form.get("description") ?? "").trim() || null;
   const kind = form.get("kind") === "EFFECTIVENESS" ? "EFFECTIVENESS" : "EFFICIENCY";
@@ -55,7 +56,7 @@ export async function saveFactor(form: FormData) {
 export async function saveWeights(form: FormData) {
   const user = await requireUser(canManage);
   const factors = await db.indicator.findMany({ where: { organizationId: user.org.id } });
-  const updates = factors.map((f) => ({ id: f.id, weight: readWeight(form.get(`w_${f.id}`), maxWeight(user.org.mode, f.kind)) }));
+  const updates = factors.map((f) => ({ id: f.id, weight: readWeight(form.get(`w_${f.id}`), maxWeight(f)) }));
   await db.$transaction(
     async (tx) => {
       for (const u of updates) await tx.indicator.update({ where: { id: u.id }, data: { weight: u.weight } });
@@ -90,4 +91,41 @@ export async function resetFactors() {
   await db.$transaction((tx) => seedFactors(tx, user.org.id, user.org.mode), { timeout: 60_000 });
   revalidatePath("/", "layout");
   done("The default factors are back.");
+}
+
+async function pendingSuggestion(orgId: string, form: FormData) {
+  const s = await db.aiSuggestion.findFirst({ where: { id: String(form.get("id") ?? ""), organizationId: orgId, status: "PENDING" } });
+  if (!s) fail("Suggestion not found.");
+  return s!;
+}
+
+/** Adds a factor the company's AI suggested, with the weight HR gave it; open periods take it too. */
+export async function acceptSuggestion(form: FormData) {
+  const user = await requireUser(canManage);
+  const orgId = user.org.id;
+  const s = await pendingSuggestion(orgId, form);
+  const weight = readWeight(form.get("weight"), MAX_WEIGHT_OWN);
+  const same = await db.indicator.findFirst({ where: { organizationId: orgId, kind: s.kind, name: { equals: s.name, mode: "insensitive" } } });
+  if (same) fail("{name} is already a factor.", { name: s.name });
+  await db.$transaction(
+    async (tx) => {
+      const last = await tx.indicator.findFirst({ where: { organizationId: orgId, kind: s.kind }, orderBy: { position: "desc" } });
+      await tx.indicator.create({
+        data: { organizationId: orgId, kind: s.kind, name: s.name, description: s.description, weight, fromAi: true, position: (last?.position ?? -1) + 1 },
+      });
+      await tx.aiSuggestion.update({ where: { id: s.id }, data: { status: "ACCEPTED", decidedAt: new Date() } });
+      await syncPeriodFactors(tx, orgId);
+    },
+    { timeout: 60_000 },
+  );
+  revalidatePath("/", "layout");
+  done("Factor {name} added.", { name: s.name });
+}
+
+export async function rejectSuggestion(form: FormData) {
+  const user = await requireUser(canManage);
+  const s = await pendingSuggestion(user.org.id, form);
+  await db.aiSuggestion.update({ where: { id: s.id }, data: { status: "REJECTED", decidedAt: new Date() } });
+  revalidatePath("/factors");
+  done("Suggestion {name} rejected.", { name: s.name });
 }

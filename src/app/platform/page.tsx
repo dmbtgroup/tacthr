@@ -3,7 +3,7 @@ import { requirePlatformAdmin } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import type { T } from "@/lib/i18n";
 import type { Frequency } from "@prisma/client";
-import { frequencyName, modeName, num } from "@/lib/format";
+import { frequencyName, modeName, modeNames, num, type Mode } from "@/lib/format";
 import { Flash } from "@/components/Flash";
 import { Modal } from "@/components/Modal";
 import { EditIcon } from "@/components/EditIcon";
@@ -19,7 +19,7 @@ import { headers } from "next/headers";
 import { formatDate } from "@/lib/dates";
 import { ModeField } from "@/components/ModeField";
 
-type Company = { id: string; name: string; slug: string; mode: "OWN" | "STANDARD"; frequency: Frequency; allowedStaff: number; languages: string[]; active: boolean; isDemo: boolean };
+type Company = { id: string; name: string; slug: string; mode: Mode; frequency: Frequency; allowedStaff: number; languages: string[]; active: boolean; isDemo: boolean };
 
 function CompanyFields({ t, c }: { t: T; c?: Company }) {
   return (
@@ -49,11 +49,12 @@ function CompanyFields({ t, c }: { t: T; c?: Company }) {
         <div>
           <label className="label">{t("Evaluation mode")}</label>
           {c ? (
-            <ModeField value={c.mode} names={{ OWN: modeName(t, "OWN"), STANDARD: modeName(t, "STANDARD") }} />
+            <ModeField value={c.mode} names={modeNames(t)} />
           ) : (
             <select className="input" name="mode" defaultValue="STANDARD">
               <option value="STANDARD">{modeName(t, "STANDARD")}</option>
               <option value="OWN">{modeName(t, "OWN")}</option>
+              <option value="AI">{modeName(t, "AI")}</option>
             </select>
           )}
         </div>

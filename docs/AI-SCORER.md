@@ -23,9 +23,21 @@ gave stay.
 | `list_people` | The people to score in a period: personnel ID and name only, and whether the AI has scored them |
 | `list_factors` | The factors that count in a period, with their weights |
 | `submit_scores` | Scores for one person: every factor, 1 to 5, each with a reason; sending again replaces them |
+| `list_company_factors` | The evaluation mode, the company's factors, and its suggestions waiting for HR or turned down |
+| `suggest_factors` | New factors with a group, weight (1 to 10) and reason; each waits for HR |
 
 It sees nothing else: no personal details, other scorers' scores, results, reports or salaries; no closed
 periods and no other company.
+
+## Factors suggested by the AI
+The evaluation mode (**Settings → Evaluation mode**) is Standard, Custom or **AI-built**:
+- **Standard / Custom**: the AI can suggest factors to add to the company's.
+- **AI-built**: the company starts with no factors and the AI suggests the whole set. It can be chosen once
+  the company's AI is connected.
+
+Suggestions appear at the top of **Factors**, and HR is notified. HR accepts each with a weight from 0 to 10, or
+rejects it. An accepted factor is added in open periods too, so completed score sheets open again for it; HR
+can reweight or delete it later. Closed periods keep their factors.
 
 ## HR's switches
 HR can stop the AI for the whole company or for departments (**Settings → AI scorer**), or for one person

@@ -14,6 +14,8 @@ enum EvalMode {
   OWN
   /// Mode B: the 12 standard efficiency factors and the 4 standard effectiveness factors, titles locked.
   STANDARD
+  /// The company's AI builds the whole set of factors; HR approves each one.
+  AI
 }
 
 /// How often staff are evaluated; each period is a stretch of the Persian year.
@@ -76,6 +78,7 @@ model Organization {
   aiScoring       Boolean      @default(true)
   createdAt       DateTime     @default(now())
   aiScorer        AiScorer?
+  aiSuggestions   AiSuggestion[]
   users           User[]
   departments     Department[]
   employees       Employee[]
@@ -185,6 +188,8 @@ model Indicator {
   /// Standard factors (mode B): the title can't be changed or removed.
   locked         Boolean       @default(false)
   position       Int           @default(0)
+  /// Added from a suggestion of the company's AI.
+  fromAi         Boolean       @default(false)
 }
 
 /// One evaluation period, a stretch of the Persian year at the company's frequency.
@@ -350,6 +355,30 @@ model PriceSettings {
 
 /// A company's AI, added by the system administrator. It connects with its code: as a key, or through the
 /// sign-in page of an AI connector, which then holds a token.
+enum SuggestionStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+/// A factor the company's AI suggests; HR accepts or rejects it.
+model AiSuggestion {
+  id             String           @id @default(cuid())
+  organizationId String
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  kind           IndicatorKind
+  name           String
+  description    String?
+  weight         Int
+  /// Why the AI suggests it.
+  reason         String
+  status         SuggestionStatus @default(PENDING)
+  createdAt      DateTime         @default(now())
+  decidedAt      DateTime?
+
+  @@index([organizationId, status])
+}
+
 model AiScorer {
   id             String       @id @default(cuid())
   organizationId String       @unique

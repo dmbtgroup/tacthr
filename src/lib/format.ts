@@ -81,6 +81,17 @@ export function frequencyName(t: T, f: Freq): string {
   return { YEARLY: t("Once a year"), HALF: t("Every 6 months"), QUARTER: t("Every 3 months"), MONTH: t("Every month") }[f];
 }
 
-export function modeName(t: T, m: "OWN" | "STANDARD"): string {
-  return m === "OWN" ? t("Custom") : t("Standard");
+export type Mode = "STANDARD" | "OWN" | "AI";
+
+/** The evaluation mode a form sent; standard when it sent nothing known. */
+export function readMode(v: FormDataEntryValue | null): Mode {
+  return v === "OWN" || v === "AI" ? v : "STANDARD";
+}
+
+export function modeName(t: T, m: Mode): string {
+  return { STANDARD: t("Standard"), OWN: t("Custom"), AI: t("AI-built") }[m];
+}
+
+export function modeNames(t: T): Record<Mode, string> {
+  return { STANDARD: modeName(t, "STANDARD"), OWN: modeName(t, "OWN"), AI: modeName(t, "AI") };
 }

@@ -9,17 +9,19 @@ type Tx = Prisma.TransactionClient;
 
 /**
  * Gives a company the default factors: the 12 efficiency and 4 effectiveness factors, locked in mode B
- * (standard) and editable in mode A (own). Open periods take them too.
+ * (standard) and editable in mode A (own). In AI mode there are none until HR accepts the AI's
+ * suggestions. Open periods take them too.
  */
 export async function seedFactors(tx: Tx, organizationId: string, mode: EvalMode) {
   await tx.indicator.deleteMany({ where: { organizationId } });
   const locked = mode === "STANDARD";
-  await tx.indicator.createMany({
-    data: [
-      ...CURRENT_FACTORS.map((f, i) => ({ organizationId, kind: "EFFICIENCY" as const, ...f, locked, position: i })),
-      ...STANDARD_EFFECTIVENESS.map((f, i) => ({ organizationId, kind: "EFFECTIVENESS" as const, ...f, locked, position: i })),
-    ],
-  });
+  if (mode !== "AI")
+    await tx.indicator.createMany({
+      data: [
+        ...CURRENT_FACTORS.map((f, i) => ({ organizationId, kind: "EFFICIENCY" as const, ...f, locked, position: i })),
+        ...STANDARD_EFFECTIVENESS.map((f, i) => ({ organizationId, kind: "EFFECTIVENESS" as const, ...f, locked, position: i })),
+      ],
+    });
   await syncPeriodFactors(tx, organizationId);
 }
 

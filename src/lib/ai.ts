@@ -4,6 +4,7 @@ import type { Prisma } from "@prisma/client";
 import { db } from "./db";
 import { MAX_SCORE, MIN_SCORE } from "./calc";
 import { recompute } from "./evaluations";
+import { msg } from "./i18n/message";
 
 type Tx = Prisma.TransactionClient;
 
@@ -149,4 +150,80 @@ export async function removeAiScores(tx: Tx, orgId: string) {
   if (!sheets.length) return;
   await tx.scoreSheet.deleteMany({ where: { id: { in: sheets.map((s) => s.id) } } });
   for (const id of new Set(sheets.map((s) => s.evaluationId))) await recompute(tx, id);
+}
+
+const group = (k: "EFFICIENCY" | "EFFECTIVENESS") => (k === "EFFICIENCY" ? "efficiency" : "effectiveness");
+
+/** Most suggestions waiting for HR at once. */
+export const MAX_PENDING_SUGGESTIONS = 40;
+export const MAX_SUGGESTED_WEIGHT = 10;
+
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** The company's evaluation mode, its factors, and the AI's suggestions waiting for HR or turned down. */
+export async function aiCompanyFactors(a: AiAccess) {
+  const org = await db.organization.findUniqueOrThrow({ where: { id: a.orgId }, select: { mode: true } });
+  const [factors, suggestions] = await Promise.all([
+    db.indicator.findMany({ where: { organizationId: a.orgId }, orderBy: [{ kind: "asc" }, { position: "asc" }] }),
+    db.aiSuggestion.findMany({ where: { organizationId: a.orgId, status: { in: ["PENDING", "REJECTED"] } }, orderBy: { createdAt: "asc" } }),
+  ]);
+  const s = (st: string) =>
+    suggestions.filter((x) => x.status === st).map((x) => ({ group: group(x.kind), name: x.name, description: x.description, weight: x.weight }));
+  return {
+    mode: org.mode === "AI" ? "ai" : org.mode === "OWN" ? "custom" : "standard",
+    factors: factors.map((f) => ({ group: group(f.kind), name: f.name, description: f.description, weight: f.weight, standard: f.locked, from_ai: f.fromAi })),
+    waiting_for_hr: s("PENDING"),
+    turned_down: s("REJECTED"),
+  };
+}
+
+export type AiSuggestionInput = { group: string; name: string; description?: string; weight: number; reason: string };
+
+/** Factors the AI suggests to the company; each waits for HR to accept or reject it. */
+export async function aiSuggest(a: AiAccess, list: AiSuggestionInput[]) {
+  if (!Array.isArray(list) || !list.length) throw new AiError("factors must be a non-empty list.");
+  const [factors, existing] = await Promise.all([
+    db.indicator.findMany({ where: { organizationId: a.orgId }, select: { kind: true, name: true } }),
+    db.aiSuggestion.findMany({ where: { organizationId: a.orgId, status: { in: ["PENDING", "REJECTED"] } }, select: { kind: true, name: true, status: true } }),
+  ]);
+  const pending = existing.filter((x) => x.status === "PENDING").length;
+  if (pending + list.length > MAX_PENDING_SUGGESTIONS)
+    throw new AiError(`At most ${MAX_PENDING_SUGGESTIONS} suggestions can wait for HR; ${pending} are waiting.`);
+  const rows: { kind: "EFFICIENCY" | "EFFECTIVENESS"; name: string; description: string | null; weight: number; reason: string }[] = [];
+  for (const x of list) {
+    const kind = x?.group === "efficiency" ? "EFFICIENCY" : x?.group === "effectiveness" ? "EFFECTIVENESS" : null;
+    if (!kind) throw new AiError('group is "efficiency" or "effectiveness".');
+    const name = typeof x.name === "string" ? x.name.trim() : "";
+    if (!name || name.length > 120) throw new AiError("Every factor needs a name of up to 120 characters.");
+    if (!Number.isInteger(x.weight) || x.weight < 1 || x.weight > MAX_SUGGESTED_WEIGHT) throw new AiError(`Weights are whole numbers from 1 to ${MAX_SUGGESTED_WEIGHT}.`);
+    if (typeof x.reason !== "string" || !x.reason.trim()) throw new AiError("Every suggestion needs a reason.");
+    const clash = [...factors, ...existing, ...rows].find((f) => f.kind === kind && sameName(f.name, name));
+    if (clash) {
+      const why = "status" in clash ? (clash.status === "PENDING" ? "is already waiting for HR" : "was turned down by HR") : "is already a factor";
+      throw new AiError(`"${name}" ${why}.`);
+    }
+    const description = typeof x.description === "string" && x.description.trim() ? x.description.trim().slice(0, 500) : null;
+    rows.push({ kind, name, description, weight: x.weight, reason: x.reason.trim().slice(0, 1000) });
+  }
+  const first = await db.$transaction(async (tx) => {
+    let id = "";
+    for (const r of rows) {
+      const s = await tx.aiSuggestion.create({ data: { organizationId: a.orgId, ...r } });
+      id ||= s.id;
+    }
+    const managers = await tx.user.findMany({ where: { organizationId: a.orgId, role: { in: ["HR", "CEO"] }, active: true }, select: { id: true } });
+    await tx.notification.createMany({
+      data: managers.map((u) => ({
+        organizationId: a.orgId,
+        userId: u.id,
+        key: `ai-suggest:${id}`,
+        message: msg("The AI suggested {count} new factors.", { count: rows.length }),
+        link: "/factors",
+      })),
+      skipDuplicates: true,
+    });
+    return id;
+  });
+  await aiLog(a.aiId, "suggest_factors", `${rows.length} ${first}`);
+  return { sent: rows.length, waiting_for_hr: pending + rows.length };
 }

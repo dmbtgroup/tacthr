@@ -5,7 +5,7 @@ import { canManage, requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import { msg } from "@/lib/i18n/message";
 import { validShare } from "@/lib/calc";
-import { frequencyName, modeName, parseNum } from "@/lib/format";
+import { frequencyName, modeNames, parseNum, readMode } from "@/lib/format";
 import { Flash } from "@/components/Flash";
 import { SplitField } from "@/components/SplitField";
 import { Help } from "@/components/Help";
@@ -36,7 +36,10 @@ async function saveSettings(form: FormData) {
     if (file.size > LOGO_MAX) redirect(`/settings?error=${encodeURIComponent(msg("The logo must be 300 KB or smaller."))}`);
     logo = `data:${file.type};base64,${Buffer.from(await file.arrayBuffer()).toString("base64")}`;
   }
-  const mode: EvalMode = form.get("mode") === "OWN" ? "OWN" : "STANDARD";
+  const mode: EvalMode = readMode(form.get("mode"));
+  // The AI can only build the factors once the company has one.
+  if (mode === "AI" && user.org.mode !== "AI" && !(await db.aiScorer.findUnique({ where: { organizationId: user.org.id } })))
+    redirect(`/settings?error=${encodeURIComponent(msg("Connect the company's AI before choosing this mode."))}`);
   await db.$transaction(async (tx) => {
     await tx.organization.update({
       where: { id: user.org.id },
@@ -155,7 +158,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </div>
           <div>
             <label className="label">{t("Evaluation mode")}</label>
-            <ModeField value={org.mode} names={{ OWN: modeName(t, "OWN"), STANDARD: modeName(t, "STANDARD") }} />
+            <ModeField value={org.mode} names={modeNames(t)} aiReady={!!ai} />
           </div>
           <div>
             <label className="label">{t("Evaluation frequency")}</label>

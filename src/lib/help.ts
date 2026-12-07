@@ -50,6 +50,14 @@ export const HELP = {
     title: "Factors",
     text: "What people are scored on: the 12 standard efficiency factors and the 4 effectiveness factors. Their titles are fixed; give each a weight, or 0 to leave it out. The total of the weights is shown under each list.",
   },
+  factorsAi: {
+    title: "Factors",
+    text: "What people are scored on, built by the company's AI. Its suggestions appear at the top; accept one with a weight from 0 to 10, or reject it. Accepted factors can be reweighted or deleted.",
+  },
+  aiSuggestions: {
+    title: "Suggested by the AI",
+    text: "Factors the company's AI suggests adding, with its reason. Accepting one adds it with the weight you enter, in open periods too, so completed score sheets open again for it.",
+  },
   efficiencyFactors: { title: "Efficiency factors", text: "How the person works: discipline, time, cooperation and the like." },
   effectivenessFactors: { title: "Effectiveness factors", text: "What the person achieves, taken from the job descriptions." },
   evaluations: {

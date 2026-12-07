@@ -2,14 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/components/I18nProvider";
-
-type Mode = "OWN" | "STANDARD";
+import type { Mode } from "@/lib/format";
 
 /**
  * The evaluation mode in Settings. Saving a different mode first asks for confirmation, since the
  * company's factors are replaced with the new mode's factors.
  */
-export function ModeField({ value, names }: { value: Mode; names: Record<Mode, string> }) {
+export function ModeField({ value, names, aiReady = true }: { value: Mode; names: Record<Mode, string>; aiReady?: boolean }) {
   const t = useT();
   const [mode, setMode] = useState<Mode>(value);
   const select = useRef<HTMLSelectElement>(null);
@@ -43,6 +42,7 @@ export function ModeField({ value, names }: { value: Mode; names: Record<Mode, s
       <select ref={select} className="input" name="mode" value={mode} onChange={(e) => setMode(e.target.value as Mode)}>
         <option value="STANDARD">{names.STANDARD}</option>
         <option value="OWN">{names.OWN}</option>
+        <option value="AI" disabled={!aiReady && value !== "AI"}>{names.AI}</option>
       </select>
       <dialog
         ref={dialog}
@@ -65,7 +65,9 @@ export function ModeField({ value, names }: { value: Mode; names: Record<Mode, s
             </button>
           </div>
           <p className="text-sm text-slate-600">
-            {t("The factors and weights will be replaced with the factors of {mode}, in open periods too. Factors you added or changed will be removed with their scores. Closed periods keep theirs.", { mode: names[mode] })}
+            {mode === "AI"
+              ? t("The factors and weights will be removed, in open periods too, with their scores. The company's AI will suggest the new factors, and each one is used once you accept it. Closed periods keep theirs.")
+              : t("The factors and weights will be replaced with the factors of {mode}, in open periods too. Factors you added or changed will be removed with their scores. Closed periods keep theirs.", { mode: names[mode] })}
           </p>
           <button type="button" className="btn-danger" onClick={go}>{t("Change and save")}</button>
         </div>

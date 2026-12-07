@@ -9,6 +9,7 @@ import { getSession, requirePlatformAdmin, startSession } from "@/lib/auth";
 import { createCompany, seedFactors } from "@/lib/orgs";
 import { loadDemoData, reloadDemoData } from "@/lib/demo";
 import { msg } from "@/lib/i18n/message";
+import { readMode } from "@/lib/format";
 import { SLUG_PATTERN } from "@/lib/session";
 import { latinDigits } from "@/lib/dates";
 import { aiLog, newSecret, sha256 } from "@/lib/ai";
@@ -22,7 +23,7 @@ const done = (key: string, vars?: Record<string, string | number>) => redirect(`
 function readCompany(form: FormData) {
   const name = String(form.get("name") ?? "").trim();
   const slug = String(form.get("slug") ?? "").trim().toLowerCase();
-  const mode: EvalMode = form.get("mode") === "OWN" ? "OWN" : "STANDARD";
+  const mode: EvalMode = readMode(form.get("mode"));
   const f = String(form.get("frequency"));
   const frequency: Frequency = f === "YEARLY" || f === "QUARTER" || f === "MONTH" ? f : "HALF";
   const allowedStaff = Number(latinDigits(String(form.get("allowedStaff") ?? "")));

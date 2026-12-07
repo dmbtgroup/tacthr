@@ -894,4 +894,22 @@ export const FA: Record<string, string> = {
   "Preparing the PDF…": "در حال آماده‌سازی PDF…",
   "Support for customers:": "پشتیبانی مشتریان:",
   "Call us": "با ما تماس بگیرید",
+  "AI-built": "هوش مصنوعی",
+  "Accept": "پذیرش",
+  "Reject": "رد",
+  "Why": "دلیل",
+  "Connect the company's AI before choosing this mode.": "پیش از انتخاب این روش، هوش مصنوعی شرکت باید متصل شود.",
+  "Factor {name} added.": "شاخص {name} افزوده شد.",
+  "{name} is already a factor.": "{name} از قبل یک شاخص است.",
+  "Suggestion not found.": "پیشنهاد پیدا نشد.",
+  "Suggestion {name} rejected.": "پیشنهاد {name} رد شد.",
+  "Suggested by the AI": "پیشنهادهای هوش مصنوعی",
+  "The AI suggested {count} new factors.": "هوش مصنوعی {count} شاخص جدید پیشنهاد داد.",
+  "No factors yet. Accept the AI's suggestions to add them.": "هنوز شاخصی نیست. با پذیرش پیشنهادهای هوش مصنوعی شاخص‌ها افزوده می‌شوند.",
+  "The factors and weights will be removed, in open periods too, with their scores. The company's AI will suggest the new factors, and each one is used once you accept it. Closed periods keep theirs.":
+    "شاخص‌ها و وزن‌ها، در دوره‌های باز هم، همراه با امتیازهایشان حذف می‌شوند. هوش مصنوعی شرکت شاخص‌های جدید را پیشنهاد می‌دهد و هر کدام پس از پذیرش شما به کار می‌رود. دوره‌های بسته‌شده شاخص‌های خود را نگه می‌دارند.",
+  "What people are scored on, built by the company's AI. Its suggestions appear at the top; accept one with a weight from 0 to 10, or reject it. Accepted factors can be reweighted or deleted.":
+    "شاخص‌های ارزیابی که هوش مصنوعی شرکت می‌سازد. پیشنهادهای آن بالای صفحه می‌آید؛ هر کدام را با وزنی از ۰ تا ۱۰ بپذیرید یا رد کنید. وزن شاخص‌های پذیرفته‌شده را می‌توان تغییر داد یا آن‌ها را حذف کرد.",
+  "Factors the company's AI suggests adding, with its reason. Accepting one adds it with the weight you enter, in open periods too, so completed score sheets open again for it.":
+    "شاخص‌هایی که هوش مصنوعی شرکت همراه با دلیل پیشنهاد می‌دهد. با پذیرش، شاخص با وزنی که وارد می‌کنید، در دوره‌های باز هم، افزوده می‌شود و فرم‌های امتیازدهی تکمیل‌شده برای آن دوباره باز می‌شوند.",
 };

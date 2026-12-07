@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { aiFactors, aiFromBearer, AiError, aiLog, aiPeople, aiPeriods, aiSubmit, type AiAccess } from "@/lib/ai";
+import { aiCompanyFactors, aiFactors, aiFromBearer, AiError, aiLog, aiPeople, aiPeriods, aiSubmit, aiSuggest, MAX_SUGGESTED_WEIGHT, type AiAccess } from "@/lib/ai";
 import { bearer, CORS, json, preflight, unauthorized } from "@/lib/ai-http";
 
 /**
  * RASAD's MCP server for the company's AI: the AI lists the open periods, the people to score (name and
- * personnel ID) and the factors, and sends its scores. Plain JSON over HTTP, one request at a time.
+ * personnel ID) and the factors, and sends its scores. It can also suggest new factors, which wait for HR. Plain JSON over HTTP, one request at a time.
  */
 
 const PARSE_ERROR = "Parse error";
@@ -58,6 +58,38 @@ const TOOLS = [
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
   },
+  {
+    name: "list_company_factors",
+    description:
+      'The company\'s evaluation mode and its current factors, with your suggestions waiting for HR and those HR turned down. In "ai" mode you build the whole set of factors; in "standard" and "custom" mode you can suggest factors to add.',
+    inputSchema: { type: "object", properties: {} },
+    annotations: { readOnlyHint: true },
+  },
+  {
+    name: "suggest_factors",
+    description: `Suggests new factors for the company. Each waits for HR to accept or reject it; accepted factors are scored from then on, in open periods too. Don't repeat a current factor, one waiting for HR or one HR turned down.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        factors: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              group: { type: "string", enum: ["efficiency", "effectiveness"] },
+              name: { type: "string", description: "A short title." },
+              description: { type: "string", description: "What is scored, in a sentence or two." },
+              weight: { type: "integer", minimum: 1, maximum: MAX_SUGGESTED_WEIGHT, description: "How much it counts in its group." },
+              reason: { type: "string", description: "Why the company should score this, for HR." },
+            },
+            required: ["group", "name", "weight", "reason"],
+          },
+        },
+      },
+      required: ["factors"],
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+  },
 ];
 
 type Rpc = { jsonrpc: "2.0"; id?: string | number | null; method: string; params?: Record<string, unknown> };
@@ -74,6 +106,10 @@ async function callTool(a: AiAccess, name: string, args: Record<string, unknown>
       return { factors: await aiFactors(a, str(args.period_id)) };
     case "submit_scores":
       return aiSubmit(a, str(args.period_id), str(args.personnel_id), args.scores as never);
+    case "list_company_factors":
+      return aiCompanyFactors(a);
+    case "suggest_factors":
+      return aiSuggest(a, args.factors as never);
     default:
       throw new AiError(`Unknown tool: ${name}`);
   }
@@ -89,7 +125,8 @@ async function handle(a: AiAccess, m: Rpc) {
         protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0],
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: "RASAD", version: "1.0.0" },
-        instructions: "Score the company's staff: list_periods, then list_people and list_factors for a period, then submit_scores for each person.",
+        instructions:
+          "Score the company's staff: list_periods, then list_people and list_factors for a period, then submit_scores for each person. To shape what people are scored on, read list_company_factors and send suggest_factors; HR accepts or rejects each suggestion.",
       });
     }
     case "ping":
@@ -100,7 +137,7 @@ async function handle(a: AiAccess, m: Rpc) {
       const name = str(m.params?.name);
       try {
         const data = await callTool(a, name, (m.params?.arguments as Record<string, unknown>) ?? {});
-        if (name !== "submit_scores") await aiLog(a.aiId, name);
+        if (name !== "submit_scores" && name !== "suggest_factors") await aiLog(a.aiId, name);
         return ok({ content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data });
       } catch (e) {
         if (e instanceof AiError) return ok({ content: [{ type: "text", text: e.message }], isError: true });
