@@ -9,13 +9,18 @@ performance evaluation instruction.
 
 ## 1. Purpose
 Evaluate staff on two dimensions, **efficiency** (کارایی) and **effectiveness** (اثربخشی). At the start of
-evaluation the organization chooses one of two modes, according to how mature its processes are:
+evaluation the organization chooses a mode, according to how mature its processes are. In the software
+the modes are called **Custom** (mode A), **Standard** (mode B) and **AI-built** (mode C):
 
-- **Mode A: the organization's own factors.** It enters its own efficiency and effectiveness factors.
-- **Mode B: the program's standard factors.** It uses the factors built into the software; no written
-  job descriptions are needed.
+- **Mode A (Custom): the organization's own factors.** It enters its own efficiency and effectiveness factors.
+- **Mode B (Standard): the program's standard factors.** It uses the factors built into the software; no
+  written job descriptions are needed.
+- **Mode C (AI-built): factors from the company's AI.** Added after v1.1 (section 8): the company's own AI
+  suggests the factors and HR accepts or rejects each one.
 
-## 2. Mode A: the organization's own factors
+HR or the CEO chooses the mode in Settings, and the system administrator when creating the company.
+
+## 2. Mode A (Custom): the organization's own factors
 For organizations with their own factors and written job descriptions.
 
 **Efficiency factors**
@@ -27,7 +32,7 @@ For organizations with their own factors and written job descriptions.
 1. The user enters the factors, usually taken from the job descriptions: how many, and each title.
 2. Each gets a weight from **1 to 10** (or **0**); the total of the weights is shown under the list.
 
-## 3. Mode B: the program's standard factors
+## 3. Mode B (Standard): the program's standard factors
 For organizations without written job descriptions or predefined efficiency factors.
 
 ### 3.1 The 12 fixed efficiency factors
@@ -150,19 +155,21 @@ earns: the score ÷ 5.
 - **Scorers:** each person has up to three scorers: the supervisor (always), set in the person's
   record, and up to two more, set by HR or the CEO for all active staff or for a department. Each scores separately; the person's result is the average of
   the scores given by the deadline, and the supervisor's score alone is enough. There is no approval
-  step: HR is notified each time a scorer completes a person's scoring.
+  step: HR is notified each time a scorer completes a person's scoring. A company that has connected its
+  own AI has it as a **fourth scorer** (section 8.3).
 - **Under 50 %:** a total under 50 % is recorded as **poor performance**. Twice in a row, the system
   raises an alert to review continued employment, for the HR committee, the supervisor or unit manager
   and the CEO.
 
-## 6. The two modes side by side
-| | Mode A (organization's own) | Mode B (program standard) |
-|---|---|---|
-| Efficiency factors | Number and titles entered by the user | The 12 fixed factors (titles locked) |
-| Effectiveness factors | Number and titles from the job descriptions | The 4 standard factors |
-| Factor weights | 1–10 by the user; 0 allowed; total shown | Weights on the fixed factors (default total 60); 0 allowed; total shown |
-| Efficiency / effectiveness split | 50 / 50 or the user's own | 50 / 50 or the user's own (e.g. 75 / 25 without job descriptions) |
-| Result | Efficiency and effectiveness as points out of their total weight (with %); total = efficiency % × efficiency share + effectiveness % × effectiveness share | The same |
+## 6. The modes side by side
+| | Mode A (Custom) | Mode B (Standard) | Mode C (AI-built) |
+|---|---|---|---|
+| Efficiency factors | Number and titles entered by the user | The 12 fixed factors (titles locked) | Suggested by the company's AI, accepted by HR |
+| Effectiveness factors | Number and titles from the job descriptions | The 4 standard factors | Suggested by the company's AI, accepted by HR |
+| Factors suggested by the AI | Can be added, once HR accepts them | Can be added beside the fixed factors, once HR accepts them | The whole set |
+| Factor weights | 1–10 by the user; 0 allowed; total shown | Weights on the fixed factors (default total 60); 0 allowed; total shown | 0–10, given by HR on accepting; total shown |
+| Efficiency / effectiveness split | 50 / 50 or the user's own | 50 / 50 or the user's own (e.g. 75 / 25 without job descriptions) | 50 / 50 or the user's own |
+| Result | Efficiency and effectiveness as points out of their total weight (with %); total = efficiency % × efficiency share + effectiveness % × effectiveness share | The same | The same |
 
 ## 7. Process flow
 **Mode A**
@@ -184,23 +191,45 @@ earns: the score ÷ 5.
 6. Output: efficiency and effectiveness scores as points out of the total weight (with the percentage),
    and the total performance score (section 4.3).
 
-<!-- status: kept in the repository, left out of the PDF until the procedures are final -->
+**Mode C**
+1. The company starts with no factors.
+2. The company's AI suggests efficiency and effectiveness factors, each with a weight and a reason.
+3. HR accepts each suggestion with a weight from 0 to 10, or rejects it; the efficiency / effectiveness
+   split is set in Settings.
+4. Score the eligible people 1 to 5, as in the other modes.
+5. Output: as in the other modes (section 4.3).
+
+## 8. Additions after v1.1
+### 8.1 Mode C: AI-built factors
+The company's own AI, once connected by the system administrator, suggests the whole set of factors:
+each with its group (efficiency or effectiveness), title, description, a weight from 1 to 10 and the
+reason. Nothing is used until HR accepts it. Mode C can be chosen only once the company's AI is
+connected. Changing to it removes the current factors, in open periods too, with their scores; closed
+periods keep theirs.
+
+### 8.2 Factors suggested by the AI in modes A and B
+In modes A and B the company's AI can suggest factors to add. HR sees them at the top of the Factors
+page with the AI's reason, and is notified when new ones arrive. HR accepts each with a weight from 0 to
+10, or rejects it. An accepted factor is marked **AI** and can be reweighted or deleted later; in mode B it
+sits beside the 12 + 4 fixed factors, whose titles stay locked. The AI can't suggest a factor that
+exists, is waiting, or was rejected.
+
+### 8.3 The company's AI as a fourth scorer
+A company's own AI can score every person as a **fourth scorer**, beside the supervisor and the two other
+scorers. It knows each person only by name and personnel ID, scores every factor 1 to 5 with a reason,
+and counts equally in the average (section 4.3, point 5). Nobody waits for it: a person's result doesn't
+need its score. HR can switch it off for the whole company, a department or a person; its scores for them
+in open periods are then removed. Whoever sees the second and third scorers sees the AI's scores and
+reasons too. The setup is described in the AI scorer guide.
+
+### 8.4 Changes to the factors and reopening periods
+- Every change to the factors (weights, new, deleted or accepted factors, another mode) reaches the open
+  periods, and their results are recalculated. A completed score sheet that misses a newly weighted
+  factor goes back to its scorer. Closed periods keep their own copy.
+- HR or the CEO can reopen a closed period within **one month** of closing it; after that only the system
+  administrator can.
+
+<!-- status: kept in the repository, left out of the PDF -->
 ## Differences from the app today (internal)
-What the app does now (performance part; salary and bonus are outside this spec), against v1.1:
-
-| Topic | v1.1 | The app today |
-|---|---|---|
-| Modes | A (own factors) or B (standard) | "Shared factors, out of 100" (close to B) and "Shared and department factors, out of 650" (WI1202, not in v1.1) |
-| Own factors (mode A) | Any number of efficiency and effectiveness factors, entered by the organization | Factors can be added and edited, but effectiveness factors exist only per department in the out-of-650 method |
-| Standard factor titles | Locked | Editable, and factors can be deleted |
-| Weights | 1–10 (A) or 1–9 (B); **0 switches a factor off**; total shown; scores counted out of the total weight | 1–9 (or 1–20 in the out-of-650 method); 0 not allowed; totals must be exactly 60 (or 65 + 65) |
-| Effectiveness in B | 4 standard factors, weighted | Only a 0–25 band score (to be removed) |
-| Efficiency / effectiveness split | Default 50 / 50; any custom split | 75 / 25 or 50 / 50; default 75 / 25 |
-| Score scale | **1 to 5**, each option with its description on the form | 0 to 5, no descriptions |
-| Scores | Points out of the total weight (with %), total as the weighted mix (section 4.3) | Efficiency out of 75 (or its share), effectiveness out of 25, total out of 100 (or out of 650) |
-| Eligibility, 20-day deadline, two periods under 50 % | As in section 5 | Already done |
-| Scorers and approval | Up to 3 scorers per person, averaged; no approval, HR notified | One scorer (the supervisor), then unit manager and board approval |
-
-Also to settle then: scores already given on 0–5 (including the demo history): keep them as they are, or
-convert them to the 1–5 scale?
+The app follows v1.1 for the performance part, with the additions in section 8.
 <!-- /status -->

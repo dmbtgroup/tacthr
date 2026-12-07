@@ -151,6 +151,9 @@ def write(lang, pid, name, lanes, nodes, flows, doc=""):
                 lx, ly2 = pts[0][0] + 6, acy - 18
             elif pts[1][1] < pts[0][1]:  # up from the top corner
                 lx, ly2 = acx + 6, ay - 20
+            elif len(pts) == 3 and sum(1 for f in flows if f[0] == a and box[f[1]][1] > ay) > 1:
+                # Several branches down from the same corner: each label above its own turn.
+                lx, ly2 = acx + 6, pts[1][1] - 18
             else:  # down from the bottom corner
                 lx, ly2 = acx + 6, ay + ah + 4
             lab = f'<bpmndi:BPMNLabel><dc:Bounds x="{round(lx)}" y="{round(ly2)}" width="110" height="14" /></bpmndi:BPMNLabel>'
@@ -178,13 +181,16 @@ process(
     [
         ("s", "start", "New client company", "pa", 0, 0),
         ("t1", "user", "Create the company: name, short name, evaluation mode and frequency, languages, first HR user", "pa", 1, 0),
-        ("s1", "service", "Create the company with the default factors and the HR sign-in", "sys", 2, 0),
+        ("s1", "service", "Create the company with the default factors (none in the AI-built mode) and the HR sign-in", "sys", 2, 0),
         ("t2", "manual", "Send HR their email and temporary password", "pa", 3, 0),
         ("t3", "user", "Sign in, change the password, check the efficiency / effectiveness split and languages", "hr", 4, 0),
-        ("e", "end", "Company ready", "hr", 5, 0),
+        ("g1", "xor", "The company's own AI?", "pa", 5, 0),
+        ("t4", "user", "Add the AI; give the company the MCP address and code (shown once)", "pa", 6, 0),
+        ("t5", "manual", "Add RASAD to the company's AI with the address and code", "hr", 7, 0),
+        ("e", "end", "Company ready", "hr", 8, 0),
     ],
-    [("s", "t1", ""), ("t1", "s1", ""), ("s1", "t2", ""), ("t2", "t3", ""), ("t3", "e", "")],
-    "The system administrator creates each client company; its first user has the HR role.",
+    [("s", "t1", ""), ("t1", "s1", ""), ("s1", "t2", ""), ("t2", "t3", ""), ("t3", "g1", ""), ("g1", "t4", "Yes"), ("g1", "e", "No"), ("t4", "t5", ""), ("t5", "e", "")],
+    "The system administrator creates each client company; its first user has the HR role. One AI per company, which the administrator can give a new code or disconnect.",
 )
 
 # 2. Staff and users -------------------------------------------------------------------------------
@@ -222,51 +228,59 @@ process(
 # 3. Evaluation factors (spec v1.1, modes A and B) -------------------------------------------------
 process(
     "p3_factor_setup", "3. Setting up the evaluation factors (spec v1.1)",
-    [("hr", "HR / CEO"), ("sys", "System")],
+    [("hr", "HR / CEO"), ("ai", "The company's AI"), ("sys", "System")],
     [
         ("s", "start", "Before the first period (reviewed every year)", "hr", 0, 0),
         ("g1", "xor", "Which mode?", "hr", 1, 0),
-        ("a1", "user", "Mode A: enter the efficiency factors (titles)", "hr", 2, 0),
+        ("a1", "user", "Custom: enter the efficiency factors (titles)", "hr", 2, 0),
         ("a2", "user", "Weight each efficiency factor 1-10 (0 switches it off)", "hr", 3, 0),
         ("a3", "user", "Enter the effectiveness factors from the job descriptions", "hr", 4, 0),
         ("a4", "user", "Weight each effectiveness factor 1-10 (or 0)", "hr", 5, 0),
-        ("b1", "service", "Mode B: load the 12 standard efficiency factors (titles locked, default total 60)", "sys", 2, 0),
+        ("b1", "service", "Standard: load the 12 standard efficiency factors (titles locked, default total 60)", "sys", 2, 0),
         ("b2", "user", "Adjust the 12 weights 1-9 (0 leaves a factor out)", "hr", 3, 1),
         ("b3", "user", "Weight the 4 standard factors: results, key expectations, impact, quality", "hr", 4, 1),
-        ("s1", "service", "Show each group's total weight and the split (set in Settings); check every group", "sys", 6, 0),
-        ("e", "end", "Factors ready for the next period", "sys", 7, 0),
+        ("c1", "service", "AI-built: start with no factors", "sys", 2, 1),
+        ("g2", "xor", "Suggestions from the company's AI?", "hr", 6, 0),
+        ("x1", "service", "Suggest factors: group, title, weight 1-10 and reason; notify HR", "ai", 7, 0),
+        ("x2", "user", "Accept each with a weight 0-10, or reject it", "hr", 8, 1),
+        ("x3", "service", "Add the accepted factors (marked AI), in open periods too", "sys", 9, 1),
+        ("s1", "service", "Show each group's total weight and the split (set in Settings); check every group", "sys", 10, 0),
+        ("e", "end", "Factors ready for the next period", "sys", 11, 0),
     ],
-    [("s", "g1", ""), ("g1", "a1", "A: own factors"), ("g1", "b1", "B: standard"), ("a1", "a2", ""), ("a2", "a3", ""), ("a3", "a4", ""), ("a4", "s1", ""),
-     ("b1", "b2", ""), ("b2", "b3", ""), ("b3", "s1", ""),
+    [("s", "g1", ""), ("g1", "a1", "Custom"), ("g1", "b1", "Standard"), ("g1", "c1", "AI-built"), ("a1", "a2", ""), ("a2", "a3", ""), ("a3", "a4", ""), ("a4", "g2", ""),
+     ("b1", "b2", ""), ("b2", "b3", ""), ("b3", "g2", ""), ("c1", "x1", ""),
+     ("g2", "x1", "Yes"), ("g2", "s1", "No"), ("x1", "x2", ""), ("x2", "x3", ""), ("x3", "s1", ""),
      ("s1", "e", "")],
-    "Spec v1.1 sections 2-4. A period keeps a copy of the factors, so later changes never alter it.",
+    "Spec v1.1 sections 2-4, with the AI-built mode and the AI's suggestions added after it. Open periods follow every change; a closed period keeps its copy.",
 )
 
 # 4. The periodic evaluation ----------------------------------------------------------------------
 process(
     "p4_half_year_evaluation", "4. Periodic performance evaluation",
-    [("hr", "HR"), ("sc", "Scorers (the supervisor and up to 2 more)"), ("sys", "System")],
+    [("hr", "HR"), ("sc", "Scorers (the supervisor, up to 2 more and the company's AI)"), ("sys", "System")],
     [
         ("s", "timer", "20 days before the period ends (10 for monthly)", "sys", 0, 0),
         ("sN", "service", "Notify HR: time to open the period", "sys", 1, 0),
         ("t1", "user", "Open the period", "hr", 2, 0),
         ("s1", "service", "Copy the factors; add eligible staff with their scorers; deadline = end + 20 days", "sys", 3, 0),
-        ("t2", "user", "Each scorer, separately: score the person 1-5 per factor (and effectiveness)", "sc", 4, 0),
+        ("t2", "user", "Each scorer, separately (the company's AI too, if connected): score the person 1-5 per factor", "sc", 4, 0),
         ("g1", "xor", "Every score in?", "sc", 5, 0),
         ("t3", "user", "Complete the scoring", "sc", 6, 0),
         ("s2", "service", "Notify HR: the person's scoring is complete by this scorer", "sys", 7, 0),
         ("g2", "xor", "All scorers done, or deadline passed?", "sys", 8, 0),
         ("s5", "service", "Notify each scorer who hasn't completed, and HR", "sys", 9, 1),
         ("g3", "xor", "Supervisor's score in?", "sys", 10, 0),
-        ("s3", "service", "Average the scores given; calculate the results; check under 50 % (process 5)", "sys", 11, 0),
+        ("s3", "service", "Average the scores given (the AI counts like any scorer; nobody waits for it); calculate; check under 50 % (process 5)", "sys", 11, 0),
         ("s4", "service", "Notify the supervisor and HR: the supervisor's score is missing", "sys", 11, 1),
         ("t6", "user", "Close the period", "hr", 12, 0),
-        ("e", "end", "Results final", "hr", 13, 0),
+        ("g4", "xor", "Reopen?", "hr", 13, 0),
+        ("t7", "user", "Reopen: HR / CEO within one month of closing; later only the system administrator", "hr", 14, 1),
+        ("e", "end", "Results final", "hr", 14, 0),
     ],
     [("s", "sN", ""), ("sN", "t1", ""), ("t1", "s1", ""), ("s1", "t2", ""), ("t2", "g1", ""), ("g1", "t2", "No: keep scoring"), ("g1", "t3", "Yes"), ("t3", "s2", ""),
      ("s2", "g2", ""), ("g2", "s5", "No: others keep scoring"), ("s5", "t2", ""), ("g2", "g3", "Yes"), ("g3", "s4", "No: HR chases the supervisor"), ("s4", "t2", ""), ("g3", "s3", "Yes"),
-     ("s3", "t6", ""), ("t6", "e", "")],
-    "HR-WI-01 section 5 and spec v1.1, with up to three scorers per person and no approval step. Nobody scores themselves.",
+     ("s3", "t6", ""), ("t6", "g4", ""), ("g4", "e", "No"), ("g4", "t7", "Yes"), ("t7", "t2", "")],
+    "HR-WI-01 section 5 and spec v1.1, with up to three scorers per person, the company's AI as a fourth, and no approval step. Nobody scores themselves.",
 )
 
 # 5. Two periods in a row under 50 % ---------------------------------------------------------------------

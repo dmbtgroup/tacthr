@@ -120,6 +120,7 @@ td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
 .opt.on{background:#1488f2;border-color:#1488f2;color:#fff}.opt.on span{color:#dbeafe}
 .stat b{display:block;font-size:22px;color:#1e293b}
 .w{width:70px;text-align:center;justify-content:center}
+.ai{display:inline-block;margin-inline-start:6px;border-radius:4px;background:#ede9fe;color:#6d28d9;font-size:10px;font-weight:700;padding:1px 5px;vertical-align:1px}
 `;
 
 const DIGITS = "۰۱۲۳۴۵۶۷۸۹";
@@ -163,6 +164,17 @@ function make(lang) {
   const EFC = fa
     ? [["تحقق نتیجه", "میزان دستیابی به اهداف و خروجی‌های مورد انتظار", 12], ["تحقق انتظارات کلیدی", "برآورده‌سازی انتظارات کلیدی تعریف‌شده برای نقش", 10], ["تأثیرگذاری", "اثرگذاری بر فرآیندها، تیم یا اهداف کلان", 10], ["کیفیت نتیجه", "دقت، استاندارد و کیفیت خروجی‌ها", 8]]
     : [["Achieving results", "Reaching the expected goals and outputs", 12], ["Meeting key expectations", "Meeting the key expectations of the role", 10], ["Impact", "Effect on processes, the team or broader goals", 10], ["Quality of results", "Accuracy, standard and quality of what is delivered", 8]];
+  // Made-up factors and suggestions from a company's AI.
+  const AIF = fa
+    ? [[["پیگیری مشتری", "پاسخ به مشتری در کمتر از یک روز", 6], ["وقت‌شناسی", "حضور به‌موقع و رعایت زمان جلسات", 5], ["کار تیمی", "همکاری با همکاران در پروژه‌های مشترک", 7]],
+       [["تحقق اهداف", "دستیابی به اهداف تعیین‌شده دوره", 10], ["کیفیت کار", "دقت و کیفیت خروجی‌ها", 8]]]
+    : [[["Customer follow-up", "Answering customers within a day", 6], ["Punctuality", "On time, and keeping to meeting times", 5], ["Teamwork", "Working with colleagues on shared projects", 7]],
+       [["Targets met", "Reaching the period's set targets", 10], ["Quality of work", "Accuracy and quality of what is delivered", 8]]];
+  const SUG = fa
+    ? [["اشتراک دانش", "کارایی", "انتقال تجربه به همکاران", "کارها به چند متخصص وابسته است؛ اشتراک دانش این ریسک را کم می‌کند.", 4],
+       ["توجه به هزینه", "اثربخشی", "صرفه‌جویی در مواد و زمان", "هزینه مواد امسال افزایش یافته است.", 3]]
+    : [["Knowledge sharing", "Efficiency", "Passing experience on to colleagues", "Work depends on a few experts; sharing what they know lowers the risk.", 4],
+       ["Cost awareness", "Effectiveness", "Saving materials and time", "Material costs rose this year.", 3]];
   const SCALE = fa
     ? [["۱", "محقق نشده"], ["۲", "ضعیف"], ["۳", "قابل قبول"], ["۴", "خوب"], ["۵", "خیلی خوب"]]
     : [["1", "Not achieved"], ["2", "Weak"], ["3", "Acceptable"], ["4", "Good"], ["5", "Excellent"]];
@@ -173,7 +185,7 @@ function make(lang) {
     "1-company": shell("platform", `<h1>${L("Companies", "شرکت‌ها")}</h1><div class="sub">&nbsp;</div><div class="card" style="height:300px"></div>` +
       modal(L("New company", "شرکت جدید"), `
         <div class="grid g2">${field(L("Company name", "نام شرکت"), L("Sample Company", "شرکت نمونه"), { req: true })}${field(L("Sign-in address", "نشانی ورود"), "sample", { req: true })}
-        ${field(L("Evaluation mode", "حالت ارزیابی"), L("B: standard factors", "ب: شاخص‌های استاندارد"), { req: true, sel: true })}${field(L("Evaluation frequency", "دفعات ارزیابی"), L("Every 6 months", "هر ۶ ماه"), { req: true, sel: true })}
+        ${field(L("Evaluation mode", "حالت ارزیابی"), L("Standard", "استاندارد"), { req: true, sel: true })}${field(L("Evaluation frequency", "دفعات ارزیابی"), L("Every 6 months", "هر ۶ ماه"), { req: true, sel: true })}
         ${field(L("Allowed active staff", "تعداد نیروی انسانی مجاز"), d(50), { req: true })}
         <div><label>${L("Languages", "زبان‌ها")} ${R}</label><div class="row" style="gap:18px">${check("فارسی", true)}${check("English", true)}</div></div></div>
         <div class="sec">${L("First user (HR)", "نخستین کاربر (منابع انسانی)")}</div>
@@ -182,8 +194,14 @@ function make(lang) {
     "2-settings": shell("settings", `<h1>${L("Settings", "تنظیمات")}</h1><div class="sub">&nbsp;</div>
       <div class="card" style="max-width:760px"><h2>${L("Efficiency / effectiveness split", "تعیین نسبت کارایی به اثربخشی")}</h2>
       <div><label>${L("Efficiency / effectiveness split", "نسبت کارایی / اثربخشی")} ${R}</label><div class="row"><div class="in w">${d(50)}</div>/<div class="in w">${d(50)}</div></div></div></div>
+      <div class="card" style="max-width:760px"><h2>${L("Reports", "گزارش‌ها")}</h2>
+      <div class="grid g2">${field(L("Company logo", "لوگوی شرکت"), L("logo.png", "logo.png"))}${field(L("HR manager who signs reports", "مدیر منابع انسانی امضاکننده گزارش‌ها"), user, { sel: true })}</div></div>
+      <div class="card" style="max-width:760px"><h2>${L("AI scorer", "امتیازدهنده هوش مصنوعی")}</h2>
+      ${check(L("Company AI scores the company's staff", "Company AI به پرسنل شرکت امتیاز می‌دهد"), true)}
+      <div style="margin-top:10px"><label>${L("Departments scored by the AI", "واحدهایی که هوش مصنوعی امتیاز می‌دهد")}</label><div class="row" style="gap:18px">${check(L("Admin", "اداری"), true)}${check(L("Production", "تولید"), true)}${check(L("Sales", "فروش"), false)}</div></div></div>
       <div class="card" style="max-width:760px"><h2>${L("Company", "شرکت")}</h2>
       <div class="grid g2">${field(L("Company name", "نام شرکت"), L("Sample Company", "شرکت نمونه"), { locked: true })}
+      ${field(L("Evaluation mode", "حالت ارزیابی"), L("Standard", "استاندارد"), { req: true, sel: true })}
       ${field(L("Evaluation frequency", "دفعات ارزیابی"), L("Every 6 months", "هر ۶ ماه"), { locked: true })}
       <div><label>${L("Languages", "زبان‌ها")} ${R}</label><div class="row" style="gap:18px">${check("فارسی", true)}${check("English", true)}</div></div></div></div>
       <div class="row end" style="max-width:760px"><span class="btn p">${L("Save", "ذخیره")}</span></div>`),
@@ -196,7 +214,8 @@ function make(lang) {
       <div class="grid g4">${field(L("Personnel no.", "شماره پرسنلی"), d("1003"), { req: true })}${field(L("Job title", "سمت"), people[2][2], { req: true })}${field(L("Department", "واحد"), people[2][3], { req: true, sel: true })}${field(L("Start date", "تاریخ شروع به کار"), fa ? "۱۴۰۱/۰۲/۱۵" : "2022-05-05", { req: true })}
       ${field(L("Education level", "مدرک تحصیلی"), L("Bachelor's", "کارشناسی"), { sel: true })}${field(L("Prior experience (years)", "سابقه کار مرتبط قبلی (سال)"), d(4))}${field(L("Field of study", "رشته تحصیلی"), L("Industrial engineering", "مهندسی صنایع"))}<div><label>&nbsp;</label><div class="row" style="gap:24px">${check(L("Full-time", "تمام‌وقت") + " " + R, true)}${check(L("Active", "فعال"), true)}</div></div></div>
       <div class="sec">${L("Scorers", "امتیازدهندگان")}</div>
-      <div class="grid g3">${field(L("Supervisor", "سرپرست"), P(1), { req: true, sel: true })}${field(L("Second scorer", "امتیازدهنده دوم"), P(4), { locked: true })}${field(L("Third scorer", "امتیازدهنده سوم"), L("None", "ندارد"), { locked: true, ph: true })}</div>`,
+      <div class="grid g3">${field(L("Supervisor", "سرپرست"), P(1), { req: true, sel: true })}${field(L("Second scorer", "امتیازدهنده دوم"), P(4), { locked: true })}${field(L("Third scorer", "امتیازدهنده سوم"), L("None", "ندارد"), { locked: true, ph: true })}</div>
+      <div style="margin-top:10px">${check(L("Scored by Company AI", "امتیازدهی: Company AI"), true)}</div>`,
       L("Save", "ذخیره"))),
     "3-scorer-all": shell("staff", staffList(people) + modal(L("Scorer for everyone", "امتیازدهنده برای همه"), `
       <div class="grid" style="max-width:420px">${field(L("Scorer", "امتیازدهنده"), P(4), { req: true, sel: true })}</div>
@@ -219,13 +238,13 @@ function make(lang) {
     "4-account": shell("home", `<h1>${L("My account", "حساب من")}</h1><div class="sub">&nbsp;</div><div class="card" style="max-width:520px">
       <div class="grid">${field(L("Current password", "رمز عبور فعلی"), "••••••••", { req: true })}${field(L("New password", "رمز عبور جدید"), "••••••••••", { req: true })}</div>
       <div class="row end" style="margin-top:16px"><span class="btn p">${L("Change password", "تغییر رمز عبور")}</span></div></div>`),
-    "5-factors-a": shell("factors", `<div class="row between"><div><h1>${L("Factors", "شاخص‌ها")}</h1><div class="sub">${L("Mode A: the organization's own factors", "حالت الف: شاخص‌های اختصاصی سازمان")}</div></div><span class="btn p">${L("Save", "ذخیره")}</span></div>
+    "5-factors-a": shell("factors", `<div class="row between"><div><h1>${L("Factors", "شاخص‌ها")}</h1><div class="sub">${L("Custom", "سفارشی")}</div></div><span class="btn p">${L("Save", "ذخیره")}</span></div>
       ${[[L("Efficiency factors", "شاخص‌های کارایی"), EFF.slice(0, 4)], [L("Effectiveness factors", "شاخص‌های اثربخشی"), EFC]].map(([t, rows]) => `<div class="card"><div class="row between"><h2>${t}</h2><span class="btn">+ ${L("Add a factor", "افزودن شاخص")}</span></div>
       <table><tr><th>${L("Factor", "شاخص")} ${R}</th><th>${L("Description", "شرح")}</th><th style="width:90px">${L("Weight", "وزن")} ${R}</th><th style="width:30px"></th></tr>
       ${rows.map(([n, ds, w]) => `<tr><td><div class="in">${n}</div></td><td><div class="in">${ds}</div></td><td><div class="in w">${d(w)}</div></td><td>${bin}</td></tr>`).join("")}
       <tr><td><b>${L("Total", "جمع")}</b></td><td></td><td style="text-align:center"><b>${d(rows.reduce((a, r) => a + r[2], 0))}</b></td><td></td></tr></table></div>`).join("")}
       <div class="card"><label>${L("Efficiency / effectiveness split", "نسبت کارایی / اثربخشی")}</label><div class="row"><div class="in w locked">${d(50)}</div>/<div class="in w locked">${d(50)}</div></div></div>`),
-    "5-factors-b": shell("factors", `<div class="row between"><div><h1>${L("Factors", "شاخص‌ها")}</h1><div class="sub">${L("Mode B: the standard factors", "حالت ب: شاخص‌های استاندارد")}</div></div><div class="row"><span class="btn">${L("Restore defaults", "بازگرداندن پیش‌فرض‌ها")}</span><span class="btn p">${L("Save", "ذخیره")}</span></div></div>
+    "5-factors-b": shell("factors", `<div class="row between"><div><h1>${L("Factors", "شاخص‌ها")}</h1><div class="sub">${L("Standard", "استاندارد")}</div></div><div class="row"><span class="btn">${L("Restore defaults", "بازگرداندن پیش‌فرض‌ها")}</span><span class="btn p">${L("Save", "ذخیره")}</span></div></div>
       <div class="grid g2" style="align-items:start"><div class="card"><h2>${L("The 12 efficiency factors", "۱۲ شاخص کارایی")}</h2><table><tr><th>${L("Factor", "شاخص")}</th><th style="width:80px">${L("Weight", "وزن")} ${R}</th></tr>
       ${EFF.map(([n, , w]) => `<tr><td><span class="row" style="gap:6px">${lock}${n}</span></td><td><div class="in w">${d(w)}</div></td></tr>`).join("")}
       <tr><td><b>${L("Total", "جمع")}</b></td><td style="text-align:center"><b>${d(60)}</b></td></tr></table></div>
@@ -233,6 +252,16 @@ function make(lang) {
       ${EFC.map(([n, , w]) => `<tr><td><span class="row" style="gap:6px">${lock}${n}</span></td><td><div class="in w">${d(w)}</div></td></tr>`).join("")}
       <tr><td><b>${L("Total", "جمع")}</b></td><td style="text-align:center"><b>${d(40)}</b></td></tr></table></div>
       <div class="card"><label>${L("Efficiency / effectiveness split", "نسبت کارایی / اثربخشی")}</label><div class="row"><div class="in w locked">${d(50)}</div>/<div class="in w locked">${d(50)}</div></div></div></div></div>`),
+    "5-factors-ai": shell("factors", `<div class="row between"><div><h1>${L("Factors", "شاخص‌ها")}</h1><div class="sub">${L("AI-built", "هوش مصنوعی")}</div></div></div>
+      <div class="grid g2" style="align-items:start">${[[L("Efficiency factors", "شاخص‌های کارایی"), AIF[0]], [L("Effectiveness factors", "شاخص‌های اثربخشی"), AIF[1]]].map(([t, rows]) => `<div class="card"><h2>${t}</h2>
+      <table><tr><th>${L("Factor", "شاخص")}</th><th style="width:70px;text-align:center">${L("Weight", "وزن")}</th><th style="width:60px"></th></tr>
+      ${rows.map(([n, ds, w]) => `<tr><td><b>${n}</b><span class="ai">AI</span><div class="muted" style="font-size:11px">${ds}</div></td><td style="text-align:center">${d(w)}</td><td><span class="row" style="gap:8px">${pencil}${bin}</span></td></tr>`).join("")}
+      <tr><td><b>${L("Total", "جمع")}</b></td><td style="text-align:center"><b>${d(rows.reduce((a, r) => a + r[2], 0))}</b></td><td></td></tr></table></div>`).join("")}</div>`),
+    "5-suggestions": shell("factors", `<div class="row between"><div><h1>${L("Factors", "شاخص‌ها")}</h1><div class="sub">${L("Standard", "استاندارد")}</div></div><div class="row"><span class="btn">${L("Restore defaults", "بازگرداندن پیش‌فرض‌ها")}</span><span class="btn p">${L("Save", "ذخیره")}</span></div></div>
+      <div class="card" style="border-color:#ddd6fe"><h2>${L("Suggested by the AI", "پیشنهادهای هوش مصنوعی")}</h2>
+      <table><tr><th>${L("Factor", "شاخص")}</th><th>${L("Why", "دلیل")}</th><th style="width:110px;text-align:center">${L("Weight (0–10)", "وزن (۰ تا ۱۰)")}</th><th style="width:120px"></th></tr>
+      ${SUG.map(([n, g, ds, why, w]) => `<tr><td><b>${n}</b><div class="muted" style="font-size:11px">${g} · ${ds}</div></td><td class="muted">${why}</td><td><div class="in w" style="margin:auto">${d(w)}</div></td><td><span class="row" style="gap:8px;justify-content:flex-end"><span class="btn p">${L("Accept", "پذیرش")}</span>${bin}</span></td></tr>`).join("")}</table></div>
+      <div class="card" style="height:160px"></div>`),
     "6-open": shell("evaluations", `<div class="row between"><h1>${L("Evaluations", "ارزیابی‌ها")}</h1><span class="btn p">${L("Open a period", "باز کردن دوره ارزیابی")}</span></div><div class="card" style="height:260px;margin-top:14px"></div>` +
       modal(L("Open a period", "باز کردن دوره ارزیابی"), `<div class="grid" style="max-width:360px">${field(L("Period", "دوره ارزیابی"), half, { req: true, sel: true })}</div>`, L("Open", "باز کردن"))),
     "6-scoring": shell("evaluations", `<div class="row between"><div><div class="muted">${half}</div><h1>${P(2)}</h1><div class="sub">${people[2][2]} · ${people[2][3]} · ${L("Supervisor", "سرپرست")}: ${P(1)}</div></div>

@@ -55,7 +55,8 @@ person costs.
 ## 5. Every plan includes
 - Any number of sign-ins: HR, the CEO, scorers, managers and staff.
 - Up to three scorers per person, with the average calculated automatically.
-- Both evaluation modes: the organization's own factors, or the standard factors.
+- Three evaluation modes: Standard, Custom (the organization's own factors) and AI-built.
+- The company's own AI, connected by the system administrator, as a fourth scorer and to suggest factors.
 - Notifications to HR and reminders to scorers.
 - Reports, trends and rankings by person, department and period.
 - Persian and English, with Jalali dates in Persian.

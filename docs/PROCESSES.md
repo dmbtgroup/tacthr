@@ -20,10 +20,10 @@ collected, in English and Persian, in [`procedures-specification-en.pdf`](proced
 
 | # | Process | Who | File |
 |---|---|---|---|
-| 1 | Setting up a client company | System administrator, HR | `p1_company_setup.bpmn` |
+| 1 | Setting up a client company | System administrator, HR, the company's AI | `p1_company_setup.bpmn` |
 | 2 | Staff and user accounts | HR / CEO, staff | `p2_staff_and_users.bpmn` |
-| 3 | Setting up the evaluation factors | HR / CEO | `p3_factor_setup.bpmn` |
-| 4 | Periodic performance evaluation | HR, scorers (the supervisor and up to two more) | `p4_half_year_evaluation.bpmn` |
+| 3 | Setting up the evaluation factors | HR / CEO, the company's AI | `p3_factor_setup.bpmn` |
+| 4 | Periodic performance evaluation | HR, scorers (the supervisor, up to two more and the company's AI) | `p4_half_year_evaluation.bpmn` |
 | 5 | Poor performance follow-up | HR, supervisor, unit manager, CEO | `p5_poor_performance.bpmn` |
 | 6 | Yearly salary and bonus | CEO / board, HR | `p6_salary_and_bonus.bpmn` | <!-- salary -->
 
@@ -35,9 +35,14 @@ The fields entered at each step are listed in [Data entry, page by page](DATA-EN
 1. The system administrator creates the company: name, short name, evaluation mode, evaluation
    frequency, languages and
    the first user, who gets the HR role.
-2. The system creates the company with the instruction's default factors and the HR sign-in.
+2. The system creates the company with the instruction's default factors (none in the AI-built mode) and
+   the HR sign-in.
 3. The administrator sends HR their email and temporary password.
 4. HR signs in, chooses their own password and checks the efficiency / effectiveness split and languages.
+5. If the company wants its own AI to score and suggest factors, the administrator adds the AI to the
+   company and gives the company its MCP address and code, shown once. The company adds RASAD to its AI
+   with them (see the AI scorer guide). The administrator can issue a new code or disconnect the AI at any
+   time.
 
 ## 2. Staff and user accounts
 ![Process 2](bpmn/p2_staff_and_users.png)
@@ -61,16 +66,23 @@ The fields entered at each step are listed in [Data entry, page by page](DATA-EN
 ## 3. Setting up the evaluation factors
 ![Process 3](bpmn/p3_factor_setup.png)
 
-Following specification v1.1:
-- **Mode A (the organization's own factors):** HR enters the efficiency factors and the effectiveness
-  factors (from the job descriptions), weighting each from 1 to 10, or 0 to switch it off.
-- **Mode B (standard):** the system loads the 12 standard efficiency factors with locked titles; HR
-  adjusts their weights (1 to 9, or 0). Effectiveness uses either the 4 standard factors (achieving
-  results, key expectations, impact, quality of results), weighted.
-- In both modes the system shows the total of each group's weights, and the efficiency / effectiveness
+Following specification v1.1, with the AI-built mode added after it. HR or the CEO chooses the mode in
+Settings; changing it asks for confirmation first.
+- **Custom (mode A, the organization's own factors):** HR enters the efficiency factors and the
+  effectiveness factors (from the job descriptions), weighting each from 1 to 10, or 0 to switch it off.
+- **Standard (mode B):** the system loads the 12 standard efficiency factors with locked titles; HR
+  adjusts their weights (1 to 9, or 0). Effectiveness uses the 4 standard factors (achieving results, key
+  expectations, impact, quality of results), weighted.
+- **AI-built (mode C):** the company starts with no factors; the company's AI suggests the whole set.
+- **Suggestions from the company's AI, in every mode:** the AI suggests factors, each with a group, a
+  weight and its reason, and HR is notified. HR accepts each with a weight from 0 to 10, or rejects it. The
+  system adds accepted factors, marked AI. In the Standard mode they sit beside the locked factors.
+- In every mode the system shows the total of each group's weights, and the efficiency / effectiveness
   split. The split is set in Settings (default 50 / 50, e.g. 75 / 25) and is only shown here.
 
-The factors are reviewed every year. Open periods follow every change to the factors, and their results are recalculated; a closed period keeps its own copy. A completed score sheet that misses a newly weighted factor goes back to its scorer.
+The factors are reviewed every year. Open periods follow every change to the factors, including a new
+mode and accepted suggestions, and their results are recalculated; a closed period keeps its own copy. A
+completed score sheet that misses a newly weighted factor goes back to its scorer.
 
 ## 4. Periodic performance evaluation
 ![Process 4](bpmn/p4_half_year_evaluation.png)
@@ -83,17 +95,23 @@ The factors are reviewed every year. Open periods follow every change to the fac
 3. Each of the person's scorers (from their profile: the supervisor and up to two more) scores them
    separately, from 1 to 5 on every factor (and effectiveness), and completes the scoring once every
    score is in.
+   If the company has connected its AI, the AI scores everyone it is allowed to as a **fourth scorer**:
+   every factor 1 to 5 with a reason, knowing each person only by name and personnel ID. HR can switch it
+   off for the company, a department or a person; its scores for them in open periods are then removed.
 4. Each time a scorer completes a person's scoring, the system notifies HR: "*person*'s scoring has been
    completed by *scorer*". No approval is needed.
 5. The system notifies each scorer who hasn't completed when the period opens and again in the last 5
    days before the deadline; in those days HR is told how many scorings are still missing, and follows
    them up. When all the person's scorers are done, or the deadline has passed, the system averages the scores
-   that were given: each factor's score is the average of the scorers who scored it. If one or two of
+   that were given: each factor's score is the average of the scorers who scored it, the AI counting
+   like any other scorer. Nobody waits for the AI. If one or two of
    the other scorers didn't score, the supervisor's score alone is enough. Without the supervisor's
    score, the system notifies the supervisor and HR, and HR follows it up.
 6. The system then calculates the results and checks for two periods in a row under 50 % (process 5).
 7. When everyone's result is in, HR closes the period. The results feed the
    reports and the ranking.
+8. HR or the CEO can reopen a closed period within one month of closing it, e.g. to correct a score;
+   after that only the system administrator can reopen it.
 
 Nobody scores themselves. Only the average is the person's result; each scorer's own scores stay on
 record for HR.

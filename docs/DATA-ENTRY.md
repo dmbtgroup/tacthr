@@ -32,7 +32,7 @@ window with a short explanation and a × to close it. The help texts are listed 
 | Company type | نوع شرکت | ✓ | Customer company / demo company (made-up data) | Only demo companies take demo data and can have it reloaded |
 | Company name | نام شرکت | ✓ | Text | Shown in the menu and in Choose your company |
 | Short name | نام کوتاه | ✓ | Small Latin letters, digits and dashes, up to 40, unique | Identifies the company on the platform |
-| Evaluation mode | حالت ارزیابی | ✓ | A: the organization's own factors / B: standard factors | See specification v1.1 |
+| Evaluation mode | حالت ارزیابی | ✓ | Standard (استاندارد) / Custom (سفارشی) / AI-built (هوش مصنوعی) | See specification v1.1 and its section 8. Changing it on an existing company asks for confirmation and replaces the factors, in open periods too |
 | Evaluation frequency | دفعات ارزیابی | ✓ | Once a year / every 6 months / every 3 months (seasonal) / every month; default every 6 months | Sets the evaluation periods: the year (Farvardin–Esfand), the two halves, the four seasons, or each month |
 | Allowed active staff | تعداد نیروی انسانی مجاز | ✓ | Whole number, 1 or more | The most active staff the company's plan allows (pricing chapter) |
 | Languages | زبان‌ها | ✓ | فارسی, English (at least one) | Both by default |
@@ -46,23 +46,67 @@ window with a short explanation and a × to close it. The help texts are listed 
 - **New company:** Creates a client company and its first HR user. The evaluation mode, evaluation frequency and allowed active staff follow the company's plan.
 - **First user (HR):** This person gets the HR role and receives their email and password; they choose their own password at the first sign-in.
 
+### AI scorer (in Edit company)
+One AI per company. Process 1.
+
+| Field | Persian label | Req. | Format / allowed values | Notes |
+|---|---|---|---|---|
+| Name | نام | ✓ | Text, e.g. Company AI | Shown to HR and on the scoring pages |
+
+**Add AI** shows the **Address (URL)** and the **Code**, once, each with a copy button; give both to the
+company. Once added, the section shows when the AI was last used, with **New code** (the old code and
+every connection made with it stop working) and **Disconnect** (the AI can no longer score this company;
+scores it already gave stay). How the company connects its AI is in the AI scorer guide.
+
+### Company managers (HR) (in Edit company)
+The company's HR users, the first one created at the top.
+
+| Field | Persian label | Req. | Format / allowed values | Notes |
+|---|---|---|---|---|
+| Name | نام | ✓ | Text | |
+| Email | ایمیل | ✓ | Email | Sign-in name |
+| New password | رمز عبور جدید | | 8 characters or more | Empty keeps the current one; a new one is temporary |
+
+### Pricing
+The **Pricing** section of the platform page: one row per staff range, with **New range**, the pencil and
+the red bin. The pricing page and the home page show the changes at once.
+
+| Field | Persian label | Req. | Format / allowed values | Notes |
+|---|---|---|---|---|
+| Staff from | تعداد پرسنل از | ✓ | Whole number, 1 or more | Ranges can't overlap |
+| Staff to | تا | | Whole number, not below *Staff from* | Empty for the last range (*or more*) |
+| Yearly price (toman), per frequency | قیمت سالانه (تومان) | ✓ | Whole number above 0 | Once a year, every 6 months, every 3 months, every month |
+| Yearly price (dollars), per frequency | قیمت سالانه (دلار) | ✓ | Whole number above 0 | The same four frequencies |
+| First-year discount (%) | تخفیف سال اول (٪) | ✓ | Whole number 0-100 | 0 shows no discount |
+
+**Help (ⓘ):**
+- **AI scorer:** The company's AI scores everyone as a fourth scorer, from each person's name and personnel ID only. Add it to get its address and code: the company adds RASAD as a connector in its AI with the address, and enters the code when asked; an AI built by its own developers uses the code as its key. New code stops the old one; Disconnect stops the AI.
+- **Company managers (HR):** The company's HR users, the first one created at the top. Correct a name or sign-in email, or type a new password for someone who forgot theirs and send it to them.
+- **Pricing:** The yearly prices on the pricing page: one row per staff range, with a price in toman and in dollars for each evaluation frequency. Leave “Staff to” empty for the last range. The first-year discount is shown with the prices; 0 shows none.
+
 ## 2. Settings (HR / CEO)
-More sections will be added here later. For now: the **efficiency / effectiveness split**, and the
-company's details.
+The **efficiency / effectiveness split**, the **reports** (logo and signer), the **AI scorer** (when the
+company has one) and the company's details.
 
 ![Settings](screens/en/2-settings.png)
 
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
-| Company name | نام شرکت | | Shown only | Set by the system administrator; not editable here |
 | Efficiency / effectiveness split | نسبت کارایی / اثربخشی | ✓ | Default 50 / 50; any split totalling 100 (e.g. 75 / 25) | 75 / 25 while job descriptions are incomplete |
-| Evaluation mode | حالت ارزیابی | ✓ | A: own factors / B: standard factors | Also set by the system administrator; changing it replaces the factors with that mode's factors, in open periods too; closed periods keep theirs |
+| Company logo | لوگوی شرکت | | PNG, JPEG or WebP, up to 300 KB | At the top of every report PDF; **Remove the logo** takes it away |
+| HR manager who signs reports | مدیر منابع انسانی امضاکننده گزارش‌ها | | One of the company's HR users | Signs the report PDFs |
+| *AI* scores the company's staff | *AI* به پرسنل شرکت امتیاز می‌دهد | | Yes / no (default yes) | Only when the company has an AI. Unticked: the AI scores nobody |
+| Departments scored by the AI | واحدهایی که هوش مصنوعی امتیاز می‌دهد | | A tick per department (default all) | Unticking removes the AI's scores for that department in open periods |
+| Company name | نام شرکت | | Shown only | Set by the system administrator; not editable here |
+| Evaluation mode | حالت ارزیابی | ✓ | Standard / Custom / AI-built | Also set by the system administrator. Saving another mode first asks for confirmation (**Change and save**), then replaces the factors with that mode's factors, in open periods too; closed periods keep theirs. AI-built starts with no factors and can be chosen only once the company's AI is connected |
 | Evaluation frequency | دفعات ارزیابی | | Shown only | Set by the system administrator; to change it, contact the administrator |
 | Languages | زبان‌ها | ✓ | فارسی, English | |
 
 **Help (ⓘ):**
 - **Settings:** The company's settings.
 - **Efficiency / effectiveness split:** How much efficiency and effectiveness count in the total score; together they make 100. Use 75 / 25 while job descriptions are incomplete.
+- **Reports:** The company logo appears at the top of every report PDF, and the HR manager chosen here signs them. PNG, JPEG or WebP, up to 300 KB.
+- **AI scorer:** The company's AI scores everyone as a fourth scorer. Untick the company, a department, or a person (in their staff record) to stop it; its scores for them in open periods are removed.
 - **Company:** The company name and the evaluation frequency are set by the system administrator. Changing the evaluation mode replaces the factors with that mode's factors, in open periods too; closed periods keep theirs.
 
 ## 3. Staff (HR / CEO)
@@ -88,6 +132,7 @@ company's details.
 | Supervisor | سرپرست | ✓ to be scored | From the active staff | The first scorer, always; nobody can be their own supervisor, directly or through others |
 | Second scorer | امتیازدهنده دوم | | Shown only | Set with **Scorer for everyone** (below); scores the person separately |
 | Third scorer | امتیازدهنده سوم | | Shown only | Set with **Scorer for everyone** (below); scores the person separately |
+| Scored by *AI* | امتیازدهی: *AI* | | Yes / no (default yes) | Only when the company has an AI: the fourth scorer. Unticked: its scores for the person in open periods are removed |
 | Start date | تاریخ شروع به کار | ✓ | Date | Decides eligibility (3 months by the end of the evaluation period) |
 | Full-time | تمام‌وقت | ✓ | Yes / no (default yes) | Only full-time staff are evaluated |
 | Education level | مدرک تحصیلی | | Diploma or less / associate / bachelor's / master's / doctorate | |
@@ -192,10 +237,10 @@ updated, not added again; new departments are created; a supervisor can be a row
 - **My account:** Change your password; use 10 characters or more.
 
 ## 5. Factors (HR / CEO)
-Process 3. Fields depend on the evaluation mode.
+Process 3. Fields depend on the evaluation mode, shown under the page title.
 
-### Mode A: the organization's own factors
-![Factors, mode A](screens/en/5-factors-a.png)
+### Custom (mode A): the organization's own factors
+![Factors, Custom](screens/en/5-factors-a.png)
 
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
@@ -210,23 +255,50 @@ Process 3. Fields depend on the evaluation mode.
 - **Efficiency factors:** How the person works: discipline, time, cooperation and the like.
 - **Effectiveness factors:** What the person achieves, taken from the job descriptions.
 
-### Mode B: the standard factors
-![Factors, mode B](screens/en/5-factors-b.png)
+### Standard (mode B): the standard factors
+![Factors, Standard](screens/en/5-factors-b.png)
 
 | Field | Persian label | Req. | Format / allowed values | Notes |
 |---|---|---|---|---|
 | Weight of each of the 12 efficiency factors | وزن | ✓ | Whole number 1-9, or 0 to leave it out | Titles locked; default weights total 60; the total is shown |
 | Weight of each of the 4 effectiveness factors | وزن | ✓ | Whole number, or 0 to leave it out | Achieving results, key expectations, impact, quality of results; the total is shown |
-
-In both modes the efficiency / effectiveness split is shown under the factors but can't be changed here;
-it is set in section 2.
-
-**Restore defaults** puts back the instruction's factors and weights. Open periods take
-them too; closed periods keep their own copy. Every change to the factors also reaches open periods,
-and their totals and results are recalculated.
+| Weight of a factor added from the AI | وزن | ✓ | Whole number 0-10 | Marked **AI**, below the standard factors; the red bin deletes it |
 
 **Help (ⓘ):**
 - **Factors:** What people are scored on: the 12 standard efficiency factors and the 4 effectiveness factors. Their titles are fixed; give each a weight, or 0 to leave it out. The total of the weights is shown under each list.
+
+### AI-built (mode C): factors from the company's AI
+![Factors, AI-built](screens/en/5-factors-ai.png)
+
+The company starts with no factors; they are added by accepting the AI's suggestions (below). There is
+no **Add** and no **Restore defaults**. Each accepted factor, marked **AI**, has the pencil (title, weight
+0-10, description) and the red bin.
+
+**Help (ⓘ):**
+- **Factors:** What people are scored on, built by the company's AI. Its suggestions appear at the top; accept one with a weight from 0 to 10, or reject it. Accepted factors can be reweighted or deleted.
+
+### Suggested by the AI (every mode)
+![Suggested by the AI](screens/en/5-suggestions.png)
+
+Shown at the top of the page when the company's AI has suggestions waiting; HR is notified when new ones
+arrive. Each shows the factor, its group and description, and the AI's reason.
+
+| Field | Persian label | Req. | Format / allowed values | Notes |
+|---|---|---|---|---|
+| Weight | وزن | ✓ to accept | Whole number 0-10 | Starts at the AI's weight |
+| Accept | پذیرش | | Button | Adds the factor, marked **AI**, in open periods too; completed score sheets open again for it |
+| Reject | رد | | Red bin | The AI can't suggest it again |
+
+**Help (ⓘ):**
+- **Suggested by the AI:** Factors the company's AI suggests adding, with its reason. Accepting one adds it with the weight you enter, in open periods too, so completed score sheets open again for it.
+
+### In every mode
+The efficiency / effectiveness split is shown under the factors but can't be changed here; it is set in
+section 2.
+
+**Restore defaults** (Custom and Standard) puts back the instruction's factors and weights. Open periods
+take them too; closed periods keep their own copy. Every change to the factors also reaches open
+periods, and their totals and results are recalculated.
 
 ## 6. Evaluations
 ### Open a period (HR / CEO)
@@ -239,6 +311,10 @@ and their totals and results are recalculated.
 **Help (ⓘ):**
 - **Evaluations:** The evaluation periods. You are notified 20 days before each period ends; open it then to start the scoring.
 - **Open a period:** Choose the period to open. Eligible staff are added with their scorers, and scoring is due 20 days after the period ends.
+
+### Close and reopen a period (HR / CEO)
+**Close period** on the period's page makes its results final. **Reopen** opens a closed period again:
+HR or the CEO can within one month of closing it; after that only the system administrator can.
 
 ### Scoring form (each of the person's scorers, separately). Process 4.
 ![Scoring form](screens/en/6-scoring.png)
@@ -254,7 +330,8 @@ points out of the total weight with the percentage in brackets, e.g. 45 of 60 (7
 (specification, section 4.3). **Save**
 keeps a draft; **Complete** needs every score and notifies HR. No approval follows. The person's
 result is the average of the scorers who completed their scoring by the deadline, factor by factor; the
-supervisor's score alone is enough.
+supervisor's score alone is enough. When the company's AI has scored the person, it is listed among the
+scorers as the fourth, with its score and reason per factor, and counts in the average like the others.
 
 **Help (ⓘ):**
 - **Efficiency:** Score each factor from 1 to 5; each option shows what it means. Points = weight × score ÷ 5, and the total shows points out of the total weight.

@@ -7,13 +7,14 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 ## Actors
 | Actor | Who | Does |
 |---|---|---|
-| System administrator | The provider's administrator | Creates and suspends client companies |
+| System administrator | The provider's administrator | Creates and suspends client companies, connects a company's AI, sets the prices |
 | HR / CEO | The company's HR, or its CEO | Staff, scorers, users, factors and periods |
 | CEO / board | The CEO or the board | The year's salary figures, the CEO score, probation salaries, salary approval | <!-- salary -->
 | Scorer | The person's supervisor (always) and up to two more people, set for everyone or a department | Scores the people they are a scorer for |
 | Manager / supervisor | Anyone with a team | Sees their team's results and reports |
 | Employee | Any staff member with a sign-in | Sees their own results |
 | Any user | Any of the above | Signs in and changes their password |
+| Company's AI | The company's own AI assistant, connected by the system administrator | Scores everyone as a fourth scorer and suggests factors |
 | System | The application itself | Checks, copies, calculates, averages and sends notifications and alerts |
 
 ## Use case diagrams
@@ -25,6 +26,8 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 
 ![Results and reports](usecases/uc_d_results.svg)
 
+![The company's AI and the platform](usecases/uc_e_ai.svg)
+
 ## Company and staff
 
 ### UC-01 · Create a client company
@@ -34,7 +37,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Goal | A new client company can start using the system |
 | Trigger | A new client signs up |
 | Preconditions | The short name isn't used by another company |
-| Main steps | 1. The administrator chooses customer or demo company and enters the name, short name, evaluation mode (A or B), evaluation frequency, allowed active staff, languages and the first user (name, email, password).<br>2. The system creates the company with the instruction's default factors and the first user with the HR role.<br>3. The administrator sends HR their email and temporary password. |
+| Main steps | 1. The administrator chooses customer or demo company and enters the name, short name, evaluation mode (Standard, Custom or AI-built), evaluation frequency, allowed active staff, languages and the first user (name, email, password).<br>2. The system creates the company with the instruction's default factors (none in the AI-built mode) and the first user with the HR role.<br>3. The administrator sends HR their email and temporary password. |
 | Alternatives and exceptions | Short name taken or not valid: the system asks for another. A company can later be suspended: nobody signs in, its data is kept. |
 | Result | The company exists with its factors and an HR user |
 | Process / page | Process 1 (Setting up a client company) · Data entry, section 1 (Companies) |
@@ -131,9 +134,9 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Actor | HR / CEO; System |
 | Goal | Decide what people are scored on, and how much each counts |
 | Trigger | Before the first period, and at the yearly review |
-| Preconditions | The company's evaluation mode is set |
-| Main steps | 1. Mode A: HR enters the efficiency factors and the effectiveness factors (from the job descriptions) and weights each 1-10.<br>2. Mode B: the system loads the 12 standard efficiency factors and the 4 standard effectiveness factors; HR adjusts their weights.<br>3. The efficiency / effectiveness split, set in Settings, is shown; it can't be changed here.<br>4. The system shows each group's total weight and checks every group. |
-| Alternatives and exceptions | A weight of 0 leaves a factor out. A group with no factor weighted: refused. **Restore defaults** puts back the instruction's factors. |
+| Preconditions | The company's evaluation mode is set (Settings, or by the system administrator) |
+| Main steps | 1. Custom (mode A): HR enters the efficiency factors and the effectiveness factors (from the job descriptions) and weights each 1-10.<br>2. Standard (mode B): the system loads the 12 standard efficiency factors and the 4 standard effectiveness factors; HR adjusts their weights.<br>3. AI-built (mode C): the factors come from the company's AI, accepted by HR (UC-25).<br>4. The efficiency / effectiveness split, set in Settings, is shown; it can't be changed here.<br>5. The system shows each group's total weight and checks every group. |
+| Alternatives and exceptions | A weight of 0 leaves a factor out. A group with no factor weighted: refused. **Restore defaults** puts back the instruction's factors (not in the AI-built mode). In any mode the company's AI can suggest more factors (UC-25). Changing the mode in Settings asks for confirmation, then replaces the factors with the new mode's, in open periods too. |
 | Result | Factors ready for the next period; open periods follow the change and their results are recalculated; closed periods keep their own copy |
 | Process / page | Process 3 (Setting up the evaluation factors) · Data entry, section 5 (Factors) |
 
@@ -181,7 +184,7 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Trigger | All the person's scorers are done, or the deadline has passed |
 | Preconditions | The supervisor's scoring is complete |
 | Main steps | 1. For each factor, the system averages the scores of the scorers who completed.<br>2. It calculates each factor's points (weight × score ÷ 5), the efficiency and effectiveness scores as points out of the total weight with the percentage, and the total (specification, section 4.3).<br>3. It checks for poor performance (UC-15). |
-| Alternatives and exceptions | If one or both of the other scorers didn't score, the supervisor's score alone is used. Without the supervisor's score, no result: the supervisor and HR are notified (UC-12). |
+| Alternatives and exceptions | If one or both of the other scorers didn't score, the supervisor's score alone is used. The company's AI counts like any other scorer when it has scored (UC-24); nobody waits for it. Without the supervisor's score, no result: the supervisor and HR are notified (UC-12). |
 | Result | The person's result for the period; each scorer's own scores stay on record for HR |
 | Process / page | Process 4 (Periodic performance evaluation) |
 
@@ -298,3 +301,65 @@ page it belongs to ([Processes](PROCESSES.md), [Data entry](DATA-ENTRY.md)).
 | Result | Salaries and bonuses final, ready to pay |
 | Process / page | Process 6 (Yearly salary and bonus) · Data entry, section 7 (Salaries and bonus) |
 <!-- /salary -->
+
+## The company's AI and the platform
+
+### UC-23 · Connect the company's AI
+| | |
+|---|---|
+| Actor | System administrator; company's AI |
+| Goal | Let the company's own AI score its staff and suggest factors |
+| Trigger | The company asks for it |
+| Preconditions | The company has no AI yet (one per company) |
+| Main steps | 1. On the platform page the administrator opens the company and chooses **Add AI** with a name.<br>2. The system shows the MCP address and a code, once.<br>3. The administrator gives both to the company.<br>4. The company adds RASAD to its AI: as a connector with the address, entering the code on RASAD's sign-in page, or, for an AI built by its developers, sending the code as a Bearer token. |
+| Alternatives and exceptions | The code leaks: **New code** stops the old code and every connection made with it. **Disconnect** stops the AI; scores it already gave stay. |
+| Result | The company's AI can list the open periods, people and factors, score, and suggest factors |
+| Process / page | Process 1 (Setting up a client company) · Data entry, section 1 (Companies: AI scorer) |
+
+### UC-24 · The AI scores a person
+| | |
+|---|---|
+| Actor | Company's AI; System |
+| Goal | Add the AI's view to each person's result as a fourth scorer |
+| Trigger | A period is open |
+| Preconditions | The AI is connected and HR hasn't switched it off for the person |
+| Main steps | 1. The AI lists the open periods, the people to score (name and personnel ID only) and the factors.<br>2. It sends a score from 1 to 5 for every factor of a person, each with a reason.<br>3. The system saves the scores as the fourth scorer's and recalculates the person's result. |
+| Alternatives and exceptions | A missing factor, a score outside 1-5 or a missing reason: refused. Sending again replaces the AI's scores. HR switches the AI off for the company, a department or the person (UC-26): its scores in open periods are removed. |
+| Result | The AI's scores count equally in the person's average; whoever sees the second and third scorers sees them, with the reasons |
+| Process / page | Process 4 (Periodic performance evaluation) · Data entry, section 6 (Evaluations) |
+
+### UC-25 · Review the factors the AI suggests
+| | |
+|---|---|
+| Actor | Company's AI; HR / CEO; System |
+| Goal | Let the AI propose what people are scored on, with HR deciding |
+| Trigger | The AI sends suggestions; HR is notified |
+| Preconditions | The AI is connected |
+| Main steps | 1. The AI reads the evaluation mode and the company's factors, and suggests new ones: group, title, description, weight 1-10 and reason.<br>2. HR sees them at the top of the Factors page.<br>3. HR accepts each with a weight from 0 to 10, or rejects it.<br>4. The system adds accepted factors, marked AI, in open periods too, and recalculates their results. |
+| Alternatives and exceptions | A factor that exists, is waiting or was rejected can't be suggested again. At most 40 wait at once. In the AI-built mode the AI suggests the whole set. Accepted factors can be reweighted or deleted later. |
+| Result | The company's factors include the ones HR accepted |
+| Process / page | Process 3 (Setting up the evaluation factors) · Data entry, section 5 (Factors: suggested by the AI) |
+
+### UC-26 · Switch the AI scorer off or on
+| | |
+|---|---|
+| Actor | HR / CEO; System |
+| Goal | Decide whom the company's AI scores |
+| Trigger | HR doesn't want the AI to score someone, a department or anyone |
+| Preconditions | The company has an AI |
+| Main steps | 1. HR unticks the company or departments in **Settings → AI scorer**, or **Scored by** in a person's record.<br>2. The system removes the AI's scores for them in open periods and recalculates their results. |
+| Alternatives and exceptions | Ticking again lets the AI score them from then on. |
+| Result | The AI scores only the people HR allows |
+| Process / page | Process 4 (Periodic performance evaluation) · Data entry, sections 2 (Settings) and 3 (Staff) |
+
+### UC-27 · Set the prices
+| | |
+|---|---|
+| Actor | System administrator |
+| Goal | Keep the public price list up to date |
+| Trigger | The prices change |
+| Preconditions | Signed in as system administrator |
+| Main steps | 1. On the platform page, in **Pricing**, the administrator edits the staff ranges and, for each evaluation frequency, the yearly price in toman and in dollars.<br>2. The administrator sets the first-year discount (0 shows none).<br>3. The system shows the new prices on the pricing page and the home page at once. |
+| Alternatives and exceptions | The last range has no upper limit. |
+| Result | Visitors see the current prices |
+| Process / page | Pricing chapter |

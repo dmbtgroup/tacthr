@@ -12,6 +12,17 @@ scorers. It counts equally in each factor's average; nobody waits for it.
    - *AI built by the company's developers:* call the address as an MCP server, sending the code as
      `Authorization: Bearer <code>`.
 
+### Connection details for the company's AI
+The key goes as a **Bearer token in the Authorization header**. RASAD doesn't read `X-API-Key` or any other
+custom header, so a key sent there is refused. This can be given to the company's AI as it is:
+
+> Use a Bearer token in the standard Authorization header: `Authorization: Bearer <the RASAD code>`, where
+> the code is the one starting with `rasad_`. No custom header such as `X-API-Key` is used.
+>
+> - Endpoint: `https://tacthr.dmbtgroup.com/mcp`, JSON-RPC over HTTP POST.
+> - Alternatively, a connector that supports OAuth can skip the key. It gets redirected to a RASAD sign-in
+>   page, and the code is entered there once.
+
 Never type the code into a chat with the AI. If it leaks, the system administrator chooses **New code**:
 the old code and every connection made with it stop working. **Disconnect** stops the AI; scores it already
 gave stay.

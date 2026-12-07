@@ -13,6 +13,21 @@
    - *هوش مصنوعی ساخته برنامه‌نویسان شرکت:* نشانی را به‌عنوان سرور MCP فراخوانی می‌کند و کد را به شکل
      `Authorization: Bearer <code>` می‌فرستد.
 
+### اطلاعات اتصال برای هوش مصنوعی شرکت
+کلید به‌صورت **Bearer token در هدر Authorization** فرستاده می‌شود. رصد `X-API-Key` یا هیچ هدر سفارشی دیگری را
+نمی‌خواند، پس کلیدی که آنجا فرستاده شود پذیرفته نمی‌شود. متن زیر را می‌توان همان‌طور به هوش مصنوعی شرکت داد:
+
+> Use a Bearer token in the standard Authorization header: `Authorization: Bearer <the RASAD code>`, where
+> the code is the one starting with `rasad_`. No custom header such as `X-API-Key` is used.
+>
+> - Endpoint: `https://tacthr.dmbtgroup.com/mcp`, JSON-RPC over HTTP POST.
+> - Alternatively, a connector that supports OAuth can skip the key. It gets redirected to a RASAD sign-in
+>   page, and the code is entered there once.
+
+یعنی: از هدر استاندارد `Authorization: Bearer <کد رصد>` استفاده شود؛ کد همان است که با `rasad_` شروع می‌شود.
+نشانی سرور `https://tacthr.dmbtgroup.com/mcp` است (JSON-RPC با HTTP POST). رابطی که OAuth را پشتیبانی کند به
+کلید نیازی ندارد: به صفحه ورود رصد هدایت می‌شود و کد یک بار آنجا وارد می‌شود.
+
 کد هرگز در گفتگو با هوش مصنوعی نوشته نشود. اگر کد فاش شد، مدیر سیستم **کد جدید** را می‌زند و کد قبلی و همه
 اتصال‌های ساخته‌شده با آن از کار می‌افتند. **قطع اتصال** هوش مصنوعی را متوقف می‌کند؛ امتیازهایی که داده است
 باقی می‌ماند.

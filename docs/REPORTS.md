@@ -3,8 +3,9 @@
 Results at three levels: the **organization**, a **department** and a **person**. Each level has its own
 page with a few headline figures and charts; a person is always compared with their department and the
 organization. Every report can be filtered by period. **Download PDF** (the green button) saves the report as it is
-shown, with the company name, the period and the date, in the language of the page, on A4 pages: the
-browser's print window opens, where **Save as PDF** is chosen.
+shown, with the company name and logo, the period and the date, in the language of the page, on A4 pages,
+signed by the HR manager chosen in Settings: the browser's print window opens, where **Save as PDF** is
+chosen.
 
 | Report | Shows | Who sees it |
 |---|---|---|
@@ -80,7 +81,10 @@ points out of the total weight with the percentage, rank in the department, rank
 | Effectiveness: the 4 factors | The same radar chart for the 4 effectiveness factors |
 | Factors: person, department and organization | For each factor, the person's share of the weight beside the department's and the organization's averages |
 
-The person sees only the average of their scorers, never each scorer's own scores.
+The person sees only the average of their scorers, never each scorer's own scores. Where a company's AI
+scores, it is one of the scorers averaged. The person report's PDF lists who scored the person in the
+period: each scorer's name (the AI by its name), as which scorer (supervisor, second, third or AI scorer)
+and when they completed.
 
 **Help (ⓘ):**
 - **Person, department and organization over the periods:** How the person's total score compares with their department and the organization over time.

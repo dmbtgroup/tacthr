@@ -46,6 +46,13 @@ FA = {
     "Approve salaries and close the year": "تأیید حقوق‌ها و بستن سال",
     "See own results": "دیدن نتایج خود",
     "See reports and ranking": "دیدن گزارش‌ها و رتبه‌بندی",
+    "The company's AI and the platform": "هوش مصنوعی شرکت و پلتفرم",
+    "Company's AI": "هوش مصنوعی شرکت",
+    "Connect the company's AI": "اتصال هوش مصنوعی شرکت",
+    "The AI scores a person": "امتیازدهی هوش مصنوعی به فرد",
+    "Review the factors the AI suggests": "بررسی شاخص‌های پیشنهادی هوش مصنوعی",
+    "Switch the AI scorer off or on": "خاموش و روشن کردن امتیازدهنده هوش مصنوعی",
+    "Set the prices": "تعیین قیمت‌ها",
 }
 
 # (file, title, people (left), system side (right), [(id, use case, [actors])])
@@ -79,6 +86,13 @@ AREAS = [
     ("uc_d_results", "Results and reports", ["Employee", "Manager / supervisor", "HR / CEO"], [], [
         ("16", "See own results", ["Employee"]),
         ("17", "See reports and ranking", ["Manager / supervisor", "HR / CEO"]),
+    ]),
+    ("uc_e_ai", "The company's AI and the platform", ["System administrator", "HR / CEO"], ["Company's AI", "System"], [
+        ("23", "Connect the company's AI", ["System administrator", "Company's AI"]),
+        ("24", "The AI scores a person", ["Company's AI", "System"]),
+        ("25", "Review the factors the AI suggests", ["Company's AI", "HR / CEO", "System"]),
+        ("26", "Switch the AI scorer off or on", ["HR / CEO", "System"]),
+        ("27", "Set the prices", ["System administrator"]),
     ]),
 ]
 
