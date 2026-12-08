@@ -3,7 +3,7 @@ import { canManage, requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import type { T } from "@/lib/i18n";
 import { MAX_WEIGHT_OWN, MAX_WEIGHT_STANDARD_EFFECTIVENESS, MAX_WEIGHT_STANDARD_EFFICIENCY } from "@/lib/calc";
-import { factorText } from "@/lib/defaults";
+import { factorText, reasonText } from "@/lib/defaults";
 import { modeName, num } from "@/lib/format";
 import { MAX_SUGGESTED_WEIGHT } from "@/lib/ai";
 import { Flash } from "@/components/Flash";
@@ -33,18 +33,20 @@ function Suggestions({ t, list }: { t: T; list: S[] }) {
           <tr>
             <th className="ps-4">{t("Factor")}</th>
             <th>{t("Why")}</th>
-            <th className="w-24 text-center">{t("Weight (0–{max})", { max: MAX_SUGGESTED_WEIGHT })}</th>
+            <th className="w-28 whitespace-nowrap text-center">{t("Weight (0–{max})", { max: num(t, MAX_SUGGESTED_WEIGHT) })}</th>
             <th />
           </tr>
         </thead>
         <tbody>
-          {list.map((s) => (
+          {list.map((s) => {
+            const f = factorText(t.lang, s);
+            return (
             <tr key={s.id}>
               <td data-label={t("Factor")} className="ps-4">
-                <p className="font-medium">{s.name}</p>
-                <p className="text-xs text-slate-500">{s.kind === "EFFICIENCY" ? t("Efficiency") : t("Effectiveness")}{s.description ? ` · ${s.description}` : ""}</p>
+                <p className="font-medium">{f.name}</p>
+                <p className="text-xs text-slate-500">{s.kind === "EFFICIENCY" ? t("Efficiency") : t("Effectiveness")}{f.description ? ` · ${f.description}` : ""}</p>
               </td>
-              <td data-label={t("Why")} className="text-sm text-slate-600">{s.reason}</td>
+              <td data-label={t("Why")} className="text-sm text-slate-600">{reasonText(t.lang, s.reason)}</td>
               <td data-label={t("Weight")} className="text-center">
                 <input className="input w-20 text-center" form={`accept_${s.id}`} name="weight" type="number" min={0} max={MAX_SUGGESTED_WEIGHT} step={1} defaultValue={s.weight} aria-label={t("Weight")} required />
               </td>
@@ -61,7 +63,8 @@ function Suggestions({ t, list }: { t: T; list: S[] }) {
                 </form>
               </td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </section>

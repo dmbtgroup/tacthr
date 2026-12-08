@@ -5,7 +5,7 @@ import type { Frequency } from "@prisma/client";
 import { dateToJalali, jalaliToDate, PER_YEAR, periodRange, today } from "./dates";
 import { openPeriod, recompute } from "./evaluations";
 import { seedFactors } from "./orgs";
-import { DEMO_FACTORS } from "./defaults";
+import { DEMO_FACTORS, DEMO_SUGGESTIONS } from "./defaults";
 
 /**
  * Fills a company with made-up staff and seven periods of evaluations, for demonstrations: invented names,
@@ -88,6 +88,7 @@ export async function reloadDemoData(organizationId: string) {
   await db.$transaction(
     async (tx) => {
       await tx.notification.deleteMany({ where: { organizationId } });
+      await tx.aiSuggestion.deleteMany({ where: { organizationId } });
       await tx.alert.deleteMany({ where: { organizationId } });
       await tx.period.deleteMany({ where: { organizationId } });
       await tx.user.deleteMany({ where: { organizationId, employeeId: { not: null } } });
@@ -113,6 +114,8 @@ export async function loadDemoData(organizationId: string): Promise<string | nul
       await tx.organization.update({ where: { id: organizationId }, data: { mode: "OWN" } });
       await tx.indicator.deleteMany({ where: { organizationId } });
       await tx.indicator.createMany({ data: DEMO_FACTORS.map((f, i) => ({ organizationId, ...f, position: i })) });
+      await tx.aiSuggestion.deleteMany({ where: { organizationId } });
+      await tx.aiSuggestion.createMany({ data: DEMO_SUGGESTIONS.map((s) => ({ organizationId, ...s })) });
     });
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
   const host = `${org.slug}.example`;

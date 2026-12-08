@@ -62,6 +62,31 @@ export const DEMO_FACTORS: { kind: "EFFICIENCY" | "EFFECTIVENESS"; name: string;
   { kind: "EFFECTIVENESS", name: "سهم در موفقیت تیم", description: "به نتیجه کار تیم و واحد کمک می‌کند", weight: 6 },
 ];
 
+/** Made-up factors the demo company's AI suggests, waiting for HR. */
+export const DEMO_SUGGESTIONS: { kind: "EFFICIENCY" | "EFFECTIVENESS"; name: string; description: string; weight: number; reason: string }[] = [
+  {
+    kind: "EFFICIENCY",
+    name: "مستندسازی کار",
+    description: "روش انجام کارها را می‌نویسد تا دیگران بتوانند ادامه دهند",
+    weight: 4,
+    reason: "چند تحویل کار در دوره گذشته به این دلیل که مراحل نوشته نشده بود دیر شد.",
+  },
+  {
+    kind: "EFFICIENCY",
+    name: "همکاری میان واحدها",
+    description: "در کارهای مشترک با واحدهای دیگر بی‌دردسر همکاری می‌کند",
+    weight: 5,
+    reason: "بیشتر کارهای این شرکت میان تولید و فروش دست‌به‌دست می‌شود.",
+  },
+  {
+    kind: "EFFECTIVENESS",
+    name: "بهبود فرایندها",
+    description: "راه‌های بهتر انجام کار را پیدا و اجرا می‌کند",
+    weight: 5,
+    reason: "تحقق اهداف و کیفیت امتیاز می‌گیرند، اما بهبودهای ماندگار نه.",
+  },
+];
+
 /** The standard factors in English, shown on English screens for the locked titles of mode B. */
 const ENGLISH: Record<string, [string, string]> = {
   "نظم و انضباط": ["Order and discipline", "Following 5S; order, discipline and cleanliness of the workplace and equipment"],
@@ -103,7 +128,23 @@ const ENGLISH: Record<string, [string, string]> = {
   "کیفیت خروجی": ["Quality of output", "Delivered work is accurate, with few errors"],
   "به‌موقع بودن": ["Timeliness", "Delivers work on time"],
   "سهم در موفقیت تیم": ["Contribution to the team", "Helps the team and department succeed"],
+  // The demo company's made-up AI suggestions.
+  "مستندسازی کار": ["Documenting work", "Writes down how tasks are done so others can carry them on"],
+  "همکاری میان واحدها": ["Working across departments", "Works smoothly with other departments on shared tasks"],
+  "بهبود فرایندها": ["Process improvement", "Finds and puts in place better ways of working"],
 };
+
+/** The demo AI suggestions' reasons in English. */
+const ENGLISH_REASONS: Record<string, string> = {
+  "چند تحویل کار در دوره گذشته به این دلیل که مراحل نوشته نشده بود دیر شد.": "Several handovers last period were late because the steps weren't written down.",
+  "بیشتر کارهای این شرکت میان تولید و فروش دست‌به‌دست می‌شود.": "Most of this company's work passes between production and sales.",
+  "تحقق اهداف و کیفیت امتیاز می‌گیرند، اما بهبودهای ماندگار نه.": "Goals met and quality are scored, but lasting improvements aren't.",
+};
+
+/** A suggestion's reason in the screen's language: the demo ones have English too. */
+export function reasonText(lang: string, reason: string) {
+  return (lang === "en" && ENGLISH_REASONS[reason]) || reason;
+}
 
 /** A factor's title and description in the screen's language: the standard ones have English too. */
 export function factorText(lang: string, f: { name: string; description?: string | null }) {

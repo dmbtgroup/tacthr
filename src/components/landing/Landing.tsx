@@ -14,14 +14,14 @@ import { PageBackground } from "./PageBackground";
 /** Titles and descriptions in the words people search for. */
 const SEO = {
   en: {
-    headline: "RASAD: staff performance evaluation software",
+    headline: "RASAD: AI-based staff performance assessment",
     summary:
-      "Evaluate staff on weighted efficiency and effectiveness factors, with up to three scorers per person, automatic averages, reminders and reports. In English and Persian.",
+      "AI-based staff performance assessment: your company's AI scores every person with a reason for each score, beside up to three human scorers, on weighted efficiency and effectiveness factors, with automatic averages, reminders and reports. In English and Persian.",
   },
   fa: {
-    headline: "رصد: نرم‌افزار ارزیابی عملکرد کارکنان",
+    headline: "رصد: ارزیابی عملکرد کارکنان مبتنی بر هوش مصنوعی",
     summary:
-      "ارزیابی عملکرد کارکنان بر اساس شاخص‌های وزن‌دار کارایی و اثربخشی، با حداکثر سه امتیازدهنده برای هر نفر، میانگین خودکار، یادآوری و گزارش. به فارسی و انگلیسی، با تاریخ شمسی.",
+      "ارزیابی عملکرد کارکنان مبتنی بر هوش مصنوعی: هوش مصنوعی شرکت شما به هر نفر با دلیل هر امتیاز نمره می‌دهد، کنار حداکثر سه امتیازدهنده انسانی، بر اساس شاخص‌های وزن‌دار کارایی و اثربخشی، با میانگین خودکار، یادآوری و گزارش. به فارسی و انگلیسی، با تاریخ شمسی.",
   },
 };
 
@@ -122,13 +122,13 @@ export async function Landing({ lang }: { lang: SiteLang }) {
       <main className="lp-wrap">
         <section className="lp-hero">
           <div>
-            <p className="lp-eyebrow">{t("Staff performance evaluation, made fair.")}</p>
+            <p className="lp-eyebrow">{t("AI-based staff assessment")}</p>
             <h1>
-              {t("Performance reviews your team will")}
-              <span className="lp-accent">{t("actually trust.")}</span>
+              {t("Performance reviews, assessed by AI")}
+              <span className="lp-accent">{t("and trusted by people.")}</span>
             </h1>
             <p className="lp-lead">
-              {t("Weighted efficiency and effectiveness factors, up to three scorers per person, and clear results for HR, managers and staff, in Persian and English, on any device.")}
+              {t("Your company's AI scores every person on weighted efficiency and effectiveness factors, with a reason for each score, beside their supervisor and up to two more scorers. It can even build your whole set of factors. HR approves, and staff see clear results. In Persian and English, on any device.")}
             </p>
             <div className="lp-buttons">
               <a className="lp-btn lp-btn-fill" href="#demo">{t("Try the demo")}</a>
@@ -176,13 +176,13 @@ export async function Landing({ lang }: { lang: SiteLang }) {
             </div>
           </div>
           <p className="lp-answer">
-            <b>{t("RASAD fixes all three:")}</b> {t("up to three scorers per person, weighted factors everyone can see, and points that show exactly how the result was reached.")}
+            <b>{t("RASAD fixes all three:")}</b> {t("AI-based scoring with a reason for every score, up to three human scorers, and weighted factors everyone can see.")}
           </p>
         </section>
 
         <section className="lp-block" id="how">
           <p className="lp-eyebrow">{t("How it works")}</p>
-          <h2>{t("From an Excel file to finished reports, in three steps")}</h2>
+          <h2>{t("From an Excel file to AI-assessed reports, in three steps")}</h2>
           <ol className="lp-cols lp-steps">
             <li className="lp-box">
               <span className="lp-num">{num(1)}</span>
@@ -191,18 +191,36 @@ export async function Landing({ lang }: { lang: SiteLang }) {
             </li>
             <li className="lp-box">
               <span className="lp-num">{num(2)}</span>
-              <h3>{t("Choose your factors and period")}</h3>
-              <p>{t("Ready-made efficiency and effectiveness factors or your own, each with its weight, evaluated yearly, every 6 months, every season or every month.")}</p>
+              <h3>{t("Connect your AI")}</h3>
+              <p>{t("It suggests factors that fit your work, or builds the whole set. Or use ready-made factors or your own, evaluated yearly, every 6 months, every season or every month.")}</p>
             </li>
             <li className="lp-box">
               <span className="lp-num">{num(3)}</span>
-              <h3>{t("Scorers score, RASAD does the rest")}</h3>
-              <p>{t("Each scorer scores from 1 to 5. RASAD works out the points and averages, reminds whoever hasn't finished and builds the reports.")}</p>
+              <h3>{t("The AI and your scorers score, RASAD does the rest")}</h3>
+              <p>{t("The AI and each scorer score every factor from 1 to 5, the AI with a reason. RASAD works out the points and averages, reminds whoever hasn't finished and builds the reports.")}</p>
             </li>
           </ol>
         </section>
 
-        <section className="lp-feature">
+        <section className="lp-feature" id="ai">
+          <div className="lp-text">
+            <p className="lp-eyebrow">{t("AI assessment")}</p>
+            <h2>{t("Your company's own AI joins the review.")}</h2>
+            <p className="lp-muted">
+              {t("Connect the AI your company already uses: Claude, ChatGPT or your own. It scores each person as a fourth scorer, with a reason for every score, and suggests factors that fit your work. HR stays in charge: every suggested factor waits for approval, and the AI can be switched off for anyone.")}
+            </p>
+            <ul className="lp-checks">
+              <li>{t("A fourth scorer, with a reason for every score")}</li>
+              <li>{t("Factors suggested for your company, approved by HR")}</li>
+              <li>{t("Or let the AI build your whole set of factors")}</li>
+            </ul>
+          </div>
+          <div className="lp-shot">
+            <img src={pic("ai-suggestions")} width={1400} loading="lazy" alt={t("Factors suggested by the company's AI, each waiting for HR to accept or reject")} />
+          </div>
+        </section>
+
+        <section className="lp-feature lp-flip">
           <div className="lp-text">
             <p className="lp-eyebrow">{t("Scoring")}</p>
             <h2>{t("Scored by the people who know the work, not just one boss.")}</h2>
@@ -210,7 +228,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
               {t("The supervisor and up to two more scorers each score the person from 1 to 5 on every factor, with the meaning of each option in front of them. The result is the average, worked out for you.")}
             </p>
             <ul className="lp-checks">
-              <li>{t("Up to three scorers per person")}</li>
+              <li>{t("Up to three scorers per person, plus your AI")}</li>
               <li>{t("Points and totals as you score")}</li>
               <li>{t("Ready-made factors, or your own")}</li>
             </ul>
@@ -220,7 +238,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
           </div>
         </section>
 
-        <section className="lp-feature lp-flip">
+        <section className="lp-feature">
           <div className="lp-text">
             <p className="lp-eyebrow">{t("Reports")}</p>
             <h2>{t("See who is improving, and where to help.")}</h2>
@@ -233,7 +251,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
           </div>
         </section>
 
-        <section className="lp-feature">
+        <section className="lp-feature lp-flip">
           <div className="lp-text">
             <p className="lp-eyebrow">{t("Notifications")}</p>
             <h2>{t("Nobody misses a deadline.")}</h2>
@@ -258,8 +276,8 @@ export async function Landing({ lang }: { lang: SiteLang }) {
 
         <section className="lp-boxes">
           <div className="lp-box">
-            <h3>{t("Your factors or ours")}</h3>
-            <p>{t("Ready-made efficiency and effectiveness factors, or your own, each with its weight.")}</p>
+            <h3>{t("Your factors, ours or your AI's")}</h3>
+            <p>{t("Ready-made factors, your own, or a set your AI builds, each with its weight.")}</p>
           </div>
           <div className="lp-box">
             <h3>{t("Yearly to monthly")}</h3>
@@ -329,6 +347,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
           <h2>{t("Questions HR teams ask us")}</h2>
           <div className="lp-faq">
             {[
+              [t("Does RASAD use AI?"), t("Yes. RASAD works with your company's own AI. Once connected, it scores every person as a fourth scorer with a reason for each score, and suggests factors, or builds the whole set, for HR to approve. It sees only names and personnel IDs, never salaries or other scorers' scores.")],
               [t("Can we use our own factors?"), t("Yes. Use the ready-made efficiency and effectiveness factors, or define your own and give each one its weight.")],
               [t("Can a scorer be changed?"), t("Yes. HR can change a person's supervisor or other scorers at any time, or give a whole department a new scorer at once.")],
               [t("What happens if someone is under 50 % twice in a row?"), t("HR gets an alert and records a decision, so it is followed up early, with a conversation, training or a change of role.")],
