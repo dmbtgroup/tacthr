@@ -6,6 +6,7 @@ import { getT } from "@/lib/i18n/server";
 import { parseMsg } from "@/lib/i18n/message";
 import { logout, setOwnPassword } from "../login/actions";
 import { SignInFrame } from "@/components/landing/SignIn";
+import { PasswordField } from "@/components/PasswordField";
 
 export const metadata: Metadata = { title: "RASAD" };
 
@@ -28,15 +29,15 @@ export default async function PasswordPage({ searchParams }: { searchParams: Pro
         {e && <p className="lp-error" role="alert">{t(e.key, e.vars)}</p>}
         <div className="lp-field">
           <label htmlFor="current">{t("Current password")}</label>
-          <input id="current" name="current" type="password" autoComplete="current-password" dir="ltr" required />
+          <PasswordField id="current" name="current" autoComplete="current-password" required showLabel={t("Show password")} hideLabel={t("Hide password")} />
         </div>
         <div className="lp-field">
           <label htmlFor="next">{t("New password (10 characters or more)")}</label>
-          <input id="next" name="next" type="password" minLength={10} autoComplete="new-password" dir="ltr" required />
+          <PasswordField id="next" name="next" minLength={10} autoComplete="new-password" required showLabel={t("Show password")} hideLabel={t("Hide password")} />
         </div>
         <div className="lp-field">
           <label htmlFor="confirm">{t("Confirm new password")}</label>
-          <input id="confirm" name="confirm" type="password" minLength={10} autoComplete="new-password" dir="ltr" required />
+          <PasswordField id="confirm" name="confirm" minLength={10} autoComplete="new-password" required showLabel={t("Show password")} hideLabel={t("Hide password")} />
         </div>
         <button className="lp-btn lp-btn-fill" type="submit">{t("Save")}</button>
       </form>

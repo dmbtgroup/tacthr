@@ -7,6 +7,7 @@ import { msg } from "@/lib/i18n/message";
 import { roleName } from "@/lib/roles";
 import { Flash } from "@/components/Flash";
 import { Help } from "@/components/Help";
+import { PasswordField } from "@/components/PasswordField";
 
 async function changePassword(form: FormData) {
   "use server";
@@ -38,11 +39,11 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className="label">{t("Current password")}</label>
-            <input className="input" name="current" type="password" autoComplete="current-password" dir="ltr" required />
+            <PasswordField className="input" name="current" autoComplete="current-password" required showLabel={t("Show password")} hideLabel={t("Hide password")} />
           </div>
           <div>
             <label className="label">{t("New password")}</label>
-            <input className="input" name="next" type="password" minLength={10} autoComplete="new-password" dir="ltr" required />
+            <PasswordField className="input" name="next" minLength={10} autoComplete="new-password" required showLabel={t("Show password")} hideLabel={t("Hide password")} />
           </div>
         </div>
         <button className="btn-primary" type="submit">{t("Save")}</button>
