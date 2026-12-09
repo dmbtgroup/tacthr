@@ -99,6 +99,8 @@ export const FA: Record<string, string> = {
   "Out of 650": "از ۶۵۰",
   "Part-time": "پاره‌وقت",
   "Password": "رمز عبور",
+  "Show password": "نمایش رمز عبور",
+  "Hide password": "پنهان کردن رمز عبور",
   "Password changed.": "رمز عبور تغییر کرد.",
   "Passwords need at least 8 characters.": "رمز عبور باید دست‌کم ۸ نویسه باشد.",
   "People already here with the same personnel no. are updated.": "افرادی که با همین شماره پرسنلی ثبت شده‌اند به‌روز می‌شوند.",

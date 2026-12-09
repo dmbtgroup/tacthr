@@ -416,6 +416,32 @@
   color: var(--lp-text);
   background: var(--lp-bg);
 }
+.lp-pass {
+  position: relative;
+}
+.lp-field .lp-pass input {
+  padding-right: 42px;
+}
+.lp-pass-eye {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--lp-muted);
+  cursor: pointer;
+}
+.lp-pass-eye:hover {
+  color: var(--lp-text);
+}
+.lp-pass-eye svg {
+  width: 20px;
+  height: 20px;
+}
 .lp-field input[readonly] {
   color: var(--lp-muted);
 }

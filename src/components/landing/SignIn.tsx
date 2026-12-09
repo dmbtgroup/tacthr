@@ -5,6 +5,7 @@ import { makeT } from "@/lib/i18n";
 import { alternatesFor, SITE_URL, twinOf, type SiteLang } from "@/lib/site";
 import { signIn } from "@/app/login/actions";
 import { PublicFooter, PublicHeader } from "../PublicFrame";
+import { PasswordField } from "./PasswordField";
 
 export function signInMetadata(lang: SiteLang): Metadata {
   const t = makeT(lang);
@@ -52,7 +53,7 @@ export function SignIn({ lang, error }: { lang: SiteLang; error?: string }) {
         </div>
         <div className="lp-field">
           <label htmlFor="password">{t("Password")}</label>
-          <input id="password" name="password" type="password" autoComplete="current-password" dir="ltr" required />
+          <PasswordField id="password" name="password" autoComplete="current-password" showLabel={t("Show password")} hideLabel={t("Hide password")} />
         </div>
         <div className="lp-row">
           <label className="lp-check">
