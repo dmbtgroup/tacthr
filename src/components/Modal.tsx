@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useT } from "@/components/I18nProvider";
 
 /** A button that opens its children in a modal overlay (closes with ✕, Esc or a click on the backdrop). */
@@ -34,6 +34,8 @@ export function Modal({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const t = useT();
+  // Closing without saving throws away what was typed: the contents start afresh next time.
+  const [round, setRound] = useState(0);
 
   // Focus the dialog itself rather than its first button, so Safari doesn't outline the ✕ on open.
   function open() {
@@ -59,6 +61,7 @@ export function Modal({
         onClick={(e) => {
           if (e.target === ref.current) ref.current?.close();
         }}
+        onClose={() => setRound((r) => r + 1)}
       >
         <div className="p-6">
           <div className="mb-4 flex items-center">
@@ -73,7 +76,7 @@ export function Modal({
             </button>
           </div>
           {/* The × above closes it; popups have no Cancel button. */}
-          {children}
+          <div key={round}>{children}</div>
         </div>
       </dialog>
     </>
