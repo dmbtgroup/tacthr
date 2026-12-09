@@ -537,7 +537,7 @@ export const FA: Record<string, string> = {
   "The date of birth {date} isn't a valid date.": "تاریخ تولد {date} معتبر نیست.",
   "The efficiency share is a whole number from 0 to 100.": "سهم کارایی عدد صحیح ۰ تا ۱۰۰ است.",
   "The factor partly achieved; needs real improvement": "تحقق ناقص شاخص و نیاز به بهبود قابل توجه",
-  "The national ID {id} isn't valid.": "کد ملی {id} معتبر نیست.",
+  "The national ID must be 10 digits.": "کد ملی باید ۱۰ رقم باشد.",
   "The standard factors' titles can't be changed.": "عنوان شاخص‌های استاندارد قابل تغییر نیست.",
   "These second scorers are already set:": "این امتیازدهندگان دوم از قبل تعیین شده‌اند:",
   "These third scorers are already set:": "این امتیازدهندگان سوم از قبل تعیین شده‌اند:",

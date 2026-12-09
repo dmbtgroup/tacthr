@@ -37,14 +37,6 @@ async function createsLoop(orgId: string, employeeId: string, managerId: string 
 const EDUCATION = ["DIPLOMA", "ASSOCIATE", "BACHELOR", "MASTER", "DOCTORATE"] as const;
 type Education = (typeof EDUCATION)[number];
 
-/** Iranian national ID: 10 digits with a check digit. */
-function validNationalId(id: string) {
-  if (!/^\d{10}$/.test(id) || /^(\d)\1{9}$/.test(id)) return false;
-  const sum = [...id.slice(0, 9)].reduce((s, d, i) => s + Number(d) * (10 - i), 0) % 11;
-  const check = Number(id[9]);
-  return sum < 2 ? check === sum : check === 11 - sum;
-}
-
 /** Refuses to go over the active staff the company's plan allows. */
 async function checkLimit(orgId: string, allowed: number, adding: number) {
   const active = await db.employee.count({ where: { organizationId: orgId, active: true } });
@@ -73,7 +65,7 @@ export async function saveEmployee(form: FormData) {
   const birthDate = parseDate(birthRaw);
   if (birthRaw && !birthDate) fail("The date of birth {date} isn't a valid date.", { date: birthRaw });
   const nationalId = latinDigits(text(form, "nationalId")) || null;
-  if (nationalId && !validNationalId(nationalId)) fail("The national ID {id} isn't valid.", { id: nationalId });
+  if (nationalId && !/^\d{10}$/.test(nationalId)) fail("The national ID must be 10 digits.");
   const experienceRaw = latinDigits(text(form, "priorExperience"));
   const priorExperience = experienceRaw ? Number(experienceRaw) : null;
   if (priorExperience != null && (!Number.isInteger(priorExperience) || priorExperience < 0))

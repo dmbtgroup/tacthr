@@ -119,7 +119,7 @@ company has one) and the company's details.
 | First name | نام | ✓ | Text | |
 | Last name | نام خانوادگی | ✓ | Text | |
 | Father's name | نام پدر | | Text | |
-| National ID | کد ملی | | 10 digits, checked, unique | Sure identification |
+| National ID | کد ملی | | 10 digits, unique | Sure identification |
 | ID card number | شماره شناسنامه | | Digits | |
 | Date of birth | تاریخ تولد | | Date | |
 | Marital status | وضعیت تأهل | | Single / married | |
