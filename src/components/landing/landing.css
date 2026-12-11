@@ -828,6 +828,23 @@
   object-fit: cover;
   display: block;
 }
+/* The opening: the sharp radar alone, full strength; the page fades in over the soft one when it ends. */
+.lp-bg .lp-bg-clear {
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 0;
+  transition: opacity 1.2s;
+}
+.lp-bg .lp-bg-clear.lp-bg-on {
+  opacity: 1;
+}
+.lp-home > :not(.lp-bg) {
+  transition: opacity 1.2s;
+}
+html.lp-intro .lp-home > :not(.lp-bg) {
+  opacity: 0;
+  pointer-events: none;
+}
 .lp-home {
   background: transparent;
 }

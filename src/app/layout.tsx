@@ -18,7 +18,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   return (
-    <html lang={lang} dir={dirOf(lang)}>
+    <html lang={lang} dir={dirOf(lang)} suppressHydrationWarning>
       <head>
         {/* Vazirmatn reads well in Persian and English alike. */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />

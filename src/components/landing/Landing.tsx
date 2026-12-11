@@ -9,7 +9,7 @@ import { alternatesFor, SITE_URL, twinOf, type SiteLang } from "@/lib/site";
 import { PublicFooter, PublicHeader } from "../PublicFrame";
 import { DemoCard, type DemoPerson } from "./DemoCard";
 import { HeroVideo } from "./HeroVideo";
-import { PageBackground } from "./PageBackground";
+import { INTRO_SCRIPT, PageBackground } from "./PageBackground";
 
 /** Titles and descriptions in the words people search for. */
 const SEO = {
@@ -116,6 +116,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
   const num = (n: number) => new Intl.NumberFormat(lang === "fa" ? "fa-IR" : "en-US").format(n);
   return (
     <div className="lp lp-dark lp-home" lang={lang} dir={lang === "fa" ? "rtl" : "ltr"}>
+      <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       <PageBackground />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(lang, prices)) }} />
       <PublicHeader lang={lang} path={twinOf("/", lang)} />
