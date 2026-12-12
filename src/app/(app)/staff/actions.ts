@@ -102,6 +102,16 @@ export async function saveEmployee(form: FormData) {
   if (departmentId && !(await db.department.findFirst({ where: { id: departmentId, organizationId: orgId } }))) fail("Department not found.");
   if (managerId && !(await db.employee.findFirst({ where: { id: managerId, organizationId: orgId } }))) fail("Supervisor not found.");
   if (id && (await createsLoop(orgId, id, managerId))) fail("A person can't be their own supervisor, directly or through others.");
+  // The same new person sent again a moment later (Save pressed twice): already saved.
+  const again =
+    !id &&
+    (await db.employee.findFirst({
+      where: { organizationId: orgId, code, firstName, lastName, email, createdAt: { gte: new Date(Date.now() - 5 * 60_000) } },
+    }));
+  if (again) {
+    revalidatePath("/staff");
+    done("{name} saved.", { name: `${firstName} ${lastName}` });
+  }
   const same = await db.employee.findFirst({ where: { organizationId: orgId, code, NOT: id ? { id } : undefined } });
   if (same) fail("Personnel number {code} is already used by {name}.", { code: code!, name: `${same.firstName} ${same.lastName}` });
   if (nationalId) {
