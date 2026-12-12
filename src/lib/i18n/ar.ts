@@ -694,4 +694,8 @@ export const AR: Record<string, string> = {
   "See the list": "عرض القائمة",
   "Required": "إلزامي",
   "except for the person with no supervisor": "إلا للشخص الذي ليس له مشرف",
+  "A closed period can't be deleted.": "لا يمكن حذف فترة مغلقة.",
+  "All its score sheets and results are deleted too. This can't be undone.": "ستُحذف أيضًا جميع أوراق التقييم والنتائج الخاصة بها. لا يمكن التراجع عن ذلك.",
+  "Delete {period}?": "حذف {period}؟",
+  "The period was deleted.": "تم حذف الفترة.",
 };

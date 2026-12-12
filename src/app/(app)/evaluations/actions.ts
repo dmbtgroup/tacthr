@@ -105,6 +105,23 @@ export async function saveSheet(form: FormData) {
   go(page, "notice", complete ? "Your scoring is complete." : "Scores saved.");
 }
 
+/** Deletes a period opened by mistake, with all its score sheets and results. Closed periods stay. */
+async function runDeletePeriod(form: FormData) {
+  const user = await requireUser(canManage);
+  const id = String(form.get("periodId"));
+  const p = await db.period.findFirst({ where: { id, organizationId: user.org.id } });
+  if (!p) failWith("Period not found.");
+  if (p!.closed) failWith("A closed period can't be deleted.");
+  await db.period.delete({ where: { id } });
+  revalidatePath("/evaluations");
+  revalidatePath("/reports");
+  go("/evaluations", "notice", "The period was deleted.");
+}
+
 export async function openPeriodAction(form: FormData) {
   return runForm(form, "/evaluations", () => runOpenPeriodAction(form));
+}
+
+export async function deletePeriod(form: FormData) {
+  return runForm(form, "/evaluations", () => runDeletePeriod(form));
 }

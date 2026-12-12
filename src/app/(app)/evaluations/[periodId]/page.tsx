@@ -8,7 +8,10 @@ import { num, periodLabel, pointsOf } from "@/lib/format";
 import { finalizeDue, reopenable, scoredBy, teamOf } from "@/lib/evaluations";
 import { Flash } from "@/components/Flash";
 import { ScorePct, StatusBadge } from "@/components/Score";
-import { addNewPeople, setClosed } from "../actions";
+import { addNewPeople, deletePeriod, setClosed } from "../actions";
+import { Modal } from "@/components/Modal";
+import { PopupForm } from "@/components/PopupForm";
+import { TrashIcon } from "@/components/TrashIcon";
 
 export default async function PeriodPage({
   params,
@@ -76,6 +79,25 @@ export default async function PeriodPage({
             <input type="hidden" name="closed" value={period.closed ? "0" : "1"} />
             <button className="btn-secondary" type="submit">{period.closed ? t("Reopen") : t("Close period")}</button>
           </form>
+        )}
+        {manage && !period.closed && (
+          <Modal
+            buttonLabel={<TrashIcon />}
+            buttonAriaLabel={t("Delete")}
+            buttonClassName="rounded p-1.5 text-red-600 hover:bg-red-50"
+            title={t("Delete {period}?", { period: periodLabel(t, period) })}
+            small
+          >
+            <PopupForm action={deletePeriod} className="space-y-4">
+              <input type="hidden" name="periodId" value={period.id} />
+              <p className="text-sm text-slate-700">
+                {t("All its score sheets and results are deleted too. This can't be undone.")}
+              </p>
+              <button className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700" type="submit">
+                {t("Delete")}
+              </button>
+            </PopupForm>
+          </Modal>
         )}
       </div>
       <Flash error={sp.error} notice={sp.notice} />

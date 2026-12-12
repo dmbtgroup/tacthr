@@ -694,4 +694,8 @@ export const FR: Record<string, string> = {
   "See the list": "Voir la liste",
   "Required": "Obligatoire",
   "except for the person with no supervisor": "sauf pour la personne sans supérieur",
+  "A closed period can't be deleted.": "Une période clôturée ne peut pas être supprimée.",
+  "All its score sheets and results are deleted too. This can't be undone.": "Toutes ses fiches de notation et ses résultats seront aussi supprimés. Cette action est irréversible.",
+  "Delete {period}?": "Supprimer {period} ?",
+  "The period was deleted.": "La période a été supprimée.",
 };
