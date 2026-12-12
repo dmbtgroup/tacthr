@@ -3,14 +3,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 /** Set before the page paints: every time the home page opens, the background plays alone and sharp first. */
-export const INTRO_SCRIPT = `(function(){try{var d=document.documentElement;if(location.hash||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("lp-intro");setTimeout(function(){d.classList.remove("lp-intro")},9000)}catch(e){}})()`;
+export const INTRO_SCRIPT = `(function(){try{var d=document.documentElement;if(location.hash||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("lp-intro");setTimeout(function(){d.classList.remove("lp-intro")},13000)}catch(e){}})()`;
 
-const INTRO_MS = 5000;
+const INTRO_MS = 9000;
 
 /**
  * The home page's background: a faint, soft radar texture (pale blue, or deep navy in dark mode) that covers the
  * whole page, stays put while it scrolls and moves at half speed. The still frame shows first and stays for
- * reduced motion. Each time the page opens the sharp radar plays alone for a few seconds, then the page
+ * reduced motion. Each time the page opens the sharp radar plays alone, full screen and at full speed, for nine seconds, then the page
  * comes in over the soft one; any click, key or scroll ends it sooner.
  */
 export function PageBackground() {
@@ -49,13 +49,12 @@ export function PageBackground() {
     };
     for (const e of ["pointerdown", "keydown", "wheel", "touchstart"]) window.addEventListener(e, end, { passive: true });
     c.src = `/home/clear-${mode}.mp4`;
-    c.playbackRate = 0.5;
     c.onplaying = () => {
       clearTimeout(timer);
       timer = setTimeout(end, INTRO_MS);
     };
     let gone = false;
-    c.play().then(() => (c.playbackRate = 0.5)).catch(() => gone || end());
+    c.play().catch(() => gone || end());
     timer = setTimeout(end, INTRO_MS + 2000);
     return () => {
       gone = true;
