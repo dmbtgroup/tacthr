@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { canManage, canScore, requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import type { T } from "@/lib/i18n";
-import { formatDate } from "@/lib/dates";
+import { formatDate, latinDigits } from "@/lib/dates";
 import { Flash } from "@/components/Flash";
 import { Modal } from "@/components/Modal";
 import { EditIcon } from "@/components/EditIcon";
@@ -279,7 +279,7 @@ function ScorerForAll({ t, departments, people }: { t: T; departments: { id: str
 export default async function StaffPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; notice?: string; dept?: string; left?: string; replace?: string; slot?: string }>;
+  searchParams: Promise<{ error?: string; notice?: string; dept?: string; left?: string; q?: string; code?: string; replace?: string; slot?: string }>;
 }) {
   const user = await requireUser(canScore);
   const t = await getT();
@@ -307,8 +307,16 @@ export default async function StaffPage({
     }
     visible = all.filter((e) => mine.has(e.id));
   }
+  // Name and personnel no. match any part, whatever the keyboard's digits or Arabic/Persian letter forms.
+  const fold = (s: string) => latinDigits(s).replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/\s+/g, " ").trim().toLowerCase();
+  const q = fold(sp.q ?? "");
+  const code = fold(sp.code ?? "");
   const shown = visible.filter(
-    (e) => (sp.left ? !e.active : e.active) && (!sp.dept || (sp.dept === "none" ? !e.departmentId : e.departmentId === sp.dept)),
+    (e) =>
+      (sp.left ? !e.active : e.active) &&
+      (!sp.dept || (sp.dept === "none" ? !e.departmentId : e.departmentId === sp.dept)) &&
+      (!q || fold(`${e.firstName} ${e.lastName}`).includes(q)) &&
+      (!code || fold(e.code ?? "").includes(code)),
   );
 
   const activeCount = all.filter((e) => e.active).length;
@@ -448,6 +456,14 @@ export default async function StaffPage({
       )}
 
       <form className="flex flex-wrap items-end gap-3">
+        <div>
+          <label className="label">{t("Name")}</label>
+          <input className="input" name="q" defaultValue={sp.q ?? ""} />
+        </div>
+        <div>
+          <label className="label">{t("Personnel no.")}</label>
+          <input className="input w-36 text-start" name="code" defaultValue={sp.code ?? ""} dir="ltr" />
+        </div>
         <div>
           <label className="label">{t("Department")}</label>
           <select className="input" name="dept" defaultValue={sp.dept ?? ""}>
