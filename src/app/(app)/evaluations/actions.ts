@@ -31,6 +31,8 @@ async function runOpenPeriodAction(form: FormData) {
   const opens = new Date(end);
   opens.setUTCDate(opens.getUTCDate() - graceDays(freq));
   if (opens > today()) failWith("A period can be opened from {days} days before it ends.", { days: graceDays(freq) });
+  const open = await db.period.findFirst({ where: { organizationId: user.org.id, closed: false } });
+  if (open) failWith("You already have an open evaluation. Close it before opening a new one.");
   const problems = await factorProblems(user.org.id);
   if (problems.length) failWith(problems[0].key, problems[0].vars);
   const p = await openPeriod(user.org.id, y, i);
@@ -54,6 +56,8 @@ export async function setClosed(form: FormData) {
   const closed = form.get("closed") === "1";
   const p = await db.period.findFirst({ where: { id, organizationId: user.org.id } });
   if (!p) go("/evaluations", "error", "Period not found.");
+  if (!closed && (await db.period.findFirst({ where: { organizationId: user.org.id, closed: false, NOT: { id } } })))
+    go(`/evaluations/${id}`, "error", "Another evaluation is open. Close it before reopening this one.");
   if (!closed && !reopenable(p!, user)) go(`/evaluations/${id}`, "error", "A month has passed since this period was closed. Only the system administrator can reopen it.");
   await db.period.update({ where: { id }, data: { closed, closedAt: closed ? new Date() : null } });
   revalidatePath(`/evaluations/${id}`);

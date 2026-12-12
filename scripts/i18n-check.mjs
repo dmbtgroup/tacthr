@@ -18,7 +18,7 @@ const patterns = [
   new RegExp(String.raw`\bt\.n\([^,]+,\s*${str},\s*${str}`, "g"), // t.n(n, "…", "…")
   new RegExp(String.raw`\bmsg\(\s*${str}`, "g"),
   new RegExp(String.raw`\bmsgN\([^,]+,\s*${str},\s*${str}`, "g"),
-  new RegExp(String.raw`\b(?:fail|done)\(\s*${str}`, "g"),
+  new RegExp(String.raw`\b(?:fail|failWith|done)\(\s*${str}`, "g"),
   new RegExp(String.raw`\b(?:fail|done)\([\w.]+(?:\([\w.]*\))?,\s*${str}`, "g"), // fail(path, "…")
   new RegExp(String.raw`\b(?:error|notice): ${str}`, "g"),
   new RegExp(String.raw`\?(?:[\w=&]*&)?(?:error|notice)=([^"&\`$]+)"`, "g"), // redirect("/x?error=…")

@@ -6,14 +6,19 @@ import { formatDate, today } from "@/lib/dates";
 import { num, periodLabel } from "@/lib/format";
 import { finalizeDue, periodChoices, scoredBy, teamOf } from "@/lib/evaluations";
 import { Flash } from "@/components/Flash";
-import { Modal } from "@/components/Modal";
 import { openPeriodAction } from "./actions";
 import { Help } from "@/components/Help";
 import { PopupForm } from "@/components/PopupForm";
 
-/** The scoring waiting for the user, then the periods, newest first, with how far each has got. */
-export default async function EvaluationsPage({ searchParams }: { searchParams: Promise<{ error?: string; notice?: string }> }) {
+type Tab = "done" | "open" | "new";
+
+/**
+ * The scoring waiting for the user, then the periods in tabs: completed (closed), in progress, and opening a
+ * new one, which only one period at a time can be.
+ */
+export default async function EvaluationsPage({ searchParams }: { searchParams: Promise<{ error?: string; notice?: string; tab?: string }> }) {
   const user = await requireUser(canScore);
+  const sp = await searchParams;
   const t = await getT();
   const manage = canManage(user);
   await finalizeDue(user.org.id);
@@ -38,32 +43,28 @@ export default async function EvaluationsPage({ searchParams }: { searchParams: 
   const opened = new Set(periods.map((p) => `${p.year}-${p.frequency}-${p.index}`));
   const choices = manage ? periodChoices(user.org.frequency, today().getUTCFullYear(), opened) : [];
   const shownPeriods = manage ? periods : periods.filter((p) => p.evaluations.some((e) => visible!.has(e.employeeId)));
+  const tab: Tab = sp.tab === "done" || (sp.tab === "new" && manage) ? sp.tab : "open";
+  const openNow = periods.find((p) => !p.closed);
+  const listed = shownPeriods.filter((p) => (tab === "done" ? p.closed : !p.closed));
+  const tabLink = (id: Tab, label: string) => (
+    <Link
+      href={id === "open" ? "/evaluations" : `/evaluations?tab=${id}`}
+      role="tab"
+      aria-selected={tab === id}
+      className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+        tab === id ? "bg-white text-ink shadow-sm ring-1 ring-slate-200/70" : "text-slate-600 hover:text-ink"
+      }`}
+    >
+      {label}
+    </Link>
+  );
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="flex items-center me-auto text-2xl font-semibold">{t("Evaluations")}<Help t={t} k="evaluations" /></h1>
-        {manage && choices.length > 0 && (
-          <Modal buttonLabel={`+ ${t("Open a period")}`} title={t("Open a period")} titleExtra={<Help t={t} k="openPeriod" />}>
-            <PopupForm action={openPeriodAction} className="space-y-3">
-              <div>
-                <label className="label">{t("Evaluation period")}</label>
-                <select className="input" name="period">
-                  {choices.map((c) => (
-                    <option key={`${c.year}-${c.index}`} value={`${c.year}-${c.index}`}>
-                      {periodLabel(t, { year: c.year, frequency: user.org.frequency, index: c.index })}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex justify-end">
-                <button className="btn-primary" type="submit">{t("Open")}</button>
-              </div>
-            </PopupForm>
-          </Modal>
-        )}
       </div>
-      <Flash {...await searchParams} />
+      <Flash {...sp} />
 
       {mySheets.length > 0 && (
         <section className="card space-y-2 p-0">
@@ -97,27 +98,63 @@ export default async function EvaluationsPage({ searchParams }: { searchParams: 
         </section>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {shownPeriods.map((p) => {
-          const evs = visible ? p.evaluations.filter((e) => visible.has(e.employeeId)) : p.evaluations;
-          const final = evs.filter((e) => e.final).length;
-          const share = evs.length ? (final / evs.length) * 100 : 0;
-          return (
-            <Link key={p.id} href={`/evaluations/${p.id}`} className="card space-y-2 hover:shadow-md">
-              <div className="flex items-center gap-2">
-                <h2 className="me-auto font-semibold">{periodLabel(t, p)}</h2>
-                {p.closed && <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{t("Closed")}</span>}
-              </div>
-              <div className="h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden>
-                <div className="h-full rounded-full bg-emerald-600" style={{ width: `${share}%` }} />
-              </div>
-              <p className="text-sm text-slate-600">{t("{final} of {total} results in", { final: num(t, final), total: num(t, evs.length) })}</p>
-              <p className="text-xs text-slate-500">{t("Deadline: {date}", { date: formatDate(p.deadline, t.locale) })}</p>
-            </Link>
-          );
-        })}
-        {shownPeriods.length === 0 && <p className="text-slate-500">{t("No period has been opened yet.")}</p>}
+      <div role="tablist" className="inline-flex flex-wrap gap-1 rounded-2xl border border-slate-200/80 bg-slate-100/70 p-1">
+        {tabLink("done", t("Completed evaluations"))}
+        {tabLink("open", t("Evaluations in progress"))}
+        {manage && tabLink("new", t("Open a new evaluation"))}
       </div>
+
+      {tab === "new" ? (
+        <section className="card max-w-xl space-y-3">
+          <h2 className="flex items-center font-semibold">{t("Open a period")}<Help t={t} k="openPeriod" /></h2>
+          {openNow ? (
+            <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+              {t("You already have an open evaluation. Close it before opening a new one.")}{" "}
+              <Link className="font-medium underline" href={`/evaluations/${openNow.id}`}>{periodLabel(t, openNow)}</Link>
+            </p>
+          ) : choices.length ? (
+            <PopupForm action={openPeriodAction} className="space-y-3">
+              <div>
+                <label className="label">{t("Evaluation period")}</label>
+                <select className="input" name="period">
+                  {choices.map((c) => (
+                    <option key={`${c.year}-${c.index}`} value={`${c.year}-${c.index}`}>
+                      {periodLabel(t, { year: c.year, frequency: user.org.frequency, index: c.index })}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <button className="btn-primary" type="submit">{t("Open")}</button>
+            </PopupForm>
+          ) : (
+            <p className="text-sm text-slate-500">{t("No period can be opened right now.")}</p>
+          )}
+        </section>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {listed.map((p) => {
+            const evs = visible ? p.evaluations.filter((e) => visible.has(e.employeeId)) : p.evaluations;
+            const final = evs.filter((e) => e.final).length;
+            const share = evs.length ? (final / evs.length) * 100 : 0;
+            return (
+              <Link key={p.id} href={`/evaluations/${p.id}`} className="card space-y-2 hover:shadow-md">
+                <div className="flex items-center gap-2">
+                  <h2 className="me-auto font-semibold">{periodLabel(t, p)}</h2>
+                  {p.closed && <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{t("Closed")}</span>}
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden>
+                  <div className="h-full rounded-full bg-emerald-600" style={{ width: `${share}%` }} />
+                </div>
+                <p className="text-sm text-slate-600">{t("{final} of {total} results in", { final: num(t, final), total: num(t, evs.length) })}</p>
+                <p className="text-xs text-slate-500">{t("Deadline: {date}", { date: formatDate(p.deadline, t.locale) })}</p>
+              </Link>
+            );
+          })}
+          {listed.length === 0 && (
+            <p className="text-slate-500">{tab === "done" ? t("No period has been completed yet.") : t("No period is in progress.")}</p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
