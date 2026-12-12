@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getPrices, priceSpan, type Prices } from "@/lib/pricing";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { makeT } from "@/lib/i18n";
+import { dirOf, makeT } from "@/lib/i18n";
 import { APP_FULL_NAME, appName, INFO_EMAIL, MAKER_CONTACT, makerPhone, SUPPORT_EMAIL } from "@/lib/brand";
 import { DEMO_SLUG, demoCompany } from "@/lib/demo";
 import { alternatesFor, SITE_URL, twinOf, type SiteLang } from "@/lib/site";
@@ -16,12 +16,17 @@ const SEO = {
   en: {
     headline: "RASAD: AI-based staff performance assessment",
     summary:
-      "AI-based staff performance assessment: your company's AI scores every person with a reason for each score, beside up to three human scorers, on weighted efficiency and effectiveness factors, with automatic averages, reminders and reports. In English and Persian.",
+      "AI-based staff performance assessment: your company's AI scores every person with a reason for each score, beside up to three human scorers, on weighted efficiency and effectiveness factors, with automatic averages, reminders and reports. In English, French and Arabic.",
   },
-  fa: {
-    headline: "رصد: ارزیابی عملکرد کارکنان مبتنی بر هوش مصنوعی",
+  fr: {
+    headline: "RASAD : évaluation de la performance du personnel par l'IA",
     summary:
-      "ارزیابی عملکرد کارکنان مبتنی بر هوش مصنوعی: هوش مصنوعی شرکت شما به هر نفر با دلیل هر امتیاز نمره می‌دهد، کنار حداکثر سه امتیازدهنده انسانی، بر اساس شاخص‌های وزن‌دار کارایی و اثربخشی، با میانگین خودکار، یادآوری و گزارش. به فارسی و انگلیسی، با تاریخ شمسی.",
+      "Évaluation de la performance du personnel par l'IA : l'IA de votre entreprise note chaque personne en justifiant chaque note, aux côtés de trois évaluateurs humains au plus, sur des critères pondérés d'efficience et d'efficacité, avec moyennes automatiques, rappels et rapports. En français, en anglais et en arabe.",
+  },
+  ar: {
+    headline: "رصد: تقييم أداء الموظفين بالذكاء الاصطناعي",
+    summary:
+      "تقييم أداء الموظفين بالذكاء الاصطناعي: يمنح الذكاء الاصطناعي لشركتك كل موظف درجة مع سبب كل درجة، إلى جانب ما يصل إلى ثلاثة مقيّمين من البشر، وفق معايير موزونة للكفاءة والفعالية، مع متوسطات تلقائية وتذكيرات وتقارير. بالعربية والإنجليزية والفرنسية.",
   },
 };
 
@@ -40,7 +45,7 @@ export function landingMetadata(lang: SiteLang): Metadata {
       siteName: appName(lang),
       title: s.headline,
       description: s.summary,
-      locale: lang === "fa" ? "fa_IR" : "en_US",
+      locale: { en: "en_US", fr: "fr_FR", ar: "ar_AR" }[lang],
       images: [image],
     },
     twitter: { card: "summary_large_image", title: s.headline, description: s.summary, images: [image.url] },
@@ -49,7 +54,6 @@ export function landingMetadata(lang: SiteLang): Metadata {
 
 /** Organization and SoftwareApplication, with the yearly prices of the pricing page. */
 function jsonLd(lang: SiteLang, prices: Prices) {
-  const toman = priceSpan(prices, "toman");
   const usd = priceSpan(prices, "usd");
   return [
     {
@@ -68,13 +72,9 @@ function jsonLd(lang: SiteLang, prices: Prices) {
       url: alternatesFor(twinOf("/", lang)).canonical,
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
-      inLanguage: ["en", "fa"],
+      inLanguage: ["en", "fr", "ar"],
       description: SEO[lang].summary,
-      // Toman are tens of rials.
-      offers:
-        lang === "fa"
-          ? toman && { "@type": "AggregateOffer", priceCurrency: "IRR", lowPrice: toman.low * 10, highPrice: toman.high * 10, offerCount: toman.count }
-          : usd && { "@type": "AggregateOffer", priceCurrency: "USD", lowPrice: usd.low, highPrice: usd.high, offerCount: usd.count },
+      offers: usd && { "@type": "AggregateOffer", priceCurrency: "USD", lowPrice: usd.low, highPrice: usd.high, offerCount: usd.count },
     },
   ];
 }
@@ -98,24 +98,23 @@ async function demoPeople(lang: SiteLang): Promise<{ company: string; people: De
     });
     if (u) people.push({ role, label: `${label} · ${u.name}`, email: u.email });
   }
-  // The demo company is Persian; the English page names it in English.
-  const company = lang === "en" && /[\u0600-\u06FF]/.test(org.name) ? "Sample Company" : org.name;
+  const company = t(org.name);
   return { company, people };
 }
 
 /**
- * The public home page, entirely in one language (/ English, /fa Persian), in the Belcentra format: the
+ * The public home page, entirely in one language (/ English, /fr French, /ar Arabic), in the Belcentra format: the
  * product shown in real screenshots of the demo, a demo card that signs straight in, and contact.
  */
 export async function Landing({ lang }: { lang: SiteLang }) {
   const t = makeT(lang);
   const pic = (name: string) => `/home/${lang}/${name}.webp`;
   const [{ company, people }, prices] = await Promise.all([demoPeople(lang), getPrices()]);
-  const from = priceSpan(prices, lang === "fa" ? "toman" : "usd")?.low;
+  const from = priceSpan(prices, "usd")?.low;
   const pricing = twinOf("/pricing", lang);
-  const num = (n: number) => new Intl.NumberFormat(lang === "fa" ? "fa-IR" : "en-US").format(n);
+  const num = (n: number) => new Intl.NumberFormat(t.locale).format(n);
   return (
-    <div className="lp lp-dark lp-home" lang={lang} dir={lang === "fa" ? "rtl" : "ltr"}>
+    <div className="lp lp-dark lp-home" lang={lang} dir={dirOf(lang)}>
       <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       <PageBackground />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(lang, prices)) }} />
@@ -129,7 +128,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
               <span className="lp-accent">{t("and trusted by people.")}</span>
             </h1>
             <p className="lp-lead">
-              {t("Your company's AI scores every person on weighted efficiency and effectiveness factors, with a reason for each score, beside their supervisor and up to two more scorers. It can even build your whole set of factors. HR approves, and staff see clear results. In Persian and English, on any device.")}
+              {t("Your company's AI scores every person on weighted efficiency and effectiveness factors, with a reason for each score, beside their supervisor and up to two more scorers. It can even build your whole set of factors. HR approves, and staff see clear results. In English, French and Arabic, on any device.")}
             </p>
             <div className="lp-buttons">
               <a className="lp-btn lp-btn-fill" href="#demo">{t("Try the demo")}</a>
@@ -193,7 +192,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
             <li className="lp-box">
               <span className="lp-num">{num(2)}</span>
               <h3>{t("Connect your AI")}</h3>
-              <p>{t("It suggests factors that fit your work, or builds the whole set. Or use ready-made factors or your own, evaluated yearly, every 6 months, every season or every month.")}</p>
+              <p>{t("It suggests factors that fit your work, or builds the whole set. Or use ready-made factors or your own, evaluated yearly, every 6 months, every 3 months or every month.")}</p>
             </li>
             <li className="lp-box">
               <span className="lp-num">{num(3)}</span>
@@ -282,15 +281,15 @@ export async function Landing({ lang }: { lang: SiteLang }) {
           </div>
           <div className="lp-box">
             <h3>{t("Yearly to monthly")}</h3>
-            <p>{t("Evaluate once a year, every 6 months, every season or every month.")}</p>
+            <p>{t("Evaluate once a year, every 6 months, every 3 months or every month.")}</p>
           </div>
           <div className="lp-box">
             <h3>{t("Import from Excel")}</h3>
             <p>{t("Bring in your staff list in one go, departments and supervisors included.")}</p>
           </div>
           <div className="lp-box">
-            <h3>{t("Persian and English")}</h3>
-            <p>{t("Every screen in both languages, with Jalali dates in Persian.")}</p>
+            <h3>{t("English, French and Arabic")}</h3>
+            <p>{t("Every screen in all three languages, with Arabic written right to left.")}</p>
           </div>
         </section>
 
@@ -298,7 +297,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
           <p className="lp-eyebrow">{t("Pricing")}</p>
           <h2>{t("Simple pricing, sized to your company")}</h2>
           {from != null && (
-            <p className="lp-price">{lang === "fa" ? t("From {price} toman a year", { price: num(from) }) : t("From {price} a year", { price: `$${num(from)}` })}</p>
+            <p className="lp-price">{t("From {price} a year", { price: `$${num(from)}` })}</p>
           )}
           <p className="lp-muted lp-narrow">{t("The price depends only on how many staff you evaluate, and how often, so a small company doesn't pay what a large one does. Every feature in every plan.")}</p>
           <Link className="lp-btn lp-btn-line" href={pricing}>{t("See pricing")}</Link>
@@ -352,7 +351,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
               [t("Can we use our own factors?"), t("Yes. Use the ready-made efficiency and effectiveness factors, or define your own and give each one its weight.")],
               [t("Can a scorer be changed?"), t("Yes. HR can change a person's supervisor or other scorers at any time, or give a whole department a new scorer at once.")],
               [t("What happens if someone is under 50 % twice in a row?"), t("HR gets an alert and records a decision, so it is followed up early, with a conversation, training or a change of role.")],
-              [t("Does RASAD work in Persian with Jalali dates?"), t("Yes. Every screen is in Persian and English, and Persian screens use Jalali dates.")],
+              [t("Which languages does RASAD speak?"), t("English, French and Arabic. Each company chooses its languages, and each person picks theirs.")],
               [t("What will it cost for our company?"), t("It depends on how many staff you evaluate and how often. The pricing page shows the price for every size.")],
             ].map(([q, a]) => (
               <details key={q}>
@@ -383,7 +382,7 @@ export async function Landing({ lang }: { lang: SiteLang }) {
             </Link>
             <a className="lp-box" href={`tel:${MAKER_CONTACT.phone.tel}`}>
               <h3>{t("Call us")}</h3>
-              <p><b dir="ltr">{makerPhone(lang)}</b></p>
+              <p><b dir="ltr">{makerPhone()}</b></p>
             </a>
           </div>
         </section>

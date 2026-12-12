@@ -2,7 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { canManage, canScore, requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
-import { dateToJalali, formatDate, today } from "@/lib/dates";
+import { formatDate, today } from "@/lib/dates";
 import { num, periodLabel } from "@/lib/format";
 import { finalizeDue, periodChoices, scoredBy, teamOf } from "@/lib/evaluations";
 import { Flash } from "@/components/Flash";
@@ -35,7 +35,7 @@ export default async function EvaluationsPage({ searchParams }: { searchParams: 
   ]);
 
   const opened = new Set(periods.map((p) => `${p.year}-${p.frequency}-${p.index}`));
-  const choices = manage ? periodChoices(user.org.frequency, dateToJalali(today()).jy, opened) : [];
+  const choices = manage ? periodChoices(user.org.frequency, today().getUTCFullYear(), opened) : [];
   const shownPeriods = manage ? periods : periods.filter((p) => p.evaluations.some((e) => visible!.has(e.employeeId)));
 
   return (

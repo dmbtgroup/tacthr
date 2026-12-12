@@ -2,9 +2,12 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { db } from "./db";
+import { companyLangs, type Lang } from "./i18n";
 import { MAX_SCORE, MIN_SCORE } from "./calc";
 import { recompute } from "./evaluations";
 import { msg } from "./i18n/message";
+
+const LANG_NAMES_EN: Record<Lang, string> = { en: "English", fr: "French", ar: "Arabic" };
 
 type Tx = Prisma.TransactionClient;
 
@@ -161,6 +164,12 @@ export const MAX_SUGGESTED_WEIGHT = 10;
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /** The company's evaluation mode, its factors, and the AI's suggestions waiting for HR or turned down. */
+/** The language the AI writes its reasons, titles and descriptions in: the company's first one. */
+export async function aiLanguage(a: AiAccess) {
+  const org = await db.organization.findUniqueOrThrow({ where: { id: a.orgId }, select: { languages: true } });
+  return LANG_NAMES_EN[companyLangs(org.languages)[0]];
+}
+
 export async function aiCompanyFactors(a: AiAccess) {
   const org = await db.organization.findUniqueOrThrow({ where: { id: a.orgId }, select: { mode: true } });
   const [factors, suggestions] = await Promise.all([

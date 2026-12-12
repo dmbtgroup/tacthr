@@ -199,21 +199,21 @@ export async function deleteDepartment(form: FormData) {
 
 /**
  * Imports staff from an Excel sheet: personnel no., first name, last name, job title, department,
- * supervisor's personnel no., start date (Jalali or Gregorian), full-time (yes/no), then father's name,
+ * supervisor's personnel no., start date, full-time (yes/no), then father's name,
  * national ID, ID card no., date of birth, married (yes/no), phone, email, home address, education level,
  * field of study, prior experience. People are matched by personnel number: existing ones are updated,
  * new ones added; departments are created as needed.
  */
-const NO = ["no", "n", "0", "خیر", "نه", "پاره‌وقت", "پاره وقت", "false", "مجرد", "single"];
+const NO = ["no", "n", "0", "false", "single", "part-time", "non", "célibataire", "temps partiel", "لا", "أعزب", "عزباء", "دوام جزئي"];
 
-/** Education as written in a sheet, in English or Persian. */
+/** Education as written in a sheet, in English, French or Arabic. */
 function educationOf(v: string): Education | null {
   const s = v.toLowerCase();
   if (!s) return null;
-  if (/دکتر|doct|phd/.test(s)) return "DOCTORATE";
-  if (/ارشد|master/.test(s)) return "MASTER";
-  if (/کارشناسی|لیسانس|bachel/.test(s)) return "BACHELOR";
-  if (/کاردانی|فوق دیپلم|associate/.test(s)) return "ASSOCIATE";
+  if (/doct|phd|دكتوراه|دكتوراة/.test(s)) return "DOCTORATE";
+  if (/master|maîtrise|maitrise|ماجستير/.test(s)) return "MASTER";
+  if (/bachel|licence|baccalauréat universitaire|بكالوريوس|ليسانس/.test(s)) return "BACHELOR";
+  if (/associate|bts|dut|دبلوم عال|دبلوم متوسط/.test(s)) return "ASSOCIATE";
   return "DIPLOMA";
 }
 

@@ -82,7 +82,7 @@ export const HELP = {
   },
   prices: {
     title: "Pricing",
-    text: "The yearly prices on the pricing page: one row per staff range, with a price in toman and in dollars for each evaluation frequency. Leave “Staff to” empty for the last range. The first-year discount is shown with the prices; 0 shows none.",
+    text: "The yearly prices on the pricing page: one row per staff range, with a price in dollars for each evaluation frequency. Leave “Staff to” empty for the last range. The first-year discount is shown with the prices; 0 shows none.",
   },
   aiScorer: {
     title: "AI scorer",

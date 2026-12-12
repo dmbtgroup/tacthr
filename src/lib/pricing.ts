@@ -10,7 +10,6 @@ export type Band = {
   minStaff: number;
   /** null: "or more". */
   maxStaff: number | null;
-  toman: Record<PriceFreq, number>;
   usd: Record<PriceFreq, number>;
 };
 
@@ -28,7 +27,6 @@ export async function getPrices(): Promise<Prices> {
       id: r.id,
       minStaff: r.minStaff,
       maxStaff: r.maxStaff,
-      toman: { YEARLY: r.tomanYearly, HALF: r.tomanHalf, QUARTER: r.tomanQuarter, MONTH: r.tomanMonth },
       usd: { YEARLY: r.usdYearly, HALF: r.usdHalf, QUARTER: r.usdQuarter, MONTH: r.usdMonth },
     })),
   };
@@ -40,7 +38,7 @@ export function bandTop(b: { minStaff: number; maxStaff: number | null }) {
 }
 
 /** The lowest and highest yearly price, for the home page and search engines. */
-export function priceSpan(p: Prices, currency: "toman" | "usd") {
+export function priceSpan(p: Prices, currency: "usd") {
   const all = p.bands.flatMap((b) => PRICE_FREQS.map((f) => b[currency][f]));
   return all.length ? { low: Math.min(...all), high: Math.max(...all), count: all.length } : null;
 }

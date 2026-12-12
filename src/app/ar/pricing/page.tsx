@@ -1,7 +1,7 @@
 import { PricingPage, pricingMetadata } from "@/components/landing/PricingPage";
 
-export const metadata = pricingMetadata("fa");
+export const metadata = pricingMetadata("ar");
 
 export default function Page() {
-  return <PricingPage lang="fa" />;
+  return <PricingPage lang="ar" />;
 }

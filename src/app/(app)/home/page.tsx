@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { canManage, requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
-import { dateToJalali, daysBetween, formatDate, periodDeadline, periodRange, today } from "@/lib/dates";
+import { daysBetween, formatDate, periodDeadline, periodRange, today } from "@/lib/dates";
 import { num, periodLabel } from "@/lib/format";
 import { finalizeDue, periodChoices, scoredBy, teamOf } from "@/lib/evaluations";
 import { ScorePct } from "@/components/Score";
@@ -64,7 +64,7 @@ export default async function HomePage() {
   const opened = await db.period.findMany({ where: { organizationId: orgId }, select: { year: true, frequency: true, index: true } });
   // Periods to open now: those whose scoring deadline hasn't passed.
   const toOpen = manage
-    ? periodChoices(user.org.frequency, dateToJalali(today()).jy, new Set(opened.map((p) => `${p.year}-${p.frequency}-${p.index}`))).filter(
+    ? periodChoices(user.org.frequency, today().getUTCFullYear(), new Set(opened.map((p) => `${p.year}-${p.frequency}-${p.index}`))).filter(
         (c) => periodDeadline(periodRange(c.year, user.org.frequency, c.index).end, user.org.frequency) >= today(),
       )
     : [];

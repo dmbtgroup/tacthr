@@ -17,12 +17,20 @@ export async function middleware(req: NextRequest) {
   if (path.startsWith("/api/cron/")) return noindex(NextResponse.next());
   if (path === "/robots.txt" || path === "/sitemap.xml") return NextResponse.next();
 
-  // Public pages: one address per language. The English address sends a visitor who chose Persian to the twin.
+  // The former Persian pages now go to the English ones.
+  if (path === "/fa" || path.startsWith("/fa/")) {
+    const url = req.nextUrl.clone();
+    url.pathname = path.slice(3) || "/";
+    return NextResponse.redirect(url, 301);
+  }
+
+  // Public pages: one address per language. The English address sends a visitor who chose French or Arabic to the twin.
   const pageLang = langOfPath(path);
   if (pageLang) {
-    if (pageLang === "en" && req.cookies.get("lang")?.value === "fa") {
+    const chosen = req.cookies.get("lang")?.value;
+    if (pageLang === "en" && (chosen === "fr" || chosen === "ar")) {
       const url = req.nextUrl.clone();
-      url.pathname = twinOf(path, "fa");
+      url.pathname = twinOf(path, chosen);
       return NextResponse.redirect(url);
     }
     const requestHeaders = new Headers(req.headers);

@@ -30,17 +30,12 @@ function Check() {
 export function Pricing({ prices }: { prices: Prices }) {
   const t = useT();
   const [freq, setFreq] = useState<Freq>("HALF");
-  const fa = t.lang === "fa";
   const fmt = (v: number) => new Intl.NumberFormat(t.locale).format(v);
   const label = (b: Band) =>
     b.maxStaff == null ? t("{n} staff or more", { n: fmt(b.minStaff) }) : t("{from}–{to} staff", { from: fmt(b.minStaff), to: fmt(b.maxStaff) });
   const off = prices.discount;
-  const money = (s: Band) =>
-    fa ? new Intl.NumberFormat("fa-IR").format(s.toman[freq]) : `$${new Intl.NumberFormat("en-US").format(s.usd[freq])}`;
-  const perPerson = (s: Band) =>
-    fa
-      ? new Intl.NumberFormat("fa-IR").format(Math.round(s.toman[freq] / topOf(s) / 1000) * 1000)
-      : `$${(s.usd[freq] / topOf(s)).toFixed(2)}`;
+  const money = (s: Band) => `$${new Intl.NumberFormat("en-US").format(s.usd[freq])}`;
+  const perPerson = (s: Band) => `$${(s.usd[freq] / topOf(s)).toFixed(2)}`;
   const n = EVALUATIONS[freq];
   return (
     <section id="pricing" className="scroll-mt-6 space-y-6">
@@ -81,8 +76,7 @@ export function Pricing({ prices }: { prices: Prices }) {
               )}
               <p className="font-bold text-ink">{label(s)}</p>
               <p className="mt-3 whitespace-nowrap text-3xl font-extrabold text-slate-800">
-                {money(s)}
-                {fa && <span className="ms-1 text-sm font-medium text-slate-500">{t("toman")}</span>}
+                <span dir="ltr">{money(s)}</span>
               </p>
               <p className="text-xs text-slate-500">{t("a year, before tax")}</p>
               {off > 0 && <span className="mt-3 self-start rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">{t("−{n} % in the first year", { n: fmt(off) })}</span>}
@@ -93,7 +87,7 @@ export function Pricing({ prices }: { prices: Prices }) {
                 {last && <li className="flex gap-2"><Check />{t("Help with setup and import")}</li>}
               </ul>
               <p className="mt-auto rounded-lg bg-slate-100 px-3 py-2 text-xs text-slate-600">
-                {t("About {price} per person a year at {n} staff", { price: `${perPerson(s)}${fa ? ` ${t("toman")}` : ""}`, n: fmt(topOf(s)) })}
+                {t("About {price} per person a year at {n} staff", { price: perPerson(s), n: fmt(topOf(s)) })}
               </p>
               <a
                 href={`mailto:${INFO_EMAIL}?subject=RASAD`}
@@ -106,7 +100,7 @@ export function Pricing({ prices }: { prices: Prices }) {
         })}
       </div>
       <p className="text-center text-sm text-slate-600">
-        {t("Every plan: up to three scorers per person, both evaluation modes, notifications and reminders, reports and rankings, Persian and English, and staff import from Excel.")}{" "}
+        {t("Every plan: up to three scorers per person, both evaluation modes, notifications and reminders, reports and rankings, English, French and Arabic, and staff import from Excel.")}{" "}
         <Link href="/try" className="font-medium text-brand-700 hover:underline">{t("Try the demo")}</Link>
       </p>
     </section>

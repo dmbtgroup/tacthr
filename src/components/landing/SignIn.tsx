@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { makeT } from "@/lib/i18n";
+import { dirOf, makeT } from "@/lib/i18n";
 import { alternatesFor, SITE_URL, twinOf, type SiteLang } from "@/lib/site";
 import { signIn } from "@/app/login/actions";
 import { PublicFooter, PublicHeader } from "../PublicFrame";
@@ -15,7 +15,7 @@ export function signInMetadata(lang: SiteLang): Metadata {
 /** The public frame around the sign-in cards: header, a centred card, footer. */
 export function SignInFrame({ lang, path, active, children }: { lang: SiteLang; path: string; active?: "signin"; children: ReactNode }) {
   return (
-    <div className="lp" lang={lang} dir={lang === "fa" ? "rtl" : "ltr"}>
+    <div className="lp" lang={lang} dir={dirOf(lang)}>
       <PublicHeader lang={lang} path={path} active={active} />
       <main className="lp-wrap lp-signin">{children}</main>
       <PublicFooter lang={lang} />

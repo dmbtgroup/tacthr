@@ -3,7 +3,7 @@
 import { createContext, useContext, useMemo } from "react";
 import { makeT, type Lang } from "@/lib/i18n";
 
-const LangContext = createContext<Lang>("fa");
+const LangContext = createContext<Lang>("en");
 
 /** Gives client components the visitor's language. */
 export function I18nProvider({ lang, children }: { lang: Lang; children: React.ReactNode }) {

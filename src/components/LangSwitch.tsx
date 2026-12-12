@@ -2,9 +2,9 @@ import { setLang } from "@/lib/i18n/actions";
 import { getLang, getLanguages } from "@/lib/i18n/server";
 import type { Lang } from "@/lib/i18n";
 
-const NAMES: Record<Lang, [string, string]> = { fa: ["فا", "فارسی"], en: ["EN", "English"] };
+const NAMES: Record<Lang, [string, string]> = { en: ["EN", "English"], fr: ["FR", "Français"], ar: ["ع", "العربية"] };
 
-/** The switch between the company's languages (فا | EN); the choice is kept in a cookie. Hidden with one language. */
+/** The switch between the company's languages (EN | FR | ع); the choice is kept in a cookie. Hidden with one language. */
 export async function LangSwitch() {
   const [lang, langs] = await Promise.all([getLang(), getLanguages()]);
   if (langs.length < 2) return null;

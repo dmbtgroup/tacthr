@@ -1,4 +1,4 @@
-// Lists English UI text that has no Persian (src/lib/i18n/fa.ts) translation.
+// Lists English UI text that has no French (src/lib/i18n/fr.ts) or Arabic (src/lib/i18n/ar.ts) translation.
 // Usage: node scripts/i18n-check.mjs   (exits 1 when something is missing)
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -8,7 +8,7 @@ const files = [];
   for (const f of readdirSync(dir)) {
     const p = join(dir, f);
     if (statSync(p).isDirectory()) walk(p);
-    else if (/\.(tsx?|mjs)$/.test(f) && !/i18n\/fa\.ts$/.test(p) && !/\.test\.ts$/.test(p)) files.push(p);
+    else if (/\.(tsx?|mjs)$/.test(f) && !/i18n\/(fr|ar)\.ts$/.test(p) && !/\.test\.ts$/.test(p)) files.push(p);
   }
 })("src");
 
@@ -45,7 +45,7 @@ for (const f of files) {
       }
 }
 let failed = false;
-for (const [file, language] of [["src/lib/i18n/fa.ts", "Persian"]]) {
+for (const [file, language] of [["src/lib/i18n/fr.ts", "French"], ["src/lib/i18n/ar.ts", "Arabic"]]) {
   const dict = readFileSync(file, "utf8");
   const have = new Set([...dict.matchAll(new RegExp(String.raw`^\s*${str}:`, "gm"))].map((m) => JSON.parse(`"${m[1]}"`)));
   const missing = [...keys].filter((k) => !have.has(k)).sort();

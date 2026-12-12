@@ -41,7 +41,7 @@ export default async function PeriodPage({
     (e) => (!sp.dept || e.employee.departmentId === sp.dept) && (!sp.status || (sp.status === "final" ? e.final : !e.final)),
   );
   const departments = [...new Map(mine.filter((e) => e.employee.department).map((e) => [e.employee.department!.id, e.employee.department!])).values()].sort(
-    (a, b) => a.name.localeCompare(b.name, "fa"),
+    (a, b) => a.name.localeCompare(b.name, t.locale),
   );
   const finals = mine.filter((e) => e.final).length;
   const late = !period.closed && period.deadline < today() && finals < mine.length;

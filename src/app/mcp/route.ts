@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { aiCompanyFactors, aiFactors, aiFromBearer, AiError, aiLog, aiPeople, aiPeriods, aiSubmit, aiSuggest, MAX_SUGGESTED_WEIGHT, type AiAccess } from "@/lib/ai";
+import { aiCompanyFactors, aiFactors, aiFromBearer, AiError, aiLanguage, aiLog, aiPeople, aiPeriods, aiSubmit, aiSuggest, MAX_SUGGESTED_WEIGHT, type AiAccess } from "@/lib/ai";
 import { bearer, CORS, json, preflight, unauthorized } from "@/lib/ai-http";
 
 /**
@@ -16,7 +16,7 @@ const period_id = { type: "string", description: "A period_id from list_periods.
 const TOOLS = [
   {
     name: "list_periods",
-    description: "The company's open evaluation periods. Scores are sent for one period at a time.",
+    description: "The company's language and its open evaluation periods. Scores are sent for one period at a time; write every reason, title and description in the company's language.",
     inputSchema: { type: "object", properties: {} },
     annotations: { readOnlyHint: true },
   },
@@ -99,7 +99,7 @@ const str = (v: unknown) => (typeof v === "string" ? v : "");
 async function callTool(a: AiAccess, name: string, args: Record<string, unknown>) {
   switch (name) {
     case "list_periods":
-      return { periods: await aiPeriods(a) };
+      return { language: await aiLanguage(a), periods: await aiPeriods(a) };
     case "list_people":
       return { people: await aiPeople(a, str(args.period_id)) };
     case "list_factors":
@@ -126,7 +126,7 @@ async function handle(a: AiAccess, m: Rpc) {
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: "RASAD", version: "1.0.0" },
         instructions:
-          "Score the company's staff: list_periods, then list_people and list_factors for a period, then submit_scores for each person. To shape what people are scored on, read list_company_factors and send suggest_factors; HR accepts or rejects each suggestion.",
+          "Score the company's staff: list_periods, then list_people and list_factors for a period, then submit_scores for each person. To shape what people are scored on, read list_company_factors and send suggest_factors; HR accepts or rejects each suggestion. Write every reason, title and description in the company's language, which list_periods gives.",
       });
     }
     case "ping":

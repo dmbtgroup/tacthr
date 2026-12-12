@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { canManage, canScore, requireUser } from "@/lib/auth";
 import { MAX_SCORE, MIN_SCORE, sheetComplete } from "@/lib/calc";
-import { dateToJalali, graceDays, periodRange, today } from "@/lib/dates";
+import { graceDays, periodRange, today } from "@/lib/dates";
 import { parseNum } from "@/lib/format";
 import { msg } from "@/lib/i18n/message";
 import { notifyCompleted } from "@/lib/notify";
@@ -24,7 +24,7 @@ export async function openPeriodAction(form: FormData) {
       (p) => `${p.year}-${p.frequency}-${p.index}`,
     ),
   );
-  const ok = periodChoices(freq, dateToJalali(today()).jy, opened).some((c) => c.year === y && c.index === i);
+  const ok = periodChoices(freq, today().getUTCFullYear(), opened).some((c) => c.year === y && c.index === i);
   if (!ok) go("/evaluations", "error", "Choose a period.");
   const { end } = periodRange(y, freq, i);
   const opens = new Date(end);

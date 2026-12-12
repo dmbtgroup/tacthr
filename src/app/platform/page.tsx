@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { requirePlatformAdmin } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
-import type { T } from "@/lib/i18n";
+import { LANG_NAMES, LANGS, type T } from "@/lib/i18n";
 import type { Frequency } from "@prisma/client";
 import { frequencyName, modeName, modeNames, num, type Mode } from "@/lib/format";
 import { Flash } from "@/components/Flash";
@@ -75,12 +75,11 @@ function CompanyFields({ t, c }: { t: T; c?: Company }) {
         <div>
           <label className="label">{t("Languages")}</label>
           <div className="flex gap-4 py-2 text-sm">
-            <label className="flex items-center gap-1.5">
-              <input type="checkbox" name="lang_fa" defaultChecked={!c || c.languages.includes("fa")} /> فارسی
-            </label>
-            <label className="flex items-center gap-1.5">
-              <input type="checkbox" name="lang_en" defaultChecked={!c || c.languages.includes("en")} /> English
-            </label>
+            {LANGS.map((l) => (
+              <label key={l} className="flex items-center gap-1.5">
+                <input type="checkbox" name={`lang_${l}`} defaultChecked={!c || c.languages.includes(l)} /> <span lang={l}>{LANG_NAMES[l]}</span>
+              </label>
+            ))}
           </div>
         </div>
       </div>
@@ -92,7 +91,7 @@ function staffRange(t: T, b: { minStaff: number; maxStaff: number | null }) {
   return b.maxStaff == null ? t("{n} staff or more", { n: num(t, b.minStaff) }) : t("{from}–{to} staff", { from: num(t, b.minStaff), to: num(t, b.maxStaff) });
 }
 
-/** A staff range and its yearly prices: one row per evaluation frequency, toman and dollars side by side. */
+/** A staff range and its yearly prices in dollars: one row per evaluation frequency. */
 function PriceBandForm({ t, b }: { t: T; b?: Band }) {
   return (
     <form action={savePriceBand} className="space-y-4 text-start">
@@ -107,16 +106,14 @@ function PriceBandForm({ t, b }: { t: T; b?: Band }) {
           <input className="input text-center" name="maxStaff" inputMode="numeric" dir="ltr" defaultValue={b?.maxStaff ?? ""} placeholder={t("or more")} />
         </div>
       </div>
-      <div className="grid grid-cols-[minmax(7rem,auto)_1fr_1fr] items-center gap-x-3 gap-y-2">
+      <div className="grid grid-cols-[minmax(7rem,auto)_1fr] items-center gap-x-3 gap-y-2">
         <span />
-        <span className="label mb-0">{t("Yearly price (toman)")}</span>
         <span className="label mb-0">{t("Yearly price (dollars)")}</span>
         {PRICE_FREQS.map((f) => {
           const key = { YEARLY: "Yearly", HALF: "Half", QUARTER: "Quarter", MONTH: "Month" }[f];
           return (
             <div key={f} className="contents">
               <span className="text-sm font-medium text-slate-700">{frequencyName(t, f)}</span>
-              <input className="input text-end" name={`toman${key}`} inputMode="numeric" dir="ltr" defaultValue={b?.toman[f]} required />
               <input className="input text-end" name={`usd${key}`} inputMode="numeric" dir="ltr" defaultValue={b?.usd[f]} required />
             </div>
           );
@@ -343,8 +340,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                 <td data-label={t("Staff")} className="whitespace-nowrap font-medium">{staffRange(t, b)}</td>
                 {PRICE_FREQS.map((f) => (
                   <td key={f} data-label={frequencyName(t, f)} className="whitespace-nowrap text-end">
-                    <div>{num(t, b.toman[f])} <span className="text-xs text-slate-500">{t("toman")}</span></div>
-                    <div className="text-xs text-slate-500" dir="ltr">${num(t, b.usd[f])}</div>
+                    <div dir="ltr">${num(t, b.usd[f])}</div>
                   </td>
                 ))}
                 <td className="whitespace-nowrap text-end">

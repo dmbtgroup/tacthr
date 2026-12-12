@@ -2,7 +2,7 @@ import "server-only";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
 import type { Frequency } from "@prisma/client";
-import { dateToJalali, jalaliToDate, PER_YEAR, periodRange, today } from "./dates";
+import { PER_YEAR, periodRange, today, utcDate } from "./dates";
 import { openPeriod, recompute } from "./evaluations";
 import { seedFactors } from "./orgs";
 import { DEMO_FACTORS, DEMO_SUGGESTIONS } from "./defaults";
@@ -14,39 +14,35 @@ import { DEMO_FACTORS, DEMO_SUGGESTIONS } from "./defaults";
 export const DEMO_PASSWORD = "Demo12345";
 
 const FIRST = [
-  "آرش", "نیلوفر", "بهرام", "مهسا", "کاوه", "ترانه", "سامان", "پریسا", "رامین", "شیدا",
-  "فرهاد", "یاسمن", "بابک", "الهام", "پویا", "مینا", "سهراب", "لاله", "کیان", "نگار",
-  "داریوش", "رویا", "امید", "سپیده", "بردیا", "آیدا", "نیما", "غزل", "سینا", "مریم",
-  "کامران", "نسترن", "هومن", "سارا", "پیمان", "شبنم", "آرمین", "هستی", "مهیار", "ژاله",
+  "Adam", "Sofia", "Karim", "Léa", "Omar", "Nadia", "Lucas", "Yasmin", "Samir", "Chloé",
+  "Daniel", "Amira", "Hugo", "Lina", "Youssef", "Emma", "Rami", "Clara", "Malik", "Inès",
+  "Nathan", "Salma", "Elias", "Maya", "Bilal", "Julia", "Tarek", "Zoé", "Hamza", "Laura",
+  "Rayan", "Alice", "Nabil", "Sarah", "Louis", "Hana", "Jonas", "Rania", "Victor", "Dina",
 ];
-const EN_FIRST = [
-  "arash", "niloufar", "bahram", "mahsa", "kaveh", "taraneh", "saman", "parisa", "ramin", "sheida",
-  "farhad", "yasaman", "babak", "elham", "pouya", "mina", "sohrab", "laleh", "kian", "negar",
-  "dariush", "roya", "omid", "sepideh", "bardia", "aida", "nima", "ghazal", "sina", "maryam",
-  "kamran", "nastaran", "houman", "sara", "peyman", "shabnam", "armin", "hasti", "mahyar", "jaleh",
-];
+/** The first names without accents, for the email addresses. */
+const EN_FIRST = FIRST.map((n) => n.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase());
 const LAST = [
-  "کیانی", "مهرآبادی", "رستگار", "نوروزی", "پارسا", "آذرنوش", "شکیبا", "روشن", "افشار", "بهاری",
-  "نیک‌پور", "فرزانه", "آرمان", "سپهری", "دلاور", "خرسندی", "تابان", "مهرزاد", "صبوری", "آریان",
-  "یکتا", "نامدار", "جهان‌بین", "ستوده", "کوشا", "پاکزاد", "رهنما", "سرمدی", "امینی", "نوبخت",
-  "شریفی", "دانا", "فرهمند", "بیگی", "نادری", "ثابت", "مقدم", "راد", "حکیمی", "زمانی",
+  "Morel", "Haddad", "Lambert", "Saleh", "Garnier", "Nassar", "Fontaine", "Khoury", "Renard", "Mansour",
+  "Perrin", "Aziz", "Blanchard", "Farah", "Rousseau", "Hamdi", "Lemaire", "Tahan", "Marchand", "Daher",
+  "Bertin", "Rahal", "Chevalier", "Jaber", "Leclerc", "Sabbagh", "Gauthier", "Najjar", "Lefort", "Kassem",
+  "Moreau", "Hakim", "Dumont", "Barakat", "Faure", "Halabi", "Girard", "Shami", "Roche", "Zein",
 ];
 
 /** Departments with their manager's title, staff titles and how well the unit does on the whole. */
 const UNITS: { name: string; manager: string; titles: string[]; offset: number }[] = [
   {
-    name: "تولید",
-    manager: "سرپرست تولید",
-    titles: ["اپراتور تولید", "اپراتور تولید", "اپراتور تولید", "تکنسین", "اپراتور تولید", "کنترل کیفیت", "اپراتور تولید", "تکنسین", "کنترل کیفیت"],
+    name: "Production",
+    manager: "Production supervisor",
+    titles: ["Production operator", "Production operator", "Production operator", "Technician", "Production operator", "Quality inspector", "Production operator", "Technician", "Quality inspector"],
     offset: -0.1,
   },
-  { name: "فنی و مهندسی", manager: "مدیر فنی", titles: ["کارشناس فنی", "کارشناس طراحی", "تکنسین", "کارشناس فنی", "کارشناس طراحی", "تکنسین"], offset: 0.25 },
-  { name: "مالی و اداری", manager: "سرپرست اداری", titles: ["حسابدار", "کارمند اداری", "انباردار", "حسابدار", "کارپرداز", "کارمند اداری"], offset: -0.25 },
-  { name: "فروش", manager: "مدیر فروش", titles: ["کارشناس فروش", "کارشناس فروش", "کارشناس بازاریابی", "کارشناس فروش", "کارشناس فروش", "کارشناس بازاریابی"], offset: 0.35 },
-  { name: "خدمات پس از فروش", manager: "سرپرست خدمات", titles: ["کارشناس خدمات", "کارشناس خدمات", "اپراتور مرکز تماس", "کارشناس خدمات", "اپراتور مرکز تماس", "کارشناس خدمات"], offset: 0 },
+  { name: "Engineering", manager: "Engineering manager", titles: ["Engineer", "Design engineer", "Technician", "Engineer", "Design engineer", "Technician"], offset: 0.25 },
+  { name: "Finance and administration", manager: "Administration supervisor", titles: ["Accountant", "Office clerk", "Storekeeper", "Accountant", "Buyer", "Office clerk"], offset: -0.25 },
+  { name: "Sales", manager: "Sales manager", titles: ["Sales representative", "Sales representative", "Marketing specialist", "Sales representative", "Sales representative", "Marketing specialist"], offset: 0.35 },
+  { name: "After-sales service", manager: "Service supervisor", titles: ["Service technician", "Service technician", "Call centre agent", "Service technician", "Call centre agent", "Service technician"], offset: 0 },
 ];
 
-const FIELDS = ["مهندسی صنایع", "حسابداری", "مدیریت بازرگانی", "مهندسی مکانیک", "مهندسی برق", "روانشناسی", "کامپیوتر"];
+const FIELDS = ["Industrial engineering", "Accounting", "Business administration", "Mechanical engineering", "Electrical engineering", "Psychology", "Computer science"];
 const EDUCATION = ["DIPLOMA", "ASSOCIATE", "BACHELOR", "BACHELOR", "MASTER"] as const;
 
 /** Six completed periods and the one running now. */
@@ -55,7 +51,7 @@ const PERIODS = 7;
 /** The last `n` periods that have started (the last one is running now), oldest first. */
 function recentPeriods(frequency: Frequency, n: number) {
   const now = today();
-  const y = dateToJalali(now).jy;
+  const y = now.getUTCFullYear();
   const all: { year: number; index: number; start: Date; end: Date }[] = [];
   for (let yy = y - 7; yy <= y; yy++)
     for (let i = 1; i <= PER_YEAR[frequency]; i++) all.push({ year: yy, index: i, ...periodRange(yy, frequency, i) });
@@ -111,7 +107,7 @@ export async function loadDemoData(organizationId: string): Promise<string | nul
   // The public demo shows made-up factors of its own (mode A), never the standard ones.
   if (org.slug === DEMO_SLUG)
     await db.$transaction(async (tx) => {
-      await tx.organization.update({ where: { id: organizationId }, data: { mode: "OWN" } });
+      await tx.organization.update({ where: { id: organizationId }, data: { mode: "OWN", name: "Sample Company", languages: ["en", "fr", "ar"] } });
       await tx.indicator.deleteMany({ where: { organizationId } });
       await tx.indicator.createMany({ data: DEMO_FACTORS.map((f, i) => ({ organizationId, ...f, position: i })) });
       await tx.aiSuggestion.deleteMany({ where: { organizationId } });
@@ -162,16 +158,16 @@ export async function loadDemoData(organizationId: string): Promise<string | nul
       const login = (employeeId: string, i: number, role: "HR" | "CEO" | "MANAGER" | "EMPLOYEE", name: string) =>
         tx.user.create({ data: { organizationId, name, email: email(i), passwordHash, role, employeeId } });
       // Most people were there before the first period; a few joined later.
-      const longAgo = (i: number) => jalaliToDate(first.year - 1 - Math.floor(noise(i, 3) * 8), ((i * 5) % 12) + 1, ((i * 11) % 28) + 1);
+      const longAgo = (i: number) => utcDate(first.year - 1 - Math.floor(noise(i, 3) * 8), ((i * 5) % 12) + 1, ((i * 11) % 28) + 1);
       const joinedDuring = (k: number) => {
         const s = new Date(periods[Math.min(k, periods.length - 1)].start);
         s.setUTCDate(s.getUTCDate() - 20);
         return s;
       };
 
-      const ceo = await person("مدیرعامل", null, null, longAgo(0), 0.4);
+      const ceo = await person("Chief executive", null, null, longAgo(0), 0.4);
       await login(ceo.id, 0, "CEO", `${ceo.firstName} ${ceo.lastName}`);
-      const hr = await person("سرپرست منابع انسانی", units[2].id, ceo.id, longAgo(1), 0.2);
+      const hr = await person("HR supervisor", units[2].id, ceo.id, longAgo(1), 0.2);
       await login(hr.id, 1, "HR", `${hr.firstName} ${hr.lastName}`);
 
       const managers: string[] = [];
@@ -281,7 +277,7 @@ export async function demoCompany() {
   let org = await db.organization.findUnique({ where: { slug: DEMO_SLUG } });
   if (!org)
     org = await db.$transaction(async (tx) => {
-      const o = await tx.organization.create({ data: { slug: DEMO_SLUG, name: "شرکت نمونه", mode: "OWN", frequency: "HALF", isDemo: true } });
+      const o = await tx.organization.create({ data: { slug: DEMO_SLUG, name: "Sample Company", mode: "OWN", frequency: "HALF", isDemo: true, languages: ["en", "fr", "ar"] } });
       await seedFactors(tx, o.id, "OWN");
       return o;
     });

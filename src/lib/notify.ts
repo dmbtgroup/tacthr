@@ -2,7 +2,7 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import { db } from "./db";
 import { msg } from "./i18n/message";
-import { dateToJalali, periodDeadline, periodRange, today } from "./dates";
+import { periodDeadline, periodRange, today } from "./dates";
 import { finalizeDue, periodChoices } from "./evaluations";
 
 type Client = Prisma.TransactionClient | typeof db;
@@ -89,7 +89,7 @@ export async function runRules(organizationId: string) {
 
   // 1. 20 days before a period ends (10 for monthly), HR is told to open it.
   const opened = await db.period.findMany({ where: { organizationId }, select: { year: true, frequency: true, index: true } });
-  const toOpen = periodChoices(org.frequency, dateToJalali(now).jy, new Set(opened.map((p) => `${p.year}-${p.frequency}-${p.index}`))).filter(
+  const toOpen = periodChoices(org.frequency, now.getUTCFullYear(), new Set(opened.map((p) => `${p.year}-${p.frequency}-${p.index}`))).filter(
     (c) => periodDeadline(periodRange(c.year, org.frequency, c.index).end, org.frequency) >= now,
   );
   for (const c of toOpen)

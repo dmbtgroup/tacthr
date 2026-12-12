@@ -1,3 +1,4 @@
+import { LANG_NAMES, LANGS } from "@/lib/i18n";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -26,7 +27,7 @@ async function saveSettings(form: FormData) {
   const share = parseNum(form.get("efficiencyShare"));
   if (share == null || !validShare(share))
     redirect(`/settings?error=${encodeURIComponent(msg("The efficiency share is a whole number from 0 to 100."))}`);
-  const languages = ["fa", "en"].filter((l) => form.get(`lang_${l}`));
+  const languages = LANGS.filter((l) => form.get(`lang_${l}`));
   const signer = String(form.get("reportHrId") ?? "");
   const hr = await hrUsers(user.org.id);
   const file = form.get("logo");
@@ -45,7 +46,7 @@ async function saveSettings(form: FormData) {
       where: { id: user.org.id },
       data: {
         efficiencyShare: share!,
-        languages: languages.length ? languages : ["fa"],
+        languages: languages.length ? languages : ["en"],
         reportHrId: hr.some((u) => u.id === signer) ? signer : null,
         mode,
         ...(logo ? { logo } : {}),
@@ -168,12 +169,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <div>
           <label className="label">{t("Languages")}</label>
           <div className="flex gap-4 text-sm">
-            <label className="flex items-center gap-1.5">
-              <input type="checkbox" name="lang_fa" defaultChecked={org.languages.includes("fa")} /> فارسی
-            </label>
-            <label className="flex items-center gap-1.5">
-              <input type="checkbox" name="lang_en" defaultChecked={org.languages.includes("en")} /> English
-            </label>
+            {LANGS.map((l) => (
+              <label key={l} className="flex items-center gap-1.5">
+                <input type="checkbox" name={`lang_${l}`} defaultChecked={org.languages.includes(l)} /> <span lang={l}>{LANG_NAMES[l]}</span>
+              </label>
+            ))}
           </div>
         </div>
       </section>

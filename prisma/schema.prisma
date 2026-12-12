@@ -66,7 +66,7 @@ model Organization {
   /// Efficiency's share of the total, out of 100; effectiveness has the rest.
   efficiencyShare Int          @default(50)
   /// Languages offered: "fa", "en".
-  languages       String[]     @default(["fa", "en"])
+  languages       String[]     @default(["en"])
   active          Boolean      @default(true)
   /// A demo company: only these take made-up demo data and can have it reloaded.
   isDemo          Boolean      @default(false)
@@ -197,7 +197,7 @@ model Period {
   id              String            @id @default(cuid())
   organizationId  String
   organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  /// Jalali year, e.g. 1404.
+  /// Year, e.g. 2026.
   year            Int
   frequency       Frequency
   /// Which period of the year: 1 for a yearly one, 1–2 halves, 1–4 seasons, 1–12 months.
@@ -330,16 +330,12 @@ model Notification {
   @@index([userId, readAt])
 }
 
-/// One staff range of the public prices: yearly prices in toman and dollars for each evaluation frequency.
+/// One staff range of the public prices: yearly prices in dollars for each evaluation frequency.
 model PriceBand {
   id           String @id @default(cuid())
   /// Staff from and to; no "to" means "or more".
   minStaff     Int
   maxStaff     Int?
-  tomanYearly  Int
-  tomanHalf    Int
-  tomanQuarter Int
-  tomanMonth   Int
   usdYearly    Int
   usdHalf      Int
   usdQuarter   Int

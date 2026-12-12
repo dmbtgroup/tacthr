@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { dirOf } from "@/lib/i18n";
+import { appName } from "@/lib/brand";
+import type { SiteLang } from "@/lib/site";
 
 export type DemoPerson = { role: string; label: string; email: string };
 
@@ -15,7 +18,7 @@ export function DemoCard({
   text,
 }: {
   people: DemoPerson[];
-  lang: "en" | "fa";
+  lang: SiteLang;
   company: string;
   text: { demo: string; signInAs: string; email: string; password: string; button: string };
 }) {
@@ -25,9 +28,9 @@ export function DemoCard({
     <form className="lp-card" method="get" action="/demo/start">
       <input type="hidden" name="lang" value={lang} />
       <div className="lp-card-head">
-        <span className="lp-brand lp-brand-sm" dir={lang === "fa" ? "rtl" : "ltr"}>
+        <span className="lp-brand lp-brand-sm" dir={dirOf(lang)}>
           <img src="/tacthr-mark.png" alt="" />
-          <span className={lang === "fa" ? "lp-name lp-name-fa" : "lp-name"}>{lang === "fa" ? "رصد" : "RASAD"}</span>
+          <span className={lang === "ar" ? "lp-name lp-name-ar" : "lp-name"}>{appName(lang)}</span>
         </span>
         <b>{company}</b>
         <span className="lp-tag">{text.demo}</span>

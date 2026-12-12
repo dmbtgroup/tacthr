@@ -186,7 +186,8 @@ export default async function ReportsPage({
   const orgAvg = mean(allRows.map((r) => r.total));
   const bandBars = (rows: ResultRow[], color: string) =>
     BANDS.map(([lo, hi], i) => ({
-      label: i === 0 ? "<50" : `${num(t, lo)}–${num(t, Math.floor(hi))}`,
+      // Isolated so Arabic keeps the range in reading order.
+      label: `\u2066${i === 0 ? "<50" : `${num(t, lo)}–${num(t, Math.floor(hi))}`}\u2069`,
       value: rows.filter((r) => r.total >= lo && r.total < hi).length,
       color: i === 0 ? POOR : color,
     }));
@@ -196,14 +197,14 @@ export default async function ReportsPage({
   const dept = view === "dept" ? (deptChoices.find((d) => d.id === sp.dept) ?? deptChoices[0]) : undefined;
   const people = staff
     .filter((e) => mayPerson(e.id) && periods.some((p) => p.rows.some((r) => r.employeeId === e.id)))
-    .sort((a, b) => `${a.lastName}${a.firstName}`.localeCompare(`${b.lastName}${b.firstName}`, "fa"));
+    .sort((a, b) => `${a.lastName}${a.firstName}`.localeCompare(`${b.lastName}${b.firstName}`, t.locale));
   const personId = view === "person" ? (people.find((e) => e.id === sp.person)?.id ?? (user.employeeId && people.some((e) => e.id === user.employeeId) ? user.employeeId : people[0]?.id)) : undefined;
   if (view === "person" && sp.person && !mayPerson(sp.person)) redirect("/reports");
   const title = { org: t("Organization report"), dept: t("Department report"), person: t("Person report") }[view];
   const subject = view === "dept" ? dept?.name : view === "person" ? staff.find((e) => e.id === personId) : null;
   const subjectName = typeof subject === "string" ? subject : subject ? `${subject.firstName} ${subject.lastName}` : "";
 
-  const fileDate = new Intl.DateTimeFormat(t.lang === "fa" ? "fa-IR-u-nu-latn" : "en-CA", { year: "numeric", month: "2-digit", day: "2-digit" })
+  const fileDate = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" })
     .format(today())
     .replace(/[^0-9]+/g, "-");
   const filters = (
@@ -331,7 +332,7 @@ export default async function ReportsPage({
           <span className="flex flex-col gap-0.5">
             <span>{t("Created by House Of Management Engineering")}</span>
             <span>
-              {t("Phone")}: <span dir="ltr">{makerPhone(t.lang)}</span>
+              {t("Phone")}: <span dir="ltr">{makerPhone()}</span>
             </span>
           </span>
         </div>

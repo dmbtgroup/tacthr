@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { makerPhone } from "@/lib/brand";
-import { isLang, LANG_COOKIE, makeT } from "@/lib/i18n";
+import { dirOf, isLang, LANG_COOKIE, makeT, type Lang } from "@/lib/i18n";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ async function launch() {
   if (process.env.VERCEL) {
     const chromium = (await import("@sparticuz/chromium")).default;
     const executablePath = await chromium.executablePath();
-    // Its only font is Open Sans: Vazirmatn joins it, for the Persian page footer.
+    // Its only font is Open Sans: Vazirmatn joins it, for the Arabic page footer.
     const fonts = join(tmpdir(), "fonts");
     await mkdir(fonts, { recursive: true });
     await copyFile(join(process.cwd(), "assets", "pdf", "Vazirmatn-Regular.ttf"), join(fonts, "Vazirmatn-Regular.ttf"));
@@ -34,7 +34,7 @@ async function launch() {
  * The foot of every PDF page: the House Of Management Engineering logo, "Created by…", their phone and
  * the page number. Chrome draws it in the page margin, so it carries its own font and logo.
  */
-async function pageFooter(lang: "fa" | "en") {
+async function pageFooter(lang: Lang) {
   const dir = join(process.cwd(), "assets", "pdf");
   const [font, logo] = await Promise.all([readFile(join(dir, "Vazirmatn-Regular.woff2")), readFile(join(dir, "home-logo.webp"))]);
   const t = makeT(lang);
@@ -42,13 +42,13 @@ async function pageFooter(lang: "fa" | "en") {
   return `<style>
     @font-face { font-family: Vz; src: url(data:font/woff2;base64,${font.toString("base64")}) format("woff2"); }
     .f { font-family: Vazirmatn, Vz, sans-serif; font-size: 8.5px; line-height: 1.5; color: #64748b; width: 100%; margin: 0 12mm;
-      display: flex; align-items: center; gap: 8px; border-top: 0.5px solid #cbd5e1; padding-top: 4px; direction: ${lang === "fa" ? "rtl" : "ltr"}; }
+      display: flex; align-items: center; gap: 8px; border-top: 0.5px solid #cbd5e1; padding-top: 4px; direction: ${dirOf(lang)}; }
     .f img { height: 24px; }
     .f .n { margin-inline-start: auto; white-space: nowrap; }
   </style>
   <div class="f">
     <img src="data:image/webp;base64,${logo.toString("base64")}" />
-    <div>${esc(t("Created by House Of Management Engineering"))}<br />${esc(t("Phone"))}: <span dir="ltr">${esc(makerPhone(lang))}</span></div>
+    <div>${esc(t("Created by House Of Management Engineering"))}<br />${esc(t("Phone"))}: <span dir="ltr">${esc(makerPhone())}</span></div>
     <div class="n"><span class="pageNumber"></span> / <span class="totalPages"></span></div>
   </div>`;
 }
@@ -76,7 +76,7 @@ export async function GET(req: NextRequest) {
   target.searchParams.set("pdf", "1");
   const fileName = safeName(req.nextUrl.searchParams.get("name") ?? "");
   const langCookie = req.cookies.get(LANG_COOKIE)?.value;
-  const lang = isLang(langCookie) ? langCookie : "fa";
+  const lang = isLang(langCookie) ? langCookie : "en";
 
   const browser = await launch();
   try {

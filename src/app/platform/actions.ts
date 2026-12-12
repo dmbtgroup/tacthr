@@ -1,5 +1,6 @@
 "use server";
 
+import { LANGS } from "@/lib/i18n";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -15,7 +16,7 @@ import { latinDigits } from "@/lib/dates";
 import { aiLog, newSecret, sha256 } from "@/lib/ai";
 
 /** App pages, which no company address may take. */
-const RESERVED = new Set(["login", "try", "pricing", "fa", "signin", "lang", "robots", "sitemap", "platform", "home", "staff", "users", "settings", "factors", "evaluations", "reports", "people", "me", "alerts", "notifications", "account", "api"]);
+const RESERVED = new Set(["login", "try", "pricing", "fr", "ar", "signin", "lang", "robots", "sitemap", "platform", "home", "staff", "users", "settings", "factors", "evaluations", "reports", "people", "me", "alerts", "notifications", "account", "api"]);
 
 const fail = (key: string, vars?: Record<string, string | number>) => redirect(`/platform?error=${encodeURIComponent(msg(key, vars))}`);
 const done = (key: string, vars?: Record<string, string | number>) => redirect(`/platform?notice=${encodeURIComponent(msg(key, vars))}`);
@@ -27,9 +28,9 @@ function readCompany(form: FormData) {
   const f = String(form.get("frequency"));
   const frequency: Frequency = f === "YEARLY" || f === "QUARTER" || f === "MONTH" ? f : "HALF";
   const allowedStaff = Number(latinDigits(String(form.get("allowedStaff") ?? "")));
-  const languages = ["fa", "en"].filter((l) => form.get(`lang_${l}`));
+  const languages = LANGS.filter((l) => form.get(`lang_${l}`));
   const kind = String(form.get("kind") ?? "");
-  return { name, slug, mode, frequency, allowedStaff, languages: languages.length ? languages : ["fa"], kind, isDemo: kind === "demo" };
+  return { name, slug, mode, frequency, allowedStaff, languages: languages.length ? languages : ["en"], kind, isDemo: kind === "demo" };
 }
 
 export async function addCompany(form: FormData) {
@@ -179,13 +180,13 @@ function refreshPrices() {
   for (const p of ["/platform", "/", "/fa", "/pricing", "/fa/pricing"]) revalidatePath(p);
 }
 
-/** A whole number from a box that may hold Persian digits or thousands separators; null when empty or not a number. */
+/** A whole number from a box that may hold Arabic digits or thousands separators; null when empty or not a number. */
 function wholeNumber(v: FormDataEntryValue | null) {
   const s = latinDigits(String(v ?? "")).replace(/[,٬\s]/g, "");
   return /^\d+$/.test(s) ? Number(s) : null;
 }
 
-const PRICE_FIELDS = ["tomanYearly", "tomanHalf", "tomanQuarter", "tomanMonth", "usdYearly", "usdHalf", "usdQuarter", "usdMonth"] as const;
+const PRICE_FIELDS = ["usdYearly", "usdHalf", "usdQuarter", "usdMonth"] as const;
 
 /** Adds or changes a staff range of the public prices. */
 export async function savePriceBand(form: FormData) {

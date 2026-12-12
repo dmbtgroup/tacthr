@@ -48,7 +48,7 @@ export function LineChart({
         ))}
         <text x={W - pad.r} y={y(50) - 5} textAnchor="end" fontSize={10} fill="#64748b">{floorLabel}</text>
         {labels.map((l, i) => (
-          // Labels may have two lines ("1404" over "1st half"); the end ones align inward to stay inside.
+          // Labels may have two lines ("2026" over "1st half"); the end ones align inward to stay inside.
           <text key={i} x={x(i)} y={H - 24} textAnchor={labels.length > 1 && i === 0 ? "start" : labels.length > 1 && i === labels.length - 1 ? "end" : "middle"} fontSize={11} fill="#64748b">
             {l.split("\n").map((line, k) => (
               <tspan key={k} x={x(i)} dy={k === 0 ? 0 : 14}>

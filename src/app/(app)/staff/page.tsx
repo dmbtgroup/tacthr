@@ -111,7 +111,7 @@ function EmployeeForm({
         </div>
         <div>
           <L t={t} text="Date of birth" />
-          <DateField name="birthDate" value={e?.birthDate} lang={t.lang} />
+          <DateField name="birthDate" value={e?.birthDate} />
         </div>
         <div>
           <L t={t} text="Marital status" />
@@ -156,7 +156,7 @@ function EmployeeForm({
         </div>
         <div>
           <L t={t} text="Start date" req />
-          <DateField name="startDate" value={e?.startDate} lang={t.lang} required />
+          <DateField name="startDate" value={e?.startDate} required />
         </div>
         <div>
           <L t={t} text="Education level" />
@@ -373,7 +373,7 @@ export default async function StaffPage({
                   <li>{t("Job title")}</li>
                   <li>{t("Department")}</li>
                   <li>{t("Supervisor's personnel no.")}</li>
-                  <li>{t("Start date (e.g. 1399/11/08)")}</li>
+                  <li>{t("Start date (e.g. 2021-01-27)")}</li>
                   <li>{t("Full-time (yes / no)")}</li>
                   <li>{t("Father's name")}</li>
                   <li>{t("National ID")}</li>

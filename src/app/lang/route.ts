@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isLang, LANG_COOKIE } from "@/lib/i18n";
 import { twinOf } from "@/lib/site";
 
-/** The public pages' EN | فا switch: remembers the choice and opens the same page in that language. */
+/** The public pages' EN | FR | ع switch: remembers the choice and opens the same page in that language. */
 export function GET(req: NextRequest) {
   const to = req.nextUrl.searchParams.get("to");
   const from = req.nextUrl.searchParams.get("from") ?? "/";
