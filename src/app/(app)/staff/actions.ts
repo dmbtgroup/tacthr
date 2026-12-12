@@ -91,7 +91,6 @@ export async function saveEmployee(form: FormData) {
   const birthDate = parseDate(birthRaw);
   if (birthRaw && !birthDate) fail("The date of birth {date} isn't a valid date.", { date: birthRaw });
   const nationalId = latinDigits(text(form, "nationalId")) || null;
-  if (nationalId && !/^\d{10}$/.test(nationalId)) fail("The national ID must be 10 digits.");
   const experienceRaw = latinDigits(text(form, "priorExperience"));
   const priorExperience = experienceRaw ? Number(experienceRaw) : null;
   if (priorExperience != null && (!Number.isInteger(priorExperience) || priorExperience < 0))

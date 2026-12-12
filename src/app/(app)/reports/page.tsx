@@ -328,9 +328,9 @@ export default async function ReportsPage({
       {/* The PDF download draws this at the foot of every page instead. */}
       {sp.pdf !== "1" && (
         <div className="flex items-center justify-center gap-3 border-t border-slate-300 pt-3 text-xs text-slate-500">
-          <img src="/home-logo.webp" width={120} height={59} alt={t("House Of Management Engineering")} className="h-9 w-auto" />
+          <img src="/dmbt-logo.webp" width={240} height={83} alt="DMBT" className="h-9 w-auto" />
           <span className="flex flex-col gap-0.5">
-            <span>{t("Created by House Of Management Engineering")}</span>
+            <span>{t("Created by DMBT")}</span>
             <span>
               {t("Phone")}: <span dir="ltr">{makerPhone()}</span>
             </span>

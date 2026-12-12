@@ -54,9 +54,9 @@ export function PublicFooter({ lang }: { lang: SiteLang }) {
         <span><a href={`mailto:${INFO_EMAIL}`} dir="ltr">{INFO_EMAIL}</a></span>
         <span><a href={`mailto:${SUPPORT_EMAIL}`} dir="ltr">{SUPPORT_EMAIL}</a></span>
         <div className="lp-made">
-          <img src="/home-logo.webp" width={120} height={59} alt={t("House Of Management Engineering")} />
+          <img src="/dmbt-logo.webp" width={240} height={83} alt="DMBT" />
           <span className="lp-made-text">
-            <span>{t("Created by House Of Management Engineering")}</span>
+            <span>{t("Created by DMBT")}</span>
             <span>
               {t("Phone")}: <a href={`tel:${MAKER_CONTACT.phone.tel}`} dir="ltr">{makerPhone()}</a>
             </span>

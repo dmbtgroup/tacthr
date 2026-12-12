@@ -31,12 +31,12 @@ async function launch() {
 }
 
 /**
- * The foot of every PDF page: the House Of Management Engineering logo, "Created by…", their phone and
+ * The foot of every PDF page: the DMBT logo, "Created by…", their phone and
  * the page number. Chrome draws it in the page margin, so it carries its own font and logo.
  */
 async function pageFooter(lang: Lang) {
   const dir = join(process.cwd(), "assets", "pdf");
-  const [font, logo] = await Promise.all([readFile(join(dir, "Vazirmatn-Regular.woff2")), readFile(join(dir, "home-logo.webp"))]);
+  const [font, logo] = await Promise.all([readFile(join(dir, "Vazirmatn-Regular.woff2")), readFile(join(dir, "dmbt-logo.webp"))]);
   const t = makeT(lang);
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   return `<style>
@@ -48,7 +48,7 @@ async function pageFooter(lang: Lang) {
   </style>
   <div class="f">
     <img src="data:image/webp;base64,${logo.toString("base64")}" />
-    <div>${esc(t("Created by House Of Management Engineering"))}<br />${esc(t("Phone"))}: <span dir="ltr">${esc(makerPhone())}</span></div>
+    <div>${esc(t("Created by DMBT"))}<br />${esc(t("Phone"))}: <span dir="ltr">${esc(makerPhone())}</span></div>
     <div class="n"><span class="pageNumber"></span> / <span class="totalPages"></span></div>
   </div>`;
 }
