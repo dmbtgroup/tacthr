@@ -11,6 +11,7 @@ import { deleteUser, saveUser } from "./actions";
 import { roleName } from "@/lib/roles";
 import { Help } from "@/components/Help";
 import { PopupForm } from "@/components/PopupForm";
+import { fold } from "@/lib/search";
 
 type U = { id: string; name: string; email: string; role: Role; employeeId: string | null; active: boolean };
 
@@ -63,17 +64,36 @@ function UserForm({ t, u, people }: { t: T; u?: U; people: { id: string; name: s
   );
 }
 
-export default async function UsersPage({ searchParams }: { searchParams: Promise<{ error?: string; notice?: string }> }) {
+export default async function UsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; notice?: string; q?: string; code?: string; dept?: string; left?: string }>;
+}) {
   const me = await requireUser(canManage);
   const t = await getT();
-  const [users, employees] = await Promise.all([
+  const sp = await searchParams;
+  const [users, employees, departments] = await Promise.all([
     db.user.findMany({ where: { organizationId: me.org.id }, orderBy: { name: "asc" }, include: { employee: true } }),
     db.employee.findMany({
       where: { organizationId: me.org.id, active: true },
       orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
       include: { user: { select: { id: true } } },
     }),
+    db.department.findMany({ where: { organizationId: me.org.id }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
+  // The same filter as the Staff page: name (or email), personnel no., department, and who has left.
+  const q = fold(sp.q ?? "");
+  const code = fold(sp.code ?? "");
+  const shown = users.filter((u) => {
+    const e = u.employee;
+    const gone = !u.active || (e ? !e.active : false);
+    return (
+      (sp.left ? gone : !gone) &&
+      (!q || fold(`${u.name} ${u.email} ${e ? `${e.firstName} ${e.lastName}` : ""}`).includes(q)) &&
+      (!code || fold(e?.code ?? "").includes(code)) &&
+      (!sp.dept || (sp.dept === "none" ? !e?.departmentId : e?.departmentId === sp.dept))
+    );
+  });
   const people = employees.map((e) => ({ id: e.id, name: `${e.firstName} ${e.lastName}`, taken: !!e.user }));
   return (
     <div className="space-y-6">
@@ -87,7 +107,31 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         {t("Everyone signs in at")}{" "}
         <span className="font-medium" dir="ltr">tacthr.dmbtgroup.com/{me.org.slug}</span>
       </p>
-      <Flash {...await searchParams} />
+      <Flash {...sp} />
+      <form className="flex flex-wrap items-end gap-3">
+        <div>
+          <label className="label">{t("Name")}</label>
+          <input className="input" name="q" defaultValue={sp.q ?? ""} />
+        </div>
+        <div>
+          <label className="label">{t("Personnel no.")}</label>
+          <input className="input w-36 text-start" name="code" defaultValue={sp.code ?? ""} dir="ltr" />
+        </div>
+        <div>
+          <label className="label">{t("Department")}</label>
+          <select className="input" name="dept" defaultValue={sp.dept ?? ""}>
+            <option value="">{t("All")}</option>
+            {departments.map((d) => (
+              <option key={d.id} value={d.id}>{d.name}</option>
+            ))}
+            <option value="none">{t("No department")}</option>
+          </select>
+        </div>
+        <label className="flex items-center gap-2 py-2 text-sm">
+          <input type="checkbox" name="left" value="1" defaultChecked={!!sp.left} /> {t("People who left")}
+        </label>
+        <button className="btn-secondary" type="submit">{t("Show")}</button>
+      </form>
       <div className="card overflow-x-auto p-0">
         <table className="table table-stack">
           <thead>
@@ -100,7 +144,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
             </tr>
           </thead>
           <tbody>
-            {users.map((u) => (
+            {shown.map((u) => (
               <tr key={u.id} className={u.active ? "" : "text-slate-400"}>
                 <td data-label={t("Name")} className="ps-4 font-medium">{u.name}</td>
                 <td data-label={t("Email")} dir="ltr" className="text-start">{u.email}</td>

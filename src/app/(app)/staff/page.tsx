@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { canManage, canScore, requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import type { T } from "@/lib/i18n";
-import { formatDate, latinDigits } from "@/lib/dates";
+import { formatDate } from "@/lib/dates";
 import { Flash } from "@/components/Flash";
 import { Modal } from "@/components/Modal";
 import { EditIcon } from "@/components/EditIcon";
@@ -12,6 +12,7 @@ import { assignScorer, deleteDepartment, deleteEmployee, importStaff, saveDepart
 import { num } from "@/lib/format";
 import { Help } from "@/components/Help";
 import { PopupForm } from "@/components/PopupForm";
+import { fold } from "@/lib/search";
 import { ScorersPanel } from "./ScorersPanel";
 
 type Person = {
@@ -310,7 +311,6 @@ export default async function StaffPage({
     visible = all.filter((e) => mine.has(e.id));
   }
   // Name and personnel no. match any part, whatever the keyboard's digits or Arabic/Persian letter forms.
-  const fold = (s: string) => latinDigits(s).replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/\s+/g, " ").trim().toLowerCase();
   const q = fold(sp.q ?? "");
   const code = fold(sp.code ?? "");
   const shown = visible.filter(
