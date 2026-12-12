@@ -9,6 +9,7 @@ import { Flash } from "@/components/Flash";
 import { Modal } from "@/components/Modal";
 import { openPeriodAction } from "./actions";
 import { Help } from "@/components/Help";
+import { PopupForm } from "@/components/PopupForm";
 
 /** The scoring waiting for the user, then the periods, newest first, with how far each has got. */
 export default async function EvaluationsPage({ searchParams }: { searchParams: Promise<{ error?: string; notice?: string }> }) {
@@ -44,7 +45,7 @@ export default async function EvaluationsPage({ searchParams }: { searchParams: 
         <h1 className="flex items-center me-auto text-2xl font-semibold">{t("Evaluations")}<Help t={t} k="evaluations" /></h1>
         {manage && choices.length > 0 && (
           <Modal buttonLabel={`+ ${t("Open a period")}`} title={t("Open a period")} titleExtra={<Help t={t} k="openPeriod" />}>
-            <form action={openPeriodAction} className="space-y-3">
+            <PopupForm action={openPeriodAction} className="space-y-3">
               <div>
                 <label className="label">{t("Evaluation period")}</label>
                 <select className="input" name="period">
@@ -58,7 +59,7 @@ export default async function EvaluationsPage({ searchParams }: { searchParams: 
               <div className="flex justify-end">
                 <button className="btn-primary" type="submit">{t("Open")}</button>
               </div>
-            </form>
+            </PopupForm>
           </Modal>
         )}
       </div>

@@ -9,8 +9,9 @@ import { parseNum } from "@/lib/format";
 import { seedFactors } from "@/lib/orgs";
 import { syncPeriodFactors } from "@/lib/evaluations";
 import { msg } from "@/lib/i18n/message";
+import { failWith, runForm } from "@/lib/form";
 
-const fail = (key: string, vars?: Record<string, string | number>) => redirect(`/factors?error=${encodeURIComponent(msg(key, vars))}`);
+const fail = failWith;
 const done = (key: string, vars?: Record<string, string | number>) => redirect(`/factors?notice=${encodeURIComponent(msg(key, vars))}`);
 
 /** Standard factors keep their own caps; every other factor is weighted 0–10. */
@@ -26,7 +27,7 @@ function readWeight(v: FormDataEntryValue | null, max: number) {
 }
 
 /** Mode A: adds or changes one of the organization's own factors; AI mode: changes one the AI suggested. */
-export async function saveFactor(form: FormData) {
+async function runSaveFactor(form: FormData) {
   const user = await requireUser(canManage);
   const orgId = user.org.id;
   const id = String(form.get("id") ?? "");
@@ -53,7 +54,7 @@ export async function saveFactor(form: FormData) {
 }
 
 /** Saves every factor's weight at once (the weight boxes of mode B). */
-export async function saveWeights(form: FormData) {
+async function runSaveWeights(form: FormData) {
   const user = await requireUser(canManage);
   const factors = await db.indicator.findMany({ where: { organizationId: user.org.id } });
   const updates = factors.map((f) => ({ id: f.id, weight: readWeight(form.get(`w_${f.id}`), maxWeight(f)) }));
@@ -68,7 +69,7 @@ export async function saveWeights(form: FormData) {
   done("Weights saved.");
 }
 
-export async function deleteFactor(form: FormData) {
+async function runDeleteFactor(form: FormData) {
   const user = await requireUser(canManage);
   const id = String(form.get("id"));
   const f = await db.indicator.findFirst({ where: { id, organizationId: user.org.id } });
@@ -100,7 +101,7 @@ async function pendingSuggestion(orgId: string, form: FormData) {
 }
 
 /** Adds a factor the company's AI suggested, with the weight HR gave it; open periods take it too. */
-export async function acceptSuggestion(form: FormData) {
+async function runAcceptSuggestion(form: FormData) {
   const user = await requireUser(canManage);
   const orgId = user.org.id;
   const s = await pendingSuggestion(orgId, form);
@@ -122,10 +123,30 @@ export async function acceptSuggestion(form: FormData) {
   done("Factor {name} added.", { name: s.name });
 }
 
-export async function rejectSuggestion(form: FormData) {
+async function runRejectSuggestion(form: FormData) {
   const user = await requireUser(canManage);
   const s = await pendingSuggestion(user.org.id, form);
   await db.aiSuggestion.update({ where: { id: s.id }, data: { status: "REJECTED", decidedAt: new Date() } });
   revalidatePath("/factors");
   done("Suggestion {name} rejected.", { name: s.name });
+}
+
+export async function saveFactor(form: FormData) {
+  return runForm(form, "/factors", () => runSaveFactor(form));
+}
+
+export async function saveWeights(form: FormData) {
+  return runForm(form, "/factors", () => runSaveWeights(form));
+}
+
+export async function deleteFactor(form: FormData) {
+  return runForm(form, "/factors", () => runDeleteFactor(form));
+}
+
+export async function acceptSuggestion(form: FormData) {
+  return runForm(form, "/factors", () => runAcceptSuggestion(form));
+}
+
+export async function rejectSuggestion(form: FormData) {
+  return runForm(form, "/factors", () => runRejectSuggestion(form));
 }

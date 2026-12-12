@@ -14,11 +14,12 @@ import { readMode } from "@/lib/format";
 import { SLUG_PATTERN } from "@/lib/session";
 import { latinDigits } from "@/lib/dates";
 import { aiLog, newSecret, sha256 } from "@/lib/ai";
+import { failWith, runForm } from "@/lib/form";
 
 /** App pages, which no company address may take. */
 const RESERVED = new Set(["login", "try", "pricing", "fr", "ar", "signin", "lang", "robots", "sitemap", "platform", "home", "staff", "users", "settings", "factors", "evaluations", "reports", "people", "me", "alerts", "notifications", "account", "api"]);
 
-const fail = (key: string, vars?: Record<string, string | number>) => redirect(`/platform?error=${encodeURIComponent(msg(key, vars))}`);
+const fail = failWith;
 const done = (key: string, vars?: Record<string, string | number>) => redirect(`/platform?notice=${encodeURIComponent(msg(key, vars))}`);
 
 function readCompany(form: FormData) {
@@ -33,7 +34,7 @@ function readCompany(form: FormData) {
   return { name, slug, mode, frequency, allowedStaff, languages: languages.length ? languages : ["en"], kind, isDemo: kind === "demo" };
 }
 
-export async function addCompany(form: FormData) {
+async function runAddCompany(form: FormData) {
   await requirePlatformAdmin();
   const c = readCompany(form);
   const admin = {
@@ -55,7 +56,7 @@ export async function addCompany(form: FormData) {
   done("Company {name} created.", { name: c.name });
 }
 
-export async function editCompany(form: FormData) {
+async function runEditCompany(form: FormData) {
   await requirePlatformAdmin();
   const id = String(form.get("id"));
   const c = readCompany(form);
@@ -80,7 +81,7 @@ export async function editCompany(form: FormData) {
   done("Company {name} saved.", { name: c.name });
 }
 
-export async function deleteCompany(form: FormData) {
+async function runDeleteCompany(form: FormData) {
   await requirePlatformAdmin();
   const id = String(form.get("id"));
   const org = await db.organization.findUnique({ where: { id } });
@@ -91,7 +92,7 @@ export async function deleteCompany(form: FormData) {
   done("Company {name} deleted.", { name: org!.name });
 }
 
-export async function demoData(form: FormData) {
+async function runDemoData(form: FormData) {
   await requirePlatformAdmin();
   const id = String(form.get("id"));
   if (!(await db.organization.findFirst({ where: { id, isDemo: true } }))) fail("Only demo companies take demo data.");
@@ -102,7 +103,7 @@ export async function demoData(form: FormData) {
 }
 
 /** Replaces a company's staff, departments, staff logins and scores with fresh demo data. */
-export async function reloadDemo(form: FormData) {
+async function runReloadDemo(form: FormData) {
   await requirePlatformAdmin();
   const id = String(form.get("id"));
   const org = await db.organization.findUnique({ where: { id } });
@@ -116,7 +117,7 @@ export async function reloadDemo(form: FormData) {
 }
 
 /** Opens a company from the platform: the admin works inside it with HR's rights until going back. */
-export async function openCompany(form: FormData) {
+async function runOpenCompany(form: FormData) {
   await requirePlatformAdmin();
   const session = await getSession();
   const org = await db.organization.findUnique({ where: { id: String(form.get("id")) }, select: { id: true } });
@@ -132,7 +133,7 @@ export async function leaveCompany() {
   redirect("/platform");
 }
 
-export async function addAdmin(form: FormData) {
+async function runAddAdmin(form: FormData) {
   await requirePlatformAdmin();
   const name = String(form.get("name") ?? "").trim();
   const email = String(form.get("email") ?? "").trim().toLowerCase();
@@ -146,7 +147,7 @@ export async function addAdmin(form: FormData) {
 }
 
 /** A company's HR user, from the company form: name, sign-in email, and a new password if one is typed. */
-export async function saveCompanyManager(form: FormData) {
+async function runSaveCompanyManager(form: FormData) {
   await requirePlatformAdmin();
   const id = String(form.get("id"));
   const name = String(form.get("name") ?? "").trim();
@@ -166,7 +167,7 @@ export async function saveCompanyManager(form: FormData) {
   done(password ? "{name} saved, with the new password." : "{name} saved.", { name });
 }
 
-export async function removeAdmin(form: FormData) {
+async function runRemoveAdmin(form: FormData) {
   const me = await requirePlatformAdmin();
   const id = String(form.get("id"));
   if (id === me.id) fail("You can't remove yourself.");
@@ -189,7 +190,7 @@ function wholeNumber(v: FormDataEntryValue | null) {
 const PRICE_FIELDS = ["usdYearly", "usdHalf", "usdQuarter", "usdMonth"] as const;
 
 /** Adds or changes a staff range of the public prices. */
-export async function savePriceBand(form: FormData) {
+async function runSavePriceBand(form: FormData) {
   await requirePlatformAdmin();
   const id = String(form.get("id") ?? "");
   const minStaff = wholeNumber(form.get("minStaff"));
@@ -215,7 +216,7 @@ export async function savePriceBand(form: FormData) {
   done("Prices saved.");
 }
 
-export async function deletePriceBand(form: FormData) {
+async function runDeletePriceBand(form: FormData) {
   await requirePlatformAdmin();
   await db.priceBand.deleteMany({ where: { id: String(form.get("id")) } });
   refreshPrices();
@@ -223,7 +224,7 @@ export async function deletePriceBand(form: FormData) {
 }
 
 /** The first-year discount shown with the prices; 0 shows none. */
-export async function savePriceDiscount(form: FormData) {
+async function runSavePriceDiscount(form: FormData) {
   await requirePlatformAdmin();
   const discount = wholeNumber(form.get("discount"));
   if (discount == null || discount > 100) fail("The discount is a whole number from 0 to 100.");
@@ -264,4 +265,52 @@ export async function disconnectAi(form: FormData) {
   await db.aiScorer.deleteMany({ where: { organizationId: orgId } });
   revalidatePath("/platform");
   done("The AI is disconnected.");
+}
+
+export async function addCompany(form: FormData) {
+  return runForm(form, "/platform", () => runAddCompany(form));
+}
+
+export async function editCompany(form: FormData) {
+  return runForm(form, "/platform", () => runEditCompany(form));
+}
+
+export async function deleteCompany(form: FormData) {
+  return runForm(form, "/platform", () => runDeleteCompany(form));
+}
+
+export async function demoData(form: FormData) {
+  return runForm(form, "/platform", () => runDemoData(form));
+}
+
+export async function reloadDemo(form: FormData) {
+  return runForm(form, "/platform", () => runReloadDemo(form));
+}
+
+export async function openCompany(form: FormData) {
+  return runForm(form, "/platform", () => runOpenCompany(form));
+}
+
+export async function addAdmin(form: FormData) {
+  return runForm(form, "/platform", () => runAddAdmin(form));
+}
+
+export async function saveCompanyManager(form: FormData) {
+  return runForm(form, "/platform", () => runSaveCompanyManager(form));
+}
+
+export async function removeAdmin(form: FormData) {
+  return runForm(form, "/platform", () => runRemoveAdmin(form));
+}
+
+export async function savePriceBand(form: FormData) {
+  return runForm(form, "/platform", () => runSavePriceBand(form));
+}
+
+export async function deletePriceBand(form: FormData) {
+  return runForm(form, "/platform", () => runDeletePriceBand(form));
+}
+
+export async function savePriceDiscount(form: FormData) {
+  return runForm(form, "/platform", () => runSavePriceDiscount(form));
 }

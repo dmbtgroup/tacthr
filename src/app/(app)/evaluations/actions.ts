@@ -10,12 +10,13 @@ import { parseNum } from "@/lib/format";
 import { msg } from "@/lib/i18n/message";
 import { notifyCompleted } from "@/lib/notify";
 import { addEligible, factorProblems, openPeriod, periodChoices, recompute, reopenable, sheetFactors } from "@/lib/evaluations";
+import { failWith, runForm } from "@/lib/form";
 
 type Vars = Record<string, string | number>;
 const go = (path: string, kind: "error" | "notice", key: string, vars?: Vars): never =>
   redirect(`${path}${path.includes("?") ? "&" : "?"}${kind}=${encodeURIComponent(msg(key, vars))}`);
 
-export async function openPeriodAction(form: FormData) {
+async function runOpenPeriodAction(form: FormData) {
   const user = await requireUser(canManage);
   const [y, i] = String(form.get("period") ?? "").split("-").map(Number);
   const freq = user.org.frequency;
@@ -25,13 +26,13 @@ export async function openPeriodAction(form: FormData) {
     ),
   );
   const ok = periodChoices(freq, today().getUTCFullYear(), opened).some((c) => c.year === y && c.index === i);
-  if (!ok) go("/evaluations", "error", "Choose a period.");
+  if (!ok) failWith("Choose a period.");
   const { end } = periodRange(y, freq, i);
   const opens = new Date(end);
   opens.setUTCDate(opens.getUTCDate() - graceDays(freq));
-  if (opens > today()) go("/evaluations", "error", "A period can be opened from {days} days before it ends.", { days: graceDays(freq) });
+  if (opens > today()) failWith("A period can be opened from {days} days before it ends.", { days: graceDays(freq) });
   const problems = await factorProblems(user.org.id);
-  if (problems.length) go("/evaluations", "error", problems[0].key, problems[0].vars);
+  if (problems.length) failWith(problems[0].key, problems[0].vars);
   const p = await openPeriod(user.org.id, y, i);
   revalidatePath("/evaluations");
   redirect(`/evaluations/${p.id}`);
@@ -98,4 +99,8 @@ export async function saveSheet(form: FormData) {
   revalidatePath(`/evaluations/${ev.periodId}`);
   if (wantsComplete && !complete) go(page, "error", "Saved. Score every factor before completing.");
   go(page, "notice", complete ? "Your scoring is complete." : "Scores saved.");
+}
+
+export async function openPeriodAction(form: FormData) {
+  return runForm(form, "/evaluations", () => runOpenPeriodAction(form));
 }

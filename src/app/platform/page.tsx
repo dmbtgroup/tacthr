@@ -18,6 +18,7 @@ import { AiPanel } from "@/components/AiPanel";
 import { headers } from "next/headers";
 import { formatDate } from "@/lib/dates";
 import { ModeField } from "@/components/ModeField";
+import { PopupForm } from "@/components/PopupForm";
 
 type Company = { id: string; name: string; slug: string; mode: Mode; frequency: Frequency; allowedStaff: number; languages: string[]; active: boolean; isDemo: boolean };
 
@@ -94,7 +95,7 @@ function staffRange(t: T, b: { minStaff: number; maxStaff: number | null }) {
 /** A staff range and its yearly prices in dollars: one row per evaluation frequency. */
 function PriceBandForm({ t, b }: { t: T; b?: Band }) {
   return (
-    <form action={savePriceBand} className="space-y-4 text-start">
+    <PopupForm action={savePriceBand} className="space-y-4 text-start">
       {b && <input type="hidden" name="id" value={b.id} />}
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
@@ -122,7 +123,7 @@ function PriceBandForm({ t, b }: { t: T; b?: Band }) {
       <div className="flex justify-end">
         <button className="btn-primary" type="submit">{t("Save")}</button>
       </div>
-    </form>
+    </PopupForm>
   );
 }
 
@@ -158,7 +159,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
         <div className="flex items-center gap-3">
           <h2 className="me-auto text-lg font-semibold">{t("Companies")}</h2>
           <Modal buttonLabel={`+ ${t("New company")}`} title={t("New company")} titleExtra={<Help t={t} k="newCompany" />}>
-            <form action={addCompany} className="space-y-3">
+            <PopupForm action={addCompany} className="space-y-3">
               <CompanyFields t={t} />
               <div className="flex items-center pt-2 text-sm font-medium text-slate-700">{t("First user (HR)")}<Help t={t} k="firstUser" /></div>
               <div className="grid gap-3 sm:grid-cols-3">
@@ -176,7 +177,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                 </div>
               </div>
               <button className="btn-primary" type="submit">{t("Create")}</button>
-            </form>
+            </PopupForm>
           </Modal>
         </div>
         <table className="table table-stack">
@@ -219,14 +220,14 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                       </form>
                     ) : (
                       <Modal buttonLabel={t("Reload demo data")} buttonClassName="btn-secondary px-2 py-1 text-xs" title={t("Reload demo data")}>
-                        <form action={reloadDemo} className="space-y-3 text-start">
+                        <PopupForm action={reloadDemo} className="space-y-3 text-start">
                           <input type="hidden" name="id" value={c.id} />
                           <p className="text-sm text-slate-600">
                             {t("Replaces this company's staff, departments, staff sign-ins, factors and evaluations with made-up demo data. Type its name to confirm.")}
                           </p>
                           <input className="input" name="confirm" placeholder={c.name} required />
                           <button className="btn-danger" type="submit">{t("Reload demo data")}</button>
-                        </form>
+                        </PopupForm>
                       </Modal>
                     )}
                     <Modal
@@ -236,7 +237,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                       title={t("Edit company")}
                       wide
                     >
-                      <form action={editCompany} className="space-y-3 text-start">
+                      <PopupForm action={editCompany} className="space-y-3 text-start">
                         <input type="hidden" name="id" value={c.id} />
                         <CompanyFields t={t} c={c} />
                         <label className="flex items-center gap-2 text-sm">
@@ -245,7 +246,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                         <div className="flex justify-end">
                           <button className="btn-primary" type="submit">{t("Save")}</button>
                         </div>
-                      </form>
+                      </PopupForm>
                       <div className="mt-5 space-y-2 border-t border-slate-200 pt-4 text-start">
                         <h3 className="flex items-center font-semibold">{t("AI scorer")}<Help t={t} k="aiScorer" /></h3>
                         <AiPanel
@@ -260,7 +261,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                           <Help t={t} k="companyManagers" />
                         </h3>
                         {c.users.map((u, i) => (
-                          <form key={u.id} action={saveCompanyManager} className="grid items-end gap-2 sm:grid-cols-[1fr_1.3fr_1fr_auto]">
+                          <PopupForm key={u.id} action={saveCompanyManager} className="grid items-end gap-2 sm:grid-cols-[1fr_1.3fr_1fr_auto]">
                             <input type="hidden" name="id" value={u.id} />
                             <div>
                               <label className="label">
@@ -279,7 +280,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                               <input className="input" name="password" type="password" minLength={8} dir="ltr" autoComplete="new-password" placeholder={t("Keep the current one")} />
                             </div>
                             <button className="btn-secondary" type="submit">{t("Save")}</button>
-                          </form>
+                          </PopupForm>
                         ))}
                         {c.users.length === 0 && <p className="text-sm text-slate-500">{t("This company has no HR user.")}</p>}
                       </div>
@@ -290,14 +291,14 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                       buttonClassName="rounded p-1.5 text-red-600 hover:bg-red-50"
                       title={t("Delete {name}", { name: c.name })}
                     >
-                      <form action={deleteCompany} className="space-y-3 text-start">
+                      <PopupForm action={deleteCompany} className="space-y-3 text-start">
                         <input type="hidden" name="id" value={c.id} />
                         <p className="text-sm text-slate-600">
                           {t("This deletes the company and all its staff and scores for good. Type its name to confirm.")}
                         </p>
                         <input className="input" name="confirm" placeholder={c.name} required />
                         <button className="btn-danger" type="submit">{t("Delete")}</button>
-                      </form>
+                      </PopupForm>
                     </Modal>
                   </div>
                 </td>
@@ -361,11 +362,11 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                       title={t("Delete the range {range}", { range: staffRange(t, b) })}
                       small
                     >
-                      <form action={deletePriceBand} className="space-y-3 text-start">
+                      <PopupForm action={deletePriceBand} className="space-y-3 text-start">
                         <input type="hidden" name="id" value={b.id} />
                         <p className="text-sm text-slate-600">{t("The range and its prices are removed from the pricing page.")}</p>
                         <button className="btn-danger" type="submit">{t("Delete")}</button>
-                      </form>
+                      </PopupForm>
                     </Modal>
                   </div>
                 </td>
@@ -384,7 +385,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
         <div className="flex items-center gap-3">
           <h2 className="me-auto text-lg font-semibold">{t("Platform admins")}</h2>
           <Modal buttonLabel={`+ ${t("Add")}`} buttonClassName="btn-secondary" title={t("New platform admin")}>
-            <form action={addAdmin} className="space-y-3">
+            <PopupForm action={addAdmin} className="space-y-3">
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>
                   <label className="label">{t("Name")}</label>
@@ -400,7 +401,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                 </div>
               </div>
               <button className="btn-primary" type="submit">{t("Add")}</button>
-            </form>
+            </PopupForm>
           </Modal>
         </div>
         <ul className="divide-y divide-slate-100 text-sm">

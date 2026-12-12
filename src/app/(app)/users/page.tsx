@@ -11,6 +11,7 @@ import { deleteUser, saveUser } from "./actions";
 import { roleName } from "@/lib/roles";
 import { num } from "@/lib/format";
 import { Help } from "@/components/Help";
+import { PopupForm } from "@/components/PopupForm";
 
 type Person = {
   id: string;
@@ -49,7 +50,7 @@ type U = { id: string; name: string; email: string; role: Role; employeeId: stri
 
 function UserForm({ t, u, people }: { t: T; u?: U; people: { id: string; name: string; taken: boolean }[] }) {
   return (
-    <form action={saveUser} className="space-y-3 text-start">
+    <PopupForm action={saveUser} className="space-y-3 text-start">
       {u && <input type="hidden" name="id" value={u.id} />}
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
@@ -92,7 +93,7 @@ function UserForm({ t, u, people }: { t: T; u?: U; people: { id: string; name: s
         </label>
       )}
       <button className="btn-primary" type="submit">{t("Save")}</button>
-    </form>
+    </PopupForm>
   );
 }
 

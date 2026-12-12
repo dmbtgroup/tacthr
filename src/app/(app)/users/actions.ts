@@ -7,13 +7,14 @@ import type { Role } from "@prisma/client";
 import { db } from "@/lib/db";
 import { canManage, requireUser } from "@/lib/auth";
 import { msg } from "@/lib/i18n/message";
+import { failWith, runForm } from "@/lib/form";
 
-const fail = (key: string, vars?: Record<string, string | number>) => redirect(`/users?error=${encodeURIComponent(msg(key, vars))}`);
+const fail = failWith;
 const done = (key: string, vars?: Record<string, string | number>) => redirect(`/users?notice=${encodeURIComponent(msg(key, vars))}`);
 
 const ROLES: Role[] = ["HR", "CEO", "MANAGER", "EMPLOYEE"];
 
-export async function saveUser(form: FormData) {
+async function runSaveUser(form: FormData) {
   const me = await requireUser(canManage);
   const orgId = me.org.id;
   const id = String(form.get("id") ?? "");
@@ -57,7 +58,7 @@ export async function saveUser(form: FormData) {
   done("{name} saved.", { name });
 }
 
-export async function deleteUser(form: FormData) {
+async function runDeleteUser(form: FormData) {
   const me = await requireUser(canManage);
   const id = String(form.get("id"));
   if (id === me.id) fail("You can't delete your own account.");
@@ -66,4 +67,12 @@ export async function deleteUser(form: FormData) {
   await db.user.delete({ where: { id } });
   revalidatePath("/users");
   done("{name} deleted.", { name: u!.name });
+}
+
+export async function saveUser(form: FormData) {
+  return runForm(form, "/users", () => runSaveUser(form));
+}
+
+export async function deleteUser(form: FormData) {
+  return runForm(form, "/users", () => runDeleteUser(form));
 }

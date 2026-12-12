@@ -13,6 +13,7 @@ import { TrashIcon } from "@/components/TrashIcon";
 import { SplitField } from "@/components/SplitField";
 import { acceptSuggestion, deleteFactor, rejectSuggestion, resetFactors, saveFactor, saveWeights } from "./actions";
 import { Help } from "@/components/Help";
+import { PopupForm } from "@/components/PopupForm";
 
 type Kind = "EFFICIENCY" | "EFFECTIVENESS";
 type F = { id: string; name: string; description: string | null; weight: number; locked: boolean; fromAi: boolean };
@@ -73,7 +74,7 @@ function Suggestions({ t, list }: { t: T; list: S[] }) {
 
 function FactorForm({ t, f, kind }: { t: T; f?: F; kind: Kind }) {
   return (
-    <form action={saveFactor} className="space-y-3 text-start">
+    <PopupForm action={saveFactor} className="space-y-3 text-start">
       {f && <input type="hidden" name="id" value={f.id} />}
       <input type="hidden" name="kind" value={kind} />
       <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
@@ -91,7 +92,7 @@ function FactorForm({ t, f, kind }: { t: T; f?: F; kind: Kind }) {
         <textarea className="input" name="description" rows={2} defaultValue={f?.description ?? ""} />
       </div>
       <button className="btn-primary" type="submit">{t("Save")}</button>
-    </form>
+    </PopupForm>
   );
 }
 

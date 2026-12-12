@@ -36,9 +36,6 @@ export function Modal({
   const t = useT();
   // Closing without saving throws away what was typed: the contents start afresh next time.
   const [round, setRound] = useState(0);
-  // A form inside is being saved: a second tap on Save would send it twice.
-  const [busy, setBusy] = useState(false);
-  useEffect(() => setBusy(false), [children, round]);
 
   // Focus the dialog itself rather than its first button, so Safari doesn't outline the ✕ on open.
   function open() {
@@ -79,16 +76,7 @@ export function Modal({
             </button>
           </div>
           {/* The × above closes it; popups have no Cancel button. */}
-          <div
-            key={round}
-            className={busy ? "pointer-events-none opacity-60" : undefined}
-            onSubmitCapture={(e) => {
-              if (busy) e.preventDefault();
-              setBusy(true);
-            }}
-          >
-            {children}
-          </div>
+          <div key={round}>{children}</div>
         </div>
       </dialog>
     </>

@@ -11,6 +11,7 @@ import { DateField } from "@/components/DateField";
 import { assignScorer, deleteDepartment, deleteEmployee, importStaff, saveDepartment, saveEmployee } from "./actions";
 import { num } from "@/lib/format";
 import { Help } from "@/components/Help";
+import { PopupForm } from "@/components/PopupForm";
 
 type Person = {
   id: string;
@@ -85,7 +86,7 @@ function EmployeeForm({
     return p ? `${p.firstName} ${p.lastName}` : "";
   };
   return (
-    <form action={saveEmployee} className="space-y-3 text-start">
+    <PopupForm action={saveEmployee} className="space-y-3 text-start">
       {e && <input type="hidden" name="id" value={e.id} />}
       <Section title={t("Personal details")} help={<Help t={t} k="personal" />} />
       <div className="grid gap-3 sm:grid-cols-4">
@@ -217,14 +218,14 @@ function EmployeeForm({
       <div className="flex justify-end">
         <button className="btn-primary" type="submit">{t("Save")}</button>
       </div>
-    </form>
+    </PopupForm>
   );
 }
 
 /** Second or third scorer for all active staff or one department. */
 function ScorerForAll({ t, departments, people }: { t: T; departments: { id: string; name: string }[]; people: Person[] }) {
   return (
-    <form action={assignScorer} className="space-y-3 text-start">
+    <PopupForm action={assignScorer} className="space-y-3 text-start">
       <div>
         <L t={t} text="Scorer" req />
         <select className="input" name="scorerId" required defaultValue="">
@@ -272,7 +273,7 @@ function ScorerForAll({ t, departments, people }: { t: T; departments: { id: str
       <div className="flex justify-end">
         <button className="btn-primary" type="submit">{t("Save")}</button>
       </div>
-    </form>
+    </PopupForm>
   );
 }
 
@@ -370,7 +371,7 @@ export default async function StaffPage({
         {manage && (
           <>
             <Modal buttonLabel={t("Import from Excel")} buttonClassName="btn-secondary" title={t("Import staff from Excel")}>
-              <form action={importStaff} className="space-y-3">
+              <PopupForm action={importStaff} className="space-y-3">
                 <p className="text-sm text-slate-600">
                   {t("One person per row, under a heading row, in these columns:")}
                 </p>
@@ -398,7 +399,7 @@ export default async function StaffPage({
                 <p className="text-sm text-slate-600">{t("People already here with the same personnel no. are updated.")}</p>
                 <input className="input" type="file" name="file" accept=".xlsx" required />
                 <button className="btn-primary" type="submit">{t("Import")}</button>
-              </form>
+              </PopupForm>
             </Modal>
             <Modal buttonLabel={t("Scorer for everyone")} buttonClassName="btn-secondary" title={t("Scorer for everyone")} titleExtra={<Help t={t} k="scorerAll" />}>
               <ScorerForAll t={t} departments={departments} people={all} />
@@ -438,7 +439,7 @@ export default async function StaffPage({
                 ))}
               </tbody>
             </table>
-            <form action={assignScorer} className="flex flex-wrap items-center gap-3">
+            <PopupForm action={assignScorer} className="flex flex-wrap items-center gap-3">
               <input type="hidden" name="scorerId" value={replace.scorer.id} />
               <input type="hidden" name="slot" value={replace.slot} />
               <input type="hidden" name="scope" value={replace.dept ? "department" : "all"} />
@@ -450,7 +451,7 @@ export default async function StaffPage({
                 })}
               </p>
               <button className="btn-primary" type="submit">{t("Replace")}</button>
-            </form>
+            </PopupForm>
           </div>
         </Modal>
       )}
@@ -541,10 +542,12 @@ export default async function StaffPage({
           <div className="flex items-center gap-3">
             <h2 className="me-auto text-lg font-semibold">{t("Departments")}</h2>
             <Modal buttonLabel={`+ ${t("Add")}`} buttonClassName="btn-secondary" title={t("New department")} titleExtra={<Help t={t} k="department" />}>
-              <form action={saveDepartment} className="flex gap-2">
-                <input className="input" name="name" required />
-                <button className="btn-primary shrink-0" type="submit">{t("Add")}</button>
-              </form>
+              <PopupForm action={saveDepartment} className="space-y-3">
+                <div className="flex gap-2">
+                  <input className="input" name="name" required />
+                  <button className="btn-primary shrink-0" type="submit">{t("Add")}</button>
+                </div>
+              </PopupForm>
             </Modal>
           </div>
           <ul className="divide-y divide-slate-100 text-sm">
@@ -559,11 +562,13 @@ export default async function StaffPage({
                   buttonClassName="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
                   title={t("Rename department")}
                 >
-                  <form action={saveDepartment} className="flex gap-2">
+                  <PopupForm action={saveDepartment} className="space-y-3">
                     <input type="hidden" name="id" value={d.id} />
-                    <input className="input" name="name" defaultValue={d.name} required />
-                    <button className="btn-primary shrink-0" type="submit">{t("Save")}</button>
-                  </form>
+                    <div className="flex gap-2">
+                      <input className="input" name="name" defaultValue={d.name} required />
+                      <button className="btn-primary shrink-0" type="submit">{t("Save")}</button>
+                    </div>
+                  </PopupForm>
                 </Modal>
                 <form action={deleteDepartment}>
                   <input type="hidden" name="id" value={d.id} />

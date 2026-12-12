@@ -9,10 +9,11 @@ import { parseDate, latinDigits } from "@/lib/dates";
 import { msg } from "@/lib/i18n/message";
 import { syncSheets } from "@/lib/evaluations";
 import { removeAiScores } from "@/lib/ai";
+import { failWith, runForm } from "@/lib/form";
 
 const back = (kind: "error" | "notice", key: string, vars?: Record<string, string | number>) =>
   redirect(`/staff?${kind}=${encodeURIComponent(msg(key, vars))}`);
-const fail = (key: string, vars?: Record<string, string | number>) => back("error", key, vars);
+const fail = failWith;
 const done = (key: string, vars?: Record<string, string | number>) => back("notice", key, vars);
 
 async function manager() {
@@ -69,7 +70,7 @@ async function checkLimit(orgId: string, allowed: number, adding: number) {
   if (active + adding > allowed) fail("Your plan allows {max} active staff. Contact the system administrator to raise it.", { max: allowed });
 }
 
-export async function saveEmployee(form: FormData) {
+async function runSaveEmployee(form: FormData) {
   const user = await manager();
   const orgId = user.org.id;
   const id = text(form, "id");
@@ -164,7 +165,7 @@ export async function saveEmployee(form: FormData) {
  * Makes one person the second or third scorer of all active staff or of one department. If some already
  * have another scorer in that place, nothing changes until the replacement is confirmed.
  */
-export async function assignScorer(form: FormData) {
+async function runAssignScorer(form: FormData) {
   const user = await manager();
   const orgId = user.org.id;
   const scorerId = text(form, "scorerId");
@@ -193,7 +194,7 @@ export async function assignScorer(form: FormData) {
   });
 }
 
-export async function deleteEmployee(form: FormData) {
+async function runDeleteEmployee(form: FormData) {
   const user = await manager();
   const id = text(form, "id");
   const e = await db.employee.findFirst({
@@ -209,7 +210,7 @@ export async function deleteEmployee(form: FormData) {
   done("{name} deleted.", { name: `${e!.firstName} ${e!.lastName}` });
 }
 
-export async function saveDepartment(form: FormData) {
+async function runSaveDepartment(form: FormData) {
   const user = await manager();
   const id = text(form, "id");
   const name = text(form, "name");
@@ -222,7 +223,7 @@ export async function saveDepartment(form: FormData) {
   done("Department {name} saved.", { name });
 }
 
-export async function deleteDepartment(form: FormData) {
+async function runDeleteDepartment(form: FormData) {
   const user = await manager();
   const id = text(form, "id");
   const d = await db.department.findFirst({ where: { id, organizationId: user.org.id } });
@@ -252,7 +253,7 @@ function educationOf(v: string): Education | null {
   return "DIPLOMA";
 }
 
-export async function importStaff(form: FormData) {
+async function runImportStaff(form: FormData) {
   const user = await manager();
   const orgId = user.org.id;
   const file = form.get("file");
@@ -356,4 +357,28 @@ export async function importStaff(form: FormData) {
   }, { timeout: 60_000 });
   revalidatePath("/staff");
   done("Import done: {added} added, {updated} updated.", { added, updated });
+}
+
+export async function saveEmployee(form: FormData) {
+  return runForm(form, "/staff", () => runSaveEmployee(form));
+}
+
+export async function assignScorer(form: FormData) {
+  return runForm(form, "/staff", () => runAssignScorer(form));
+}
+
+export async function deleteEmployee(form: FormData) {
+  return runForm(form, "/staff", () => runDeleteEmployee(form));
+}
+
+export async function saveDepartment(form: FormData) {
+  return runForm(form, "/staff", () => runSaveDepartment(form));
+}
+
+export async function deleteDepartment(form: FormData) {
+  return runForm(form, "/staff", () => runDeleteDepartment(form));
+}
+
+export async function importStaff(form: FormData) {
+  return runForm(form, "/staff", () => runImportStaff(form));
 }
