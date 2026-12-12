@@ -9,7 +9,7 @@ import { parseDate, latinDigits } from "@/lib/dates";
 import { msg } from "@/lib/i18n/message";
 import { syncSheets } from "@/lib/evaluations";
 import { removeAiScores } from "@/lib/ai";
-import { failWith, runForm } from "@/lib/form";
+import { FormError, failWith, runForm } from "@/lib/form";
 
 const back = (kind: "error" | "notice", key: string, vars?: Record<string, string | number>) =>
   redirect(`/staff?${kind}=${encodeURIComponent(msg(key, vars))}`);
@@ -344,6 +344,10 @@ async function runImportStaff(form: FormData) {
       errors.push(msg("Row {row}: personnel no., job title, start date and email are needed.", { row: i + 2 }));
     else if (!String(r[4] ?? "").trim() && cell(r, 5))
       errors.push(msg("Row {row}: the department is needed for someone with a supervisor.", { row: i + 2 }));
+    else if (String(r[4] ?? "").trim() && !cell(r, 5))
+      errors.push(msg("Row {row}: the supervisor's personnel no. is needed. Only the person at the top has none.", { row: i + 2 }));
+    else if (cell(r, 5) && cell(r, 5) === cell(r, 0))
+      errors.push(msg("Row {row}: a person can't be their own supervisor.", { row: i + 2 }));
     const yes = (v: string) => (v ? !NO.includes(v.toLowerCase()) : null);
     const exp = cell(r, 18);
     return {
@@ -368,7 +372,17 @@ async function runImportStaff(form: FormData) {
       fullTime: !NO.includes(ft),
     };
   });
-  if (errors.length) redirect(`/staff?error=${encodeURIComponent(errors[0])}`);
+  // A supervisor must be in the sheet or already in the company.
+  const sheetCodes = new Set(parsed.map((p) => p.code).filter(Boolean));
+  const outside = [...new Set(parsed.map((p) => p.managerCode).filter((c): c is string => !!c && !sheetCodes.has(c)))];
+  const found = new Set(
+    (await db.employee.findMany({ where: { organizationId: orgId, code: { in: outside } }, select: { code: true } })).map((e) => e.code),
+  );
+  parsed.forEach((p, i) => {
+    if (p.managerCode && !sheetCodes.has(p.managerCode) && !found.has(p.managerCode))
+      errors.push(msg("Row {row}: no one has the supervisor's personnel no. {code}.", { row: i + 2, code: p.managerCode }));
+  });
+  if (errors.length) throw new FormError(errors[0]);
 
   const known = new Set(
     (await db.employee.findMany({ where: { organizationId: orgId, code: { in: parsed.map((p) => p.code!).filter(Boolean) } }, select: { code: true } })).map(

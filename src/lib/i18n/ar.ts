@@ -701,4 +701,8 @@ export const AR: Record<string, string> = {
   "Download the template": "تنزيل النموذج",
   "Excel": "Excel",
   "The file could not be made. Please try again.": "تعذّر إنشاء الملف. يُرجى المحاولة مرة أخرى.",
+  "Row {row}: the supervisor's personnel no. is needed. Only the person at the top has none.": "السطر {row}: الرقم الوظيفي للمشرف مطلوب. وحده الشخص في أعلى الهيكل ليس له مشرف.",
+  "Row {row}: a person can't be their own supervisor.": "السطر {row}: لا يمكن للشخص أن يكون مشرف نفسه.",
+  "Row {row}: no one has the supervisor's personnel no. {code}.": "السطر {row}: لا يوجد أحد بالرقم الوظيفي للمشرف {code}.",
+  "except for the person at the top": "باستثناء الشخص في أعلى الهيكل",
 };

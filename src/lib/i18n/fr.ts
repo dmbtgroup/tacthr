@@ -701,4 +701,8 @@ export const FR: Record<string, string> = {
   "Download the template": "Télécharger le modèle",
   "Excel": "Excel",
   "The file could not be made. Please try again.": "Le fichier n’a pas pu être créé. Veuillez réessayer.",
+  "Row {row}: the supervisor's personnel no. is needed. Only the person at the top has none.": "Ligne {row} : le matricule du responsable est requis. Seule la personne au sommet n’en a pas.",
+  "Row {row}: a person can't be their own supervisor.": "Ligne {row} : une personne ne peut pas être son propre responsable.",
+  "Row {row}: no one has the supervisor's personnel no. {code}.": "Ligne {row} : personne n’a le matricule de responsable {code}.",
+  "except for the person at the top": "sauf pour la personne au sommet",
 };
