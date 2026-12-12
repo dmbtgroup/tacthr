@@ -678,4 +678,9 @@ export const AR: Record<string, string> = {
   "No user account": "بلا حساب مستخدم",
   "No second or third scorers yet.": "لا يوجد مقيّم ثانٍ أو ثالث بعد.",
   "{n} person": "شخص واحد",
+  "Keep as it is": "إبقاء كما هو",
+  "No one": "لا أحد",
+  "These departments": "هذه الأقسام",
+  "Choose at least one department.": "اختر قسمًا واحدًا على الأقل.",
+  "{name} is no longer a second or third scorer.": "لم يعد {name} مقيّمًا ثانيًا أو ثالثًا.",
 };

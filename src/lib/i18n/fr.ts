@@ -678,4 +678,9 @@ export const FR: Record<string, string> = {
   "No user account": "Sans compte utilisateur",
   "No second or third scorers yet.": "Aucun deuxième ou troisième évaluateur pour le moment.",
   "{n} person": "{n} personne",
+  "Keep as it is": "Laisser tel quel",
+  "No one": "Personne",
+  "These departments": "Ces services",
+  "Choose at least one department.": "Choisissez au moins un service.",
+  "{name} is no longer a second or third scorer.": "{name} n'est plus deuxième ni troisième évaluateur.",
 };

@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { canManage, requireUser } from "@/lib/auth";
 import { msg } from "@/lib/i18n/message";
 import { failWith, runForm } from "@/lib/form";
+import { syncSheets } from "@/lib/evaluations";
 
 const fail = failWith;
 const done = (key: string, vars?: Record<string, string | number>) => redirect(`/users?notice=${encodeURIComponent(msg(key, vars))}`);
@@ -69,10 +70,78 @@ async function runDeleteUser(form: FormData) {
   done("{name} deleted.", { name: u!.name });
 }
 
+const PLACES = [
+  { field: "scorer2Id", prefix: "s2" },
+  { field: "scorer3Id", prefix: "s3" },
+] as const;
+
+async function scorerOf(orgId: string, id: string) {
+  const e = await db.employee.findFirst({ where: { id, organizationId: orgId } });
+  if (!e) fail("Person not found.");
+  return e!;
+}
+
+/** Who one person scores as second and third scorer: no one, everyone, chosen departments, or as it is. */
+async function runSaveScorer(form: FormData) {
+  const me = await requireUser(canManage);
+  const orgId = me.org.id;
+  const e = await scorerOf(orgId, String(form.get("id") ?? ""));
+  const known = new Set((await db.department.findMany({ where: { organizationId: orgId }, select: { id: true } })).map((d) => d.id));
+  const plan = PLACES.map(({ field, prefix }) => {
+    const mode = String(form.get(`${prefix}mode`) ?? "keep");
+    const depts = form.getAll(`${prefix}dept`).map(String).filter((d) => known.has(d));
+    if (mode === "depts" && !depts.length) fail("Choose at least one department.");
+    return { field, mode, depts };
+  });
+  await db.$transaction(async (tx) => {
+    for (const { field, mode, depts } of plan) {
+      if (mode === "none") await tx.employee.updateMany({ where: { organizationId: orgId, [field]: e.id }, data: { [field]: null } });
+      if (mode === "all")
+        await tx.employee.updateMany({ where: { organizationId: orgId, active: true, NOT: { id: e.id } }, data: { [field]: e.id } });
+      if (mode === "depts") {
+        await tx.employee.updateMany({
+          where: { organizationId: orgId, [field]: e.id, OR: [{ departmentId: null }, { departmentId: { notIn: depts } }] },
+          data: { [field]: null },
+        });
+        await tx.employee.updateMany({
+          where: { organizationId: orgId, active: true, departmentId: { in: depts }, NOT: { id: e.id } },
+          data: { [field]: e.id },
+        });
+      }
+    }
+    await syncSheets(tx, orgId);
+  });
+  revalidatePath("/users");
+  revalidatePath("/staff");
+  done("{name} saved.", { name: `${e.firstName} ${e.lastName}` });
+}
+
+/** Stops one person being anyone's second or third scorer. */
+async function runRemoveScorer(form: FormData) {
+  const me = await requireUser(canManage);
+  const orgId = me.org.id;
+  const e = await scorerOf(orgId, String(form.get("id") ?? ""));
+  await db.$transaction(async (tx) => {
+    for (const { field } of PLACES) await tx.employee.updateMany({ where: { organizationId: orgId, [field]: e.id }, data: { [field]: null } });
+    await syncSheets(tx, orgId);
+  });
+  revalidatePath("/users");
+  revalidatePath("/staff");
+  done("{name} is no longer a second or third scorer.", { name: `${e.firstName} ${e.lastName}` });
+}
+
 export async function saveUser(form: FormData) {
   return runForm(form, "/users", () => runSaveUser(form));
 }
 
 export async function deleteUser(form: FormData) {
   return runForm(form, "/users", () => runDeleteUser(form));
+}
+
+export async function saveScorer(form: FormData) {
+  return runForm(form, "/users", () => runSaveScorer(form));
+}
+
+export async function removeScorer(form: FormData) {
+  return runForm(form, "/users", () => runRemoveScorer(form));
 }
