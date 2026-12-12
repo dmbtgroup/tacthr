@@ -12,6 +12,7 @@ import { addNewPeople, deletePeriod, setClosed } from "../actions";
 import { Modal } from "@/components/Modal";
 import { PopupForm } from "@/components/PopupForm";
 import { TrashIcon } from "@/components/TrashIcon";
+import { GridExport } from "@/components/GridExport";
 
 export default async function PeriodPage({
   params,
@@ -132,6 +133,7 @@ export default async function PeriodPage({
       )}
 
       <div className="card overflow-x-auto p-0">
+        <GridExport title={periodLabel(t, period)}>
         <table className="table table-stack">
           <thead>
             <tr>
@@ -167,6 +169,7 @@ export default async function PeriodPage({
             )}
           </tbody>
         </table>
+        </GridExport>
       </div>
     </div>
   );

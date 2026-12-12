@@ -12,6 +12,7 @@ import { roleName } from "@/lib/roles";
 import { Help } from "@/components/Help";
 import { PopupForm } from "@/components/PopupForm";
 import { fold } from "@/lib/search";
+import { GridExport } from "@/components/GridExport";
 
 type U = { id: string; name: string; email: string; role: Role; employeeId: string | null; active: boolean };
 
@@ -133,6 +134,7 @@ export default async function UsersPage({
         <button className="btn-secondary" type="submit">{t("Show")}</button>
       </form>
       <div className="card overflow-x-auto p-0">
+        <GridExport title={t("Users")}>
         <table className="table table-stack">
           <thead>
             <tr>
@@ -172,6 +174,7 @@ export default async function UsersPage({
             ))}
           </tbody>
         </table>
+        </GridExport>
       </div>
     </div>
   );

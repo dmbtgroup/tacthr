@@ -10,6 +10,7 @@ import { finalizeDue, maySee } from "@/lib/evaluations";
 import { Flash } from "@/components/Flash";
 import { ScorePct, StatusBadge } from "@/components/Score";
 import { ScoreForm } from "./ScoreForm";
+import { GridExport } from "@/components/GridExport";
 
 export default async function ScorePage({
   params,
@@ -107,6 +108,7 @@ export default async function ScorePage({
 
           <section className="card space-y-2 p-0">
             <h2 className="px-4 pt-4 font-semibold">{t("Scorers")}</h2>
+            <GridExport title={`${p.firstName} ${p.lastName} – ${t("Scorers")}`}>
             <table className="table table-stack">
               <thead>
                 <tr>
@@ -132,11 +134,13 @@ export default async function ScorePage({
                 )}
               </tbody>
             </table>
+            </GridExport>
           </section>
 
           {canManage(user) && done.length > 0 && (
             <section className="card overflow-x-auto p-0">
               <h2 className="px-4 pt-4 font-semibold">{t("Scores by scorer")}</h2>
+              <GridExport title={`${p.firstName} ${p.lastName} – ${t("Scores by scorer")}`}>
               <table className="table">
                 <thead>
                   <tr>
@@ -172,6 +176,7 @@ export default async function ScorePage({
                   })}
                 </tbody>
               </table>
+              </GridExport>
               {aiSheet && (
                 <div className="space-y-1 px-4 pb-4 text-sm">
                   <p className="font-medium">{t("Reasons of {name}", { name: who(aiSheet) })}</p>

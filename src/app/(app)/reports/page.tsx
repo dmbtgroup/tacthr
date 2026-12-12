@@ -18,6 +18,7 @@ import { ScorePct } from "@/components/Score";
 import { Modal } from "@/components/Modal";
 import { reportSigner } from "@/lib/signer";
 import { makerPhone } from "@/lib/brand";
+import { GridExport } from "@/components/GridExport";
 
 type View = "org" | "dept" | "person";
 
@@ -371,6 +372,7 @@ export default async function ReportsPage({
             more={
               poor.length > 0 && (
                 <Modal buttonLabel={t("See the list")} buttonClassName="text-sm font-medium text-brand-700 hover:underline" title={t("Under 50 %")} wide>
+                  <GridExport title={t("Under 50 %")}>
                   <table className="table table-stack">
                     <thead>
                       <tr>
@@ -398,6 +400,7 @@ export default async function ReportsPage({
                       })}
                     </tbody>
                   </table>
+                  </GridExport>
                 </Modal>
               )
             }
@@ -574,6 +577,7 @@ export default async function ReportsPage({
             />
           </Card>
           <Card t={t} title={t("Results per period")} help="personTable" className="overflow-x-auto lg:col-span-2">
+            <GridExport title={t("Results per period")}>
             <table className="table">
               <thead>
                 <tr>
@@ -598,6 +602,7 @@ export default async function ReportsPage({
                 ))}
               </tbody>
             </table>
+            </GridExport>
           </Card>
           {me && (
             <>

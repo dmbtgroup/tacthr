@@ -19,6 +19,7 @@ import { headers } from "next/headers";
 import { formatDate } from "@/lib/dates";
 import { ModeField } from "@/components/ModeField";
 import { PopupForm } from "@/components/PopupForm";
+import { GridExport } from "@/components/GridExport";
 
 type Company = { id: string; name: string; slug: string; mode: Mode; frequency: Frequency; allowedStaff: number; languages: string[]; active: boolean; isDemo: boolean };
 
@@ -180,6 +181,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
             </PopupForm>
           </Modal>
         </div>
+        <GridExport title={t("Companies")}>
         <table className="table table-stack">
           <thead>
             <tr>
@@ -311,6 +313,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
             )}
           </tbody>
         </table>
+        </GridExport>
       </section>
 
       <section className="card space-y-3">
@@ -327,6 +330,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
             <PriceBandForm t={t} />
           </Modal>
         </div>
+        <GridExport title={t("Pricing")}>
         <table className="table table-stack">
           <thead>
             <tr>
@@ -379,6 +383,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
             )}
           </tbody>
         </table>
+        </GridExport>
       </section>
 
       <section className="card space-y-3">

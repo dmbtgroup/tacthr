@@ -699,4 +699,6 @@ export const FR: Record<string, string> = {
   "Delete {period}?": "Supprimer {period} ?",
   "The period was deleted.": "La période a été supprimée.",
   "Download the template": "Télécharger le modèle",
+  "Excel": "Excel",
+  "The file could not be made. Please try again.": "Le fichier n’a pas pu être créé. Veuillez réessayer.",
 };

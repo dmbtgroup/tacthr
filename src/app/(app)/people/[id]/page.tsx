@@ -10,6 +10,7 @@ import { num, periodLabel, periodShort, pointsOf } from "@/lib/format";
 import { finalizeDue, maySee } from "@/lib/evaluations";
 import { LineChart, BarList } from "@/components/Charts";
 import { ScorePct, StatusBadge } from "@/components/Score";
+import { GridExport } from "@/components/GridExport";
 
 /** One person's results: every period, and the factors of the latest final result (the scorers' average). */
 export default async function PersonPage({ params }: { params: Promise<{ id: string }> }) {
@@ -109,6 +110,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
 
       <section className="card overflow-x-auto p-0">
         <h2 className="px-4 pt-4 font-semibold">{t("Results per period")}</h2>
+        <GridExport title={`${p.firstName} ${p.lastName} – ${t("Results per period")}`}>
         <table className="table table-stack">
           <thead>
             <tr>
@@ -144,6 +146,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
             )}
           </tbody>
         </table>
+        </GridExport>
       </section>
 
       {latest && factors.length > 0 && (

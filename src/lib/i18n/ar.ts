@@ -699,4 +699,6 @@ export const AR: Record<string, string> = {
   "Delete {period}?": "حذف {period}؟",
   "The period was deleted.": "تم حذف الفترة.",
   "Download the template": "تنزيل النموذج",
+  "Excel": "Excel",
+  "The file could not be made. Please try again.": "تعذّر إنشاء الملف. يُرجى المحاولة مرة أخرى.",
 };

@@ -6,6 +6,7 @@ import { EditIcon } from "@/components/EditIcon";
 import { TrashIcon } from "@/components/TrashIcon";
 import { PopupForm } from "@/components/PopupForm";
 import { removeScorer, saveScorer } from "./actions";
+import { GridExport } from "@/components/GridExport";
 
 type Person = {
   id: string;
@@ -106,6 +107,7 @@ export async function ScorersPanel({ t, orgId }: { t: T; orgId: string }) {
     <div className="card overflow-x-auto p-0">
       <h2 className="px-4 pt-4 text-lg font-semibold">{t("Second and third scorers")}</h2>
       {scorers.length ? (
+        <GridExport title={t("Second and third scorers")}>
         <table className="table table-stack">
           <thead>
             <tr>
@@ -144,6 +146,7 @@ export async function ScorersPanel({ t, orgId }: { t: T; orgId: string }) {
             ))}
           </tbody>
         </table>
+        </GridExport>
       ) : (
         <p className="px-4 py-4 text-sm text-slate-500">{t("No second or third scorers yet.")}</p>
       )}

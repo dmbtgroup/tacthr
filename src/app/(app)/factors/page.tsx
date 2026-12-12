@@ -14,6 +14,7 @@ import { SplitField } from "@/components/SplitField";
 import { acceptSuggestion, deleteFactor, rejectSuggestion, resetFactors, saveFactor, saveWeights } from "./actions";
 import { Help } from "@/components/Help";
 import { PopupForm } from "@/components/PopupForm";
+import { GridExport } from "@/components/GridExport";
 
 type Kind = "EFFICIENCY" | "EFFECTIVENESS";
 type F = { id: string; name: string; description: string | null; weight: number; locked: boolean; fromAi: boolean };
@@ -29,6 +30,7 @@ function Suggestions({ t, list }: { t: T; list: S[] }) {
   return (
     <section className="card space-y-2 border-violet-200 p-0">
       <h2 className="flex items-center px-4 pt-4 text-lg font-semibold">{t("Suggested by the AI")}<Help t={t} k="aiSuggestions" /></h2>
+      <GridExport title={t("Suggested by the AI")}>
       <table className="table table-stack">
         <thead>
           <tr>
@@ -68,6 +70,7 @@ function Suggestions({ t, list }: { t: T; list: S[] }) {
           })}
         </tbody>
       </table>
+      </GridExport>
     </section>
   );
 }
@@ -109,6 +112,7 @@ function OwnGroup({ t, title, kind, factors, canAdd = true }: { t: T; title: str
           </Modal>
         )}
       </div>
+      <GridExport title={title}>
       <table className="table table-stack">
         <thead>
           <tr>
@@ -155,6 +159,7 @@ function OwnGroup({ t, title, kind, factors, canAdd = true }: { t: T; title: str
           </tr>
         </tbody>
       </table>
+      </GridExport>
     </section>
   );
 }
@@ -165,6 +170,7 @@ function StandardGroup({ t, title, factors, max }: { t: T; title: string; factor
   return (
     <section className="card space-y-2 p-0">
       <h2 className="px-4 pt-4 text-lg font-semibold">{title}</h2>
+      <GridExport title={title}>
       <table className="table">
         <thead>
           <tr>
@@ -221,6 +227,7 @@ function StandardGroup({ t, title, factors, max }: { t: T; title: string; factor
           </tr>
         </tbody>
       </table>
+      </GridExport>
     </section>
   );
 }

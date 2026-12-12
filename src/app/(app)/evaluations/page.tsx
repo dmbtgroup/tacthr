@@ -9,6 +9,7 @@ import { Flash } from "@/components/Flash";
 import { openPeriodAction } from "./actions";
 import { Help } from "@/components/Help";
 import { PopupForm } from "@/components/PopupForm";
+import { GridExport } from "@/components/GridExport";
 
 type Tab = "done" | "open" | "new";
 
@@ -69,6 +70,7 @@ export default async function EvaluationsPage({ searchParams }: { searchParams: 
       {mySheets.length > 0 && (
         <section className="card space-y-2 p-0">
           <h2 className="px-4 pt-4 font-semibold">{t("Waiting for your scoring")}</h2>
+          <GridExport title={t("Waiting for your scoring")}>
           <table className="table table-stack">
             <thead>
               <tr>
@@ -95,6 +97,7 @@ export default async function EvaluationsPage({ searchParams }: { searchParams: 
               })}
             </tbody>
           </table>
+          </GridExport>
         </section>
       )}
 

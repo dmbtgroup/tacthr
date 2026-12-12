@@ -15,6 +15,7 @@ import { PopupForm } from "@/components/PopupForm";
 import { fold } from "@/lib/search";
 import { ScorersPanel } from "./ScorersPanel";
 import { importColumns } from "./import-columns";
+import { GridExport } from "@/components/GridExport";
 
 type Person = {
   id: string;
@@ -478,6 +479,7 @@ export default async function StaffPage({
       </form>
 
       <div className="card overflow-x-auto p-0">
+        <GridExport title={t("Staff")}>
         <table className="table table-stack">
           <thead>
             <tr>
@@ -531,6 +533,7 @@ export default async function StaffPage({
             )}
           </tbody>
         </table>
+        </GridExport>
       </div>
 
       {manage && (
