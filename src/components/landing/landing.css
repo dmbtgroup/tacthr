@@ -839,11 +839,11 @@
   opacity: 1;
 }
 .lp-home > :not(.lp-bg) {
-  transition: opacity 2s ease-in-out, transform 2s ease-out;
+  transition: opacity 2s ease-in-out, transform 2s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 html.lp-intro .lp-home > :not(.lp-bg) {
   opacity: 0;
-  transform: translateY(16px);
+  transform: translateY(120px);
   pointer-events: none;
 }
 .lp-home {
