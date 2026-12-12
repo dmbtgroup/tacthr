@@ -12,6 +12,7 @@ import { assignScorer, deleteDepartment, deleteEmployee, importStaff, saveDepart
 import { num } from "@/lib/format";
 import { Help } from "@/components/Help";
 import { PopupForm } from "@/components/PopupForm";
+import { ScorersPanel } from "./ScorersPanel";
 
 type Person = {
   id: string;
@@ -581,6 +582,7 @@ export default async function StaffPage({
           </ul>
         </section>
       )}
+      {manage && <ScorersPanel t={t} orgId={orgId} />}
     </div>
   );
 }
