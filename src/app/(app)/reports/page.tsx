@@ -15,6 +15,7 @@ import { ColumnChart, DEPT, FactorBars, FactorTable, FactorViews, GroupedBars, L
 import { AutoSelect } from "@/components/AutoSelect";
 import { Help } from "@/components/Help";
 import { ScorePct } from "@/components/Score";
+import { Modal } from "@/components/Modal";
 import { reportSigner } from "@/lib/signer";
 import { makerPhone } from "@/lib/brand";
 
@@ -104,12 +105,13 @@ function Highlights({ t, factors, values }: { t: T; factors: string[]; values: (
   );
 }
 
-function Kpi({ label, value, note }: { label: string; value: React.ReactNode; note?: React.ReactNode }) {
+function Kpi({ label, value, note, more }: { label: string; value: React.ReactNode; note?: React.ReactNode; more?: React.ReactNode }) {
   return (
     <div className="card break-inside-avoid">
       <p className="text-sm text-slate-500">{label}</p>
       <p className="text-2xl font-semibold">{value}</p>
       {note && <p className="mt-1 text-xs text-slate-500">{note}</p>}
+      {more && <div className="mt-1 print:hidden">{more}</div>}
     </div>
   );
 }
@@ -347,8 +349,10 @@ export default async function ReportsPage({
       const before = upTo.slice(0, -1).reverse().find((p) => p.rows.some((r) => r.employeeId === employeeId));
       return before?.rows.find((r) => r.employeeId === employeeId)?.total ?? null;
     };
-    const poor = allRows.filter((r) => r.total < 50);
-    const twoLow = poor.filter((r) => (prevOf(r.employeeId) ?? 100) < 50).length;
+    const poor = allRows.filter((r) => r.total < 50).sort((a, b) => a.total - b.total);
+    const lowBefore = new Set(poor.filter((r) => (prevOf(r.employeeId) ?? 100) < 50).map((r) => r.employeeId));
+    const twoLow = lowBefore.size;
+    const peopleN = (n: number) => t.n(n, "{n} person", "{n} people", { n: num(t, n) });
     const deptBars = departments
       .map((d) => ({ d, avg: mean(allRows.filter((r) => r.departmentId === d.id).map((r) => r.total)), n: allRows.filter((r) => r.departmentId === d.id).length }))
       .filter((x) => x.avg != null);
@@ -359,8 +363,45 @@ export default async function ReportsPage({
           <Kpi label={t("Average total")} value={<ScorePct t={t} value={orgAvg} />} />
           <Kpi label={t("Efficiency")} value={pct(t, mean(allRows.map((r) => r.efficiency)), 1)} />
           <Kpi label={t("Effectiveness")} value={pct(t, mean(allRows.map((r) => r.effectiveness)), 1)} />
-          <Kpi label={t("People evaluated")} value={num(t, allRows.length)} />
-          <Kpi label={t("Under 50 %")} value={num(t, poor.length)} note={t("2 periods in a row: {n}", { n: num(t, twoLow) })} />
+          <Kpi label={t("People evaluated")} value={peopleN(allRows.length)} />
+          <Kpi
+            label={t("Under 50 %")}
+            value={peopleN(poor.length)}
+            note={t("2 periods in a row: {n}", { n: peopleN(twoLow) })}
+            more={
+              poor.length > 0 && (
+                <Modal buttonLabel={t("See the list")} buttonClassName="text-sm font-medium text-brand-700 hover:underline" title={t("Under 50 %")} wide>
+                  <table className="table table-stack">
+                    <thead>
+                      <tr>
+                        <th className="ps-4">{t("Name")}</th>
+                        <th>{t("Department")}</th>
+                        <th>{t("Total score")}</th>
+                        <th>{t("Previous period")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {poor.map((r) => {
+                        const before = prevOf(r.employeeId);
+                        return (
+                          <tr key={r.employeeId}>
+                            <td data-label={t("Name")} className="ps-4 font-medium">
+                              <Link className="text-brand-700 hover:underline" href={`/reports?view=person&person=${r.employeeId}&period=${period.id}`}>
+                                {r.name}
+                              </Link>
+                            </td>
+                            <td data-label={t("Department")}>{deptName(r.departmentId)}</td>
+                            <td data-label={t("Total score")}><ScorePct t={t} value={r.total} /></td>
+                            <td data-label={t("Previous period")}><ScorePct t={t} value={before} /></td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </Modal>
+              )
+            }
+          />
         </div>
         <div className="grid gap-5 lg:grid-cols-2">
           <Card t={t} title={t("Organization average over the periods")} help="orgTrend">

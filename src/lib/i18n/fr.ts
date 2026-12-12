@@ -690,4 +690,6 @@ export const FR: Record<string, string> = {
   "No period is in progress.": "Aucune période n'est en cours.",
   "Open a new evaluation": "Ouvrir une nouvelle évaluation",
   "You already have an open evaluation. Close it before opening a new one.": "Vous avez déjà une évaluation ouverte. Clôturez-la avant d'en ouvrir une nouvelle.",
+  "Previous period": "Période précédente",
+  "See the list": "Voir la liste",
 };
