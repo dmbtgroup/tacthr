@@ -9,7 +9,41 @@ import { EditIcon } from "@/components/EditIcon";
 import { TrashIcon } from "@/components/TrashIcon";
 import { deleteUser, saveUser } from "./actions";
 import { roleName } from "@/lib/roles";
+import { num } from "@/lib/format";
 import { Help } from "@/components/Help";
+
+type Person = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  departmentId: string | null;
+  department: { name: string } | null;
+  scorer2Id: string | null;
+  scorer3Id: string | null;
+  user: { id: string; active: boolean } | null;
+};
+
+/** Who a scorer scores in one place: everyone, whole departments, then any other people by name. */
+function coverage(t: T, staff: Person[], scorerId: string, field: "scorer2Id" | "scorer3Id") {
+  const mine = staff.filter((e) => e[field] === scorerId);
+  if (!mine.length) return "—";
+  const others = staff.filter((e) => e.id !== scorerId);
+  if (mine.length === others.length) return t("Everyone");
+  const depts = new Map<string, { name: string; all: number; mine: number }>();
+  for (const e of others) {
+    if (!e.departmentId) continue;
+    const d = depts.get(e.departmentId) ?? { name: e.department!.name, all: 0, mine: 0 };
+    d.all++;
+    if (e[field] === scorerId) d.mine++;
+    depts.set(e.departmentId, d);
+  }
+  const full = new Set([...depts].filter(([, d]) => d.all === d.mine).map(([id]) => id));
+  const rest = mine.filter((e) => !e.departmentId || !full.has(e.departmentId));
+  const parts = [...full].map((id) => depts.get(id)!.name).sort();
+  if (rest.length > 3) parts.push(t.n(rest.length, "{n} person", "{n} people", { n: num(t, rest.length) }));
+  else parts.push(...rest.map((e) => `${e.firstName} ${e.lastName}`));
+  return parts.join(" · ");
+}
 
 type U = { id: string; name: string; email: string; role: Role; employeeId: string | null; active: boolean };
 
@@ -70,10 +104,12 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
     db.employee.findMany({
       where: { organizationId: me.org.id, active: true },
       orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-      include: { user: { select: { id: true } } },
+      include: { user: { select: { id: true, active: true } }, department: { select: { name: true } } },
     }),
   ]);
   const people = employees.map((e) => ({ id: e.id, name: `${e.firstName} ${e.lastName}`, taken: !!e.user }));
+  const scorerIds = new Set(employees.flatMap((e) => [e.scorer2Id, e.scorer3Id]).filter((id): id is string => !!id));
+  const scorers = employees.filter((e) => scorerIds.has(e.id));
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
@@ -127,6 +163,34 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
             ))}
           </tbody>
         </table>
+      </div>
+      <div className="card overflow-x-auto p-0">
+        <h2 className="px-4 pt-4 text-lg font-semibold">{t("Second and third scorers")}</h2>
+        {scorers.length ? (
+          <table className="table table-stack">
+            <thead>
+              <tr>
+                <th className="ps-4">{t("Scorer")}</th>
+                <th>{t("Second scorer")}</th>
+                <th>{t("Third scorer")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {scorers.map((e) => (
+                <tr key={e.id}>
+                  <td data-label={t("Scorer")} className="ps-4 font-medium">
+                    {e.firstName} {e.lastName}
+                    {!e.user?.active && <span className="ms-2 text-xs font-normal text-amber-700">{t("No user account")}</span>}
+                  </td>
+                  <td data-label={t("Second scorer")}>{coverage(t, employees, e.id, "scorer2Id")}</td>
+                  <td data-label={t("Third scorer")}>{coverage(t, employees, e.id, "scorer3Id")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p className="px-4 py-4 text-sm text-slate-500">{t("No second or third scorers yet.")}</p>
+        )}
       </div>
     </div>
   );

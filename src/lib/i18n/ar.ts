@@ -674,4 +674,8 @@ export const AR: Record<string, string> = {
   "Third quarter": "الربع الثالث",
   "Fourth quarter": "الربع الرابع",
   "Sample Company": "شركة نموذجية",
+  "Second and third scorers": "المقيّمون الثاني والثالث",
+  "No user account": "بلا حساب مستخدم",
+  "No second or third scorers yet.": "لا يوجد مقيّم ثانٍ أو ثالث بعد.",
+  "{n} person": "شخص واحد",
 };

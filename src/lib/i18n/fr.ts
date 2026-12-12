@@ -674,4 +674,8 @@ export const FR: Record<string, string> = {
   "Third quarter": "3e trimestre",
   "Fourth quarter": "4e trimestre",
   "Sample Company": "Entreprise Exemple",
+  "Second and third scorers": "Deuxième et troisième évaluateurs",
+  "No user account": "Sans compte utilisateur",
+  "No second or third scorers yet.": "Aucun deuxième ou troisième évaluateur pour le moment.",
+  "{n} person": "{n} personne",
 };
