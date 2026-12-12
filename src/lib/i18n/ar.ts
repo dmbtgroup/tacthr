@@ -692,4 +692,6 @@ export const AR: Record<string, string> = {
   "You already have an open evaluation. Close it before opening a new one.": "لديك تقييم مفتوح بالفعل. أغلقه قبل فتح تقييم جديد.",
   "Previous period": "الفترة السابقة",
   "See the list": "عرض القائمة",
+  "Required": "إلزامي",
+  "except for the person with no supervisor": "إلا للشخص الذي ليس له مشرف",
 };

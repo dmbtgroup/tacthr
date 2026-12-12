@@ -692,4 +692,6 @@ export const FR: Record<string, string> = {
   "You already have an open evaluation. Close it before opening a new one.": "Vous avez déjà une évaluation ouverte. Clôturez-la avant d'en ouvrir une nouvelle.",
   "Previous period": "Période précédente",
   "See the list": "Voir la liste",
+  "Required": "Obligatoire",
+  "except for the person with no supervisor": "sauf pour la personne sans supérieur",
 };

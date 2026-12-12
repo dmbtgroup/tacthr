@@ -377,13 +377,13 @@ export default async function StaffPage({
                   {t("One person per row, under a heading row, in these columns:")}
                 </p>
                 <ol className="list-decimal space-y-0.5 ps-6 text-sm text-slate-700">
-                  <li>{t("Personnel no.")}</li>
-                  <li>{t("First name")}</li>
-                  <li>{t("Last name")}</li>
-                  <li>{t("Job title")}</li>
-                  <li>{t("Department")}</li>
+                  <li>{t("Personnel no.")}<span className="ms-0.5 text-red-600" aria-hidden>*</span></li>
+                  <li>{t("First name")}<span className="ms-0.5 text-red-600" aria-hidden>*</span></li>
+                  <li>{t("Last name")}<span className="ms-0.5 text-red-600" aria-hidden>*</span></li>
+                  <li>{t("Job title")}<span className="ms-0.5 text-red-600" aria-hidden>*</span></li>
+                  <li>{t("Department")}<span className="ms-0.5 text-red-600" aria-hidden>*</span> <span className="text-slate-500">({t("except for the person with no supervisor")})</span></li>
                   <li>{t("Supervisor's personnel no.")}</li>
-                  <li>{t("Start date (e.g. 2021-01-27)")}</li>
+                  <li>{t("Start date (e.g. 2021-01-27)")}<span className="ms-0.5 text-red-600" aria-hidden>*</span></li>
                   <li>{t("Full-time (yes / no)")}</li>
                   <li>{t("Father's name")}</li>
                   <li>{t("National ID")}</li>
@@ -391,13 +391,15 @@ export default async function StaffPage({
                   <li>{t("Date of birth")}</li>
                   <li>{t("Married (yes / no)")}</li>
                   <li>{t("Phone")}</li>
-                  <li>{t("Email")}</li>
+                  <li>{t("Email")}<span className="ms-0.5 text-red-600" aria-hidden>*</span></li>
                   <li>{t("Home address")}</li>
                   <li>{t("Education level")}</li>
                   <li>{t("Field of study")}</li>
                   <li>{t("Prior experience (years)")}</li>
                 </ol>
-                <p className="text-sm text-slate-600">{t("People already here with the same personnel no. are updated.")}</p>
+                <p className="text-sm text-slate-600">
+                  <span className="text-red-600">*</span> {t("Required")}. {t("People already here with the same personnel no. are updated.")}
+                </p>
                 <input className="input" type="file" name="file" accept=".xlsx" required />
                 <button className="btn-primary" type="submit">{t("Import")}</button>
               </PopupForm>
