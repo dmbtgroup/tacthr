@@ -705,4 +705,8 @@ export const AR: Record<string, string> = {
   "Row {row}: a person can't be their own supervisor.": "السطر {row}: لا يمكن للشخص أن يكون مشرف نفسه.",
   "Row {row}: no one has the supervisor's personnel no. {code}.": "السطر {row}: لا يوجد أحد بالرقم الوظيفي للمشرف {code}.",
   "except for the person at the top": "باستثناء الشخص في أعلى الهيكل",
+  "Staff performance evaluation, made fair.": "تقييم أداء الموظفين بإنصاف.",
+  "Performance reviews your team will": "تقييمات أداء",
+  "actually trust.": "يثق بها فريقك حقًا.",
+  "Weighted efficiency and effectiveness factors, up to three scorers per person, and clear results for HR, managers and staff, in English, French and Arabic, on any device.": "معايير كفاءة وفعالية مرجّحة، وما يصل إلى ثلاثة مقيّمين لكل شخص، ونتائج واضحة للموارد البشرية والمديرين والموظفين، بالإنجليزية والفرنسية والعربية، على أي جهاز.",
 };

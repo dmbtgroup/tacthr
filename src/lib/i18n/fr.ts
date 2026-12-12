@@ -705,4 +705,8 @@ export const FR: Record<string, string> = {
   "Row {row}: a person can't be their own supervisor.": "Ligne {row} : une personne ne peut pas être son propre responsable.",
   "Row {row}: no one has the supervisor's personnel no. {code}.": "Ligne {row} : personne n’a le matricule de responsable {code}.",
   "except for the person at the top": "sauf pour la personne au sommet",
+  "Staff performance evaluation, made fair.": "L’évaluation du personnel, en toute équité.",
+  "Performance reviews your team will": "Des évaluations de performance auxquelles votre équipe",
+  "actually trust.": "fera vraiment confiance.",
+  "Weighted efficiency and effectiveness factors, up to three scorers per person, and clear results for HR, managers and staff, in English, French and Arabic, on any device.": "Des critères d’efficience et d’efficacité pondérés, jusqu’à trois évaluateurs par personne et des résultats clairs pour les RH, les managers et le personnel, en anglais, en français et en arabe, sur tout appareil.",
 };

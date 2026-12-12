@@ -122,13 +122,13 @@ export async function Landing({ lang }: { lang: SiteLang }) {
       <main className="lp-wrap">
         <section className="lp-hero">
           <div>
-            <p className="lp-eyebrow">{t("AI-based staff assessment")}</p>
+            <p className="lp-eyebrow">{t("Staff performance evaluation, made fair.")}</p>
             <h1>
-              {t("Performance reviews, assessed by AI")}
-              <span className="lp-accent">{t("and trusted by people.")}</span>
+              {t("Performance reviews your team will")}
+              <span className="lp-accent">{t("actually trust.")}</span>
             </h1>
             <p className="lp-lead">
-              {t("Your company's AI scores every person on weighted efficiency and effectiveness factors, with a reason for each score, beside their supervisor and up to two more scorers. It can even build your whole set of factors. HR approves, and staff see clear results. In English, French and Arabic, on any device.")}
+              {t("Weighted efficiency and effectiveness factors, up to three scorers per person, and clear results for HR, managers and staff, in English, French and Arabic, on any device.")}
             </p>
             <div className="lp-buttons">
               <a className="lp-btn lp-btn-fill" href="#demo">{t("Try the demo")}</a>
