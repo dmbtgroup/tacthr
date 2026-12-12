@@ -34,6 +34,32 @@ async function createsLoop(orgId: string, employeeId: string, managerId: string 
   return false;
 }
 
+type Staff = { id: string; departmentId: string | null; scorer2Id: string | null; scorer3Id: string | null };
+
+/** The one scorer everyone in the group shares in that place (the scorer themself aside), if there is one. */
+function sharedScorer(group: Staff[], field: "scorer2Id" | "scorer3Id") {
+  const v = group.find((e) => e[field])?.[field];
+  const rest = group.filter((e) => e.id !== v);
+  return v && rest.length && rest.every((e) => e[field] === v) ? v : null;
+}
+
+/**
+ * A new person's second and third scorers: those set with "Scorer for everyone" for their department, or else
+ * for the whole company.
+ */
+function defaultScorers(staff: Staff[], departmentId: string | null) {
+  const dept = departmentId ? staff.filter((e) => e.departmentId === departmentId) : [];
+  const pick = (field: "scorer2Id" | "scorer3Id") => (dept.length ? sharedScorer(dept, field) : null) ?? sharedScorer(staff, field);
+  return { scorer2Id: pick("scorer2Id"), scorer3Id: pick("scorer3Id") };
+}
+
+async function activeStaff(orgId: string): Promise<Staff[]> {
+  return db.employee.findMany({
+    where: { organizationId: orgId, active: true },
+    select: { id: true, departmentId: true, scorer2Id: true, scorer3Id: true },
+  });
+}
+
 const EDUCATION = ["DIPLOMA", "ASSOCIATE", "BACHELOR", "MASTER", "DOCTORATE"] as const;
 type Education = (typeof EDUCATION)[number];
 
@@ -119,7 +145,7 @@ export async function saveEmployee(form: FormData) {
     });
   } else {
     await checkLimit(orgId, user.org.allowedStaff, 1);
-    await db.employee.create({ data: { ...data, organizationId: orgId } });
+    await db.employee.create({ data: { ...data, ...defaultScorers(await activeStaff(orgId), departmentId), organizationId: orgId } });
   }
   revalidatePath("/staff");
   done("{name} saved.", { name: `${firstName} ${lastName}` });
@@ -285,6 +311,7 @@ export async function importStaff(form: FormData) {
 
   let added = 0;
   let updated = 0;
+  const before = await activeStaff(orgId);
   await db.$transaction(async (tx) => {
     const deptIds = new Map<string, string>();
     for (const p of parsed) {
@@ -304,7 +331,7 @@ export async function importStaff(form: FormData) {
       const existing = p.code ? await tx.employee.findFirst({ where: { organizationId: orgId, code: p.code } }) : null;
       const e = existing
         ? await tx.employee.update({ where: { id: existing.id }, data })
-        : await tx.employee.create({ data: { ...data, organizationId: orgId, code } });
+        : await tx.employee.create({ data: { ...data, ...defaultScorers(before, data.departmentId), organizationId: orgId, code } });
       if (existing) updated++;
       else added++;
       if (p.code) byCode.set(p.code, e.id);
