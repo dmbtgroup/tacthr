@@ -63,6 +63,18 @@ function asNumber(s: string) {
   return /^-?(0|[1-9]\d*)(\.\d+)?$/.test(latin) && latin.length < 16 ? Number(latin) : null;
 }
 
+/** A file icon: a page with a coloured band naming its type (PDF, XLS). */
+function FileIcon({ color, label }: { color: string; label: string }) {
+  return (
+    <svg className="h-7 w-7" viewBox="0 0 28 28" aria-hidden>
+      <path d="M7 2.5h10l6 6v17H7z" fill="#fff" stroke="#94a3b8" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M17 2.5v6h6" fill="none" stroke="#94a3b8" strokeWidth="1.2" strokeLinejoin="round" />
+      <rect x="3" y="14" width="19" height="9" rx="1.5" fill={color} />
+      <text x="12.5" y="21" textAnchor="middle" fontSize="7" fontWeight="700" fontFamily="Arial, sans-serif" fill="#fff" direction="ltr">{label}</text>
+    </svg>
+  );
+}
+
 /** The grid inside, downloadable as PDF or Excel just as it shows on screen (filters and order included). */
 export function GridExport({ title, children }: { title: string; children: React.ReactNode }) {
   const t = useT();
@@ -113,16 +125,17 @@ export function GridExport({ title, children }: { title: string; children: React
     }
   }
 
-  const spin = <span className="me-1.5 inline-block h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent align-[-2px]" aria-hidden />;
+  const spin = <span className="block h-7 w-7 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" aria-hidden />;
+  const icon = "rounded p-1 hover:bg-slate-100 disabled:opacity-60";
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-end gap-2 px-4 pt-3 print:hidden" data-export="skip">
+      <div className="flex flex-wrap items-center justify-end gap-1 px-4 pt-3 print:hidden" data-export="skip">
         {failed && <span className="me-auto text-xs text-red-600">{t("The file could not be made. Please try again.")}</span>}
-        <button type="button" disabled={!!busy} onClick={pdf} className="rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
-          {busy === "pdf" && spin}{t("PDF")}
+        <button type="button" disabled={!!busy} onClick={pdf} className={icon} aria-label={t("PDF")} title={t("PDF")}>
+          {busy === "pdf" ? spin : <FileIcon color="#059669" label="PDF" />}
         </button>
-        <button type="button" disabled={!!busy} onClick={xlsx} className="rounded-md border border-emerald-600 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50 disabled:opacity-60">
-          {busy === "xlsx" && spin}{t("Excel")}
+        <button type="button" disabled={!!busy} onClick={xlsx} className={icon} aria-label={t("Excel")} title={t("Excel")}>
+          {busy === "xlsx" ? spin : <FileIcon color="#107C41" label="XLS" />}
         </button>
       </div>
       <div ref={box}>{children}</div>
