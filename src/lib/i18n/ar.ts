@@ -698,4 +698,5 @@ export const AR: Record<string, string> = {
   "All its score sheets and results are deleted too. This can't be undone.": "ستُحذف أيضًا جميع أوراق التقييم والنتائج الخاصة بها. لا يمكن التراجع عن ذلك.",
   "Delete {period}?": "حذف {period}؟",
   "The period was deleted.": "تم حذف الفترة.",
+  "Download the template": "تنزيل النموذج",
 };

@@ -14,6 +14,7 @@ import { Help } from "@/components/Help";
 import { PopupForm } from "@/components/PopupForm";
 import { fold } from "@/lib/search";
 import { ScorersPanel } from "./ScorersPanel";
+import { importColumns } from "./import-columns";
 
 type Person = {
   id: string;
@@ -377,29 +378,21 @@ export default async function StaffPage({
                   {t("One person per row, under a heading row, in these columns:")}
                 </p>
                 <ol className="list-decimal space-y-0.5 ps-6 text-sm text-slate-700">
-                  <li>{t("Personnel no.")}<span className="ms-0.5 text-red-600" aria-hidden>*</span></li>
-                  <li>{t("First name")}<span className="ms-0.5 text-red-600" aria-hidden>*</span></li>
-                  <li>{t("Last name")}<span className="ms-0.5 text-red-600" aria-hidden>*</span></li>
-                  <li>{t("Job title")}<span className="ms-0.5 text-red-600" aria-hidden>*</span></li>
-                  <li>{t("Department")}<span className="ms-0.5 text-red-600" aria-hidden>*</span> <span className="text-slate-500">({t("except for the person with no supervisor")})</span></li>
-                  <li>{t("Supervisor's personnel no.")}</li>
-                  <li>{t("Start date (e.g. 2021-01-27)")}<span className="ms-0.5 text-red-600" aria-hidden>*</span></li>
-                  <li>{t("Full-time (yes / no)")}</li>
-                  <li>{t("Father's name")}</li>
-                  <li>{t("National ID")}</li>
-                  <li>{t("ID card number")}</li>
-                  <li>{t("Date of birth")}</li>
-                  <li>{t("Married (yes / no)")}</li>
-                  <li>{t("Phone")}</li>
-                  <li>{t("Email")}<span className="ms-0.5 text-red-600" aria-hidden>*</span></li>
-                  <li>{t("Home address")}</li>
-                  <li>{t("Education level")}</li>
-                  <li>{t("Field of study")}</li>
-                  <li>{t("Prior experience (years)")}</li>
+                  {importColumns(t).map((c) => (
+                    <li key={c.label}>
+                      {c.label}
+                      {c.required && <span className="ms-0.5 text-red-600" aria-hidden>*</span>}
+                      {c.note && <span className="ms-1 text-slate-500">({c.note})</span>}
+                    </li>
+                  ))}
                 </ol>
                 <p className="text-sm text-slate-600">
                   <span className="text-red-600">*</span> {t("Required")}. {t("People already here with the same personnel no. are updated.")}
                 </p>
+                <a className="btn bg-emerald-600 text-white hover:bg-emerald-700" href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/staff/template`} download>
+                  <svg className="me-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" /></svg>
+                  {t("Download the template")}
+                </a>
                 <input className="input" type="file" name="file" accept=".xlsx" required />
                 <button className="btn-primary" type="submit">{t("Import")}</button>
               </PopupForm>

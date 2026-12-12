@@ -698,4 +698,5 @@ export const FR: Record<string, string> = {
   "All its score sheets and results are deleted too. This can't be undone.": "Toutes ses fiches de notation et ses résultats seront aussi supprimés. Cette action est irréversible.",
   "Delete {period}?": "Supprimer {period} ?",
   "The period was deleted.": "La période a été supprimée.",
+  "Download the template": "Télécharger le modèle",
 };
