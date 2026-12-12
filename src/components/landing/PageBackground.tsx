@@ -5,13 +5,15 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 /** Set before the page paints: every time the home page opens, the background plays alone and sharp first. */
 export const INTRO_SCRIPT = `(function(){try{var d=document.documentElement;if(location.hash||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("lp-intro");setTimeout(function(){d.classList.remove("lp-intro")},13000)}catch(e){}})()`;
 
-const INTRO_MS = 9000;
+/** The page starts fading in at 7 seconds and is fully in by 9. */
+const INTRO_MS = 7000;
 
 /**
  * The home page's background: a faint, soft radar texture (pale blue, or deep navy in dark mode) that covers the
  * whole page, stays put while it scrolls and moves at half speed. The still frame shows first and stays for
- * reduced motion. Each time the page opens the sharp radar plays alone, full screen and at full speed, for nine seconds, then the page
- * comes in over the soft one; any click, key or scroll ends it sooner.
+ * reduced motion. Each time the page opens the sharp radar plays alone, full screen and at full speed, for
+ * seven seconds; then the page fades in slowly over the soft one, fully in by nine. Any click, key or scroll
+ * starts that sooner.
  */
 export function PageBackground() {
   const ref = useRef<HTMLVideoElement>(null);

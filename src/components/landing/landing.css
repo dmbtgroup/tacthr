@@ -833,16 +833,17 @@
   -webkit-mask-image: none;
   mask-image: none;
   opacity: 0;
-  transition: opacity 1.2s;
+  transition: opacity 2s ease-in-out;
 }
 .lp-bg .lp-bg-clear.lp-bg-on {
   opacity: 1;
 }
 .lp-home > :not(.lp-bg) {
-  transition: opacity 1.2s;
+  transition: opacity 2s ease-in-out, transform 2s ease-out;
 }
 html.lp-intro .lp-home > :not(.lp-bg) {
   opacity: 0;
+  transform: translateY(16px);
   pointer-events: none;
 }
 .lp-home {
