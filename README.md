@@ -20,12 +20,7 @@
 
 The calculations are in `src/lib/calc.ts` and checked by `npm test`.
 
-The performance module's target specification (v1.1, from House Of Management Engineering) is summarized
-in [`docs/PERFORMANCE-SPEC.md`](docs/PERFORMANCE-SPEC.md), with the original Persian PDF beside it and a
-list of where the app still differs.
-
-The procedures are drawn as BPMN diagrams in [`docs/PROCESSES.md`](docs/PROCESSES.md) (files in
-`docs/bpmn/`), and every field entered on each page is listed in [`docs/DATA-ENTRY.md`](docs/DATA-ENTRY.md).
+The specification, procedures and data-entry guide are kept outside this repository.
 
 ## Running it
 ```

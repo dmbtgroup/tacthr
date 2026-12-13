@@ -6,3 +6,6 @@ next-env.d.ts
 *.tsbuildinfo
 .vercel
 __pycache__
+
+# Documentation is handed over separately, not kept in the repository
+/docs/
