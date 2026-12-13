@@ -720,4 +720,12 @@ export const FR: Record<string, string> = {
   "Please wait…": "Veuillez patienter…",
   "Only the system administrator can reopen a closed evaluation.": "Seul l'administrateur système peut rouvrir une évaluation clôturée.",
   "Reports show once an evaluation is closed.": "Les rapports s'affichent une fois l'évaluation clôturée.",
+  "Allowed": "Autorisé",
+  "Evaluators": "Évaluateurs",
+  "With staff": "Avec personnel",
+  "Second scorers": "Deuxièmes évaluateurs",
+  "Third scorers": "Troisièmes évaluateurs",
+  "Open to add, import, filter and edit staff, with their supervisors.": "Ouvrez pour ajouter, importer, filtrer et modifier le personnel et leurs responsables.",
+  "Open to add and edit the departments staff belong to.": "Ouvrez pour ajouter et modifier les départements du personnel.",
+  "Open to set the second and third scorers, for everyone or a department.": "Ouvrez pour définir les deuxième et troisième évaluateurs, pour tous ou pour un département.",
 };

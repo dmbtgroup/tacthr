@@ -720,4 +720,12 @@ export const AR: Record<string, string> = {
   "Please wait…": "يرجى الانتظار…",
   "Only the system administrator can reopen a closed evaluation.": "لا يمكن إعادة فتح تقييم مغلق إلا لمسؤول النظام.",
   "Reports show once an evaluation is closed.": "تظهر التقارير بعد إغلاق التقييم.",
+  "Allowed": "المسموح",
+  "Evaluators": "المقيّمون",
+  "With staff": "بها موظفون",
+  "Second scorers": "المقيّمون الثانيون",
+  "Third scorers": "المقيّمون الثالثون",
+  "Open to add, import, filter and edit staff, with their supervisors.": "افتح لإضافة الموظفين واستيرادهم وتصفيتهم وتعديلهم مع مشرفيهم.",
+  "Open to add and edit the departments staff belong to.": "افتح لإضافة الأقسام التي ينتمي إليها الموظفون وتعديلها.",
+  "Open to set the second and third scorers, for everyone or a department.": "افتح لتحديد المقيّمين الثاني والثالث، للجميع أو لقسم.",
 };

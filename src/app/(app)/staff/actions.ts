@@ -11,10 +11,13 @@ import { recomputeOpen, syncPeriodFactors, syncSheets } from "@/lib/evaluations"
 import { removeAiScores } from "@/lib/ai";
 import { FormError, failWith, runForm } from "@/lib/form";
 
-const back = (kind: "error" | "notice", key: string, vars?: Record<string, string | number>) =>
-  redirect(`/staff?${kind}=${encodeURIComponent(msg(key, vars))}`);
+// The Staff tab's three pages: the staff list, the departments and the second and third scorers.
+const PEOPLE = "/staff/people";
+const DEPARTMENTS = "/staff/departments";
+const SCORERS = "/staff/scorers";
 const fail = failWith;
-const done = (key: string, vars?: Record<string, string | number>) => back("notice", key, vars);
+const done = (path: string, key: string, vars?: Record<string, string | number>) =>
+  redirect(`${path}?notice=${encodeURIComponent(msg(key, vars))}`);
 
 async function manager() {
   return requireUser(canManage);
@@ -110,8 +113,8 @@ async function runSaveEmployee(form: FormData) {
       where: { organizationId: orgId, code, firstName, lastName, email, createdAt: { gte: new Date(Date.now() - 5 * 60_000) } },
     }));
   if (again) {
-    revalidatePath("/staff");
-    done("{name} saved.", { name: `${firstName} ${lastName}` });
+    revalidatePath("/staff", "layout");
+    done(PEOPLE, "{name} saved.", { name: `${firstName} ${lastName}` });
   }
   const same = await db.employee.findFirst({ where: { organizationId: orgId, code, NOT: id ? { id } : undefined } });
   if (same) fail("Personnel number {code} is already used by {name}.", { code: code!, name: `${same.firstName} ${same.lastName}` });
@@ -159,8 +162,8 @@ async function runSaveEmployee(form: FormData) {
     await checkLimit(orgId, user.org.allowedStaff, 1);
     await db.employee.create({ data: { ...data, ...defaultScorers(await activeStaff(orgId), departmentId), organizationId: orgId } });
   }
-  revalidatePath("/staff");
-  done("{name} saved.", { name: `${firstName} ${lastName}` });
+  revalidatePath("/staff", "layout");
+  done(PEOPLE, "{name} saved.", { name: `${firstName} ${lastName}` });
 }
 
 const PLACES = [
@@ -204,8 +207,8 @@ async function runSaveScorer(form: FormData) {
     }
     await syncSheets(tx, orgId);
   });
-  revalidatePath("/staff");
-  done("{name} saved.", { name: `${e.firstName} ${e.lastName}` });
+  revalidatePath("/staff", "layout");
+  done(SCORERS, "{name} saved.", { name: `${e.firstName} ${e.lastName}` });
 }
 
 /** Stops one person being anyone's second or third scorer. */
@@ -217,8 +220,8 @@ async function runRemoveScorer(form: FormData) {
     for (const { field } of PLACES) await tx.employee.updateMany({ where: { organizationId: orgId, [field]: e.id }, data: { [field]: null } });
     await syncSheets(tx, orgId);
   });
-  revalidatePath("/staff");
-  done("{name} is no longer a second or third scorer.", { name: `${e.firstName} ${e.lastName}` });
+  revalidatePath("/staff", "layout");
+  done(SCORERS, "{name} is no longer a second or third scorer.", { name: `${e.firstName} ${e.lastName}` });
 }
 
 /**
@@ -240,15 +243,15 @@ async function runAssignScorer(form: FormData) {
   const conflicts = await db.employee.count({ where: { ...where, [field]: { not: null }, NOT: [{ id: scorerId }, { [field]: scorerId }] } });
   if (conflicts && !form.get("confirm")) {
     const q = new URLSearchParams({ replace: scorerId, slot: String(slot), ...(departmentId ? { dept: departmentId } : {}) });
-    redirect(`/staff?${q}`);
+    redirect(`${SCORERS}?${q}`);
   }
   const n = await db.$transaction(async (tx) => {
     const r = await tx.employee.updateMany({ where, data: { [field]: scorerId } });
     await syncSheets(tx, orgId);
     return r.count;
   });
-  revalidatePath("/staff");
-  done(slot === 2 ? "{name} is now the second scorer of {n} people." : "{name} is now the third scorer of {n} people.", {
+  revalidatePath("/staff", "layout");
+  done(SCORERS, slot === 2 ? "{name} is now the second scorer of {n} people." : "{name} is now the third scorer of {n} people.", {
     name: `${scorer!.firstName} ${scorer!.lastName}`,
     n,
   });
@@ -266,8 +269,8 @@ async function runDeleteEmployee(form: FormData) {
   if (e!._count.evaluations || e!._count.sheets)
     fail("{name} has scores on record. Untick Active instead of deleting.", { name: `${e!.firstName} ${e!.lastName}` });
   await db.employee.delete({ where: { id } });
-  revalidatePath("/staff");
-  done("{name} deleted.", { name: `${e!.firstName} ${e!.lastName}` });
+  revalidatePath("/staff", "layout");
+  done(PEOPLE, "{name} deleted.", { name: `${e!.firstName} ${e!.lastName}` });
 }
 
 async function runSaveDepartment(form: FormData) {
@@ -279,8 +282,8 @@ async function runSaveDepartment(form: FormData) {
   if (same) fail("There is already a department called {name}.", { name });
   if (id) await db.department.updateMany({ where: { id, organizationId: user.org.id }, data: { name } });
   else await db.department.create({ data: { organizationId: user.org.id, name } });
-  revalidatePath("/staff");
-  done("Department {name} saved.", { name });
+  revalidatePath("/staff", "layout");
+  done(DEPARTMENTS, "Department {name} saved.", { name });
 }
 
 async function runDeleteDepartment(form: FormData) {
@@ -296,8 +299,8 @@ async function runDeleteDepartment(form: FormData) {
     // Also recomputes the department's people, who now have none.
     await syncPeriodFactors(tx, user.org.id);
   }, { timeout: 60_000 });
-  revalidatePath("/staff");
-  done("Department {name} deleted.", { name: d!.name });
+  revalidatePath("/staff", "layout");
+  done(DEPARTMENTS, "Department {name} deleted.", { name: d!.name });
 }
 
 /**
@@ -439,38 +442,38 @@ async function runImportStaff(form: FormData) {
     await syncSheets(tx, orgId);
     if (moved.length) await recomputeOpen(tx, orgId, moved);
   }, { timeout: 60_000 });
-  revalidatePath("/staff");
-  done("Import done: {added} added, {updated} updated.", { added, updated });
+  revalidatePath("/staff", "layout");
+  done(PEOPLE, "Import done: {added} added, {updated} updated.", { added, updated });
 }
 
 export async function saveEmployee(form: FormData) {
-  return runForm(form, "/staff", () => runSaveEmployee(form));
+  return runForm(form, PEOPLE, () => runSaveEmployee(form));
 }
 
 export async function assignScorer(form: FormData) {
-  return runForm(form, "/staff", () => runAssignScorer(form));
+  return runForm(form, SCORERS, () => runAssignScorer(form));
 }
 
 export async function deleteEmployee(form: FormData) {
-  return runForm(form, "/staff", () => runDeleteEmployee(form));
+  return runForm(form, PEOPLE, () => runDeleteEmployee(form));
 }
 
 export async function saveDepartment(form: FormData) {
-  return runForm(form, "/staff", () => runSaveDepartment(form));
+  return runForm(form, DEPARTMENTS, () => runSaveDepartment(form));
 }
 
 export async function deleteDepartment(form: FormData) {
-  return runForm(form, "/staff", () => runDeleteDepartment(form));
+  return runForm(form, DEPARTMENTS, () => runDeleteDepartment(form));
 }
 
 export async function importStaff(form: FormData) {
-  return runForm(form, "/staff", () => runImportStaff(form));
+  return runForm(form, PEOPLE, () => runImportStaff(form));
 }
 
 export async function saveScorer(form: FormData) {
-  return runForm(form, "/staff", () => runSaveScorer(form));
+  return runForm(form, SCORERS, () => runSaveScorer(form));
 }
 
 export async function removeScorer(form: FormData) {
-  return runForm(form, "/staff", () => runRemoveScorer(form));
+  return runForm(form, SCORERS, () => runRemoveScorer(form));
 }
