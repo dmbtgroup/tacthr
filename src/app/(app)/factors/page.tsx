@@ -13,7 +13,7 @@ import { TrashIcon } from "@/components/TrashIcon";
 import { SplitField } from "@/components/SplitField";
 import { acceptSuggestion, deleteFactor, rejectSuggestion, resetFactors, saveFactor, saveScope, saveWeights } from "./actions";
 import { ScopeFields } from "@/components/ScopeFields";
-import { WeightTotal } from "@/components/WeightTotal";
+import { GroupTotal } from "@/components/GroupTotal";
 import { Help } from "@/components/Help";
 import { PopupForm } from "@/components/PopupForm";
 import { GridExport } from "@/components/GridExport";
@@ -60,6 +60,11 @@ function scopeTotals(t: T, factors: F[], places: Places) {
     }
   }
   return [{ label: t("Total for everyone else"), list: base }, ...[...out].map(([label, list]) => ({ label, list }))];
+}
+
+/** The totals for the total row's list, each with the names of its weight boxes. */
+function totalGroups(t: T, factors: F[], places: Places) {
+  return scopeTotals(t, factors, places).map((g) => ({ label: g.label, names: g.list.map((f) => `w_${f.id}`), value: g.list.reduce((s, f) => s + f.weight, 0) }));
 }
 
 /** Marks a factor that came from the company's AI. */
@@ -195,13 +200,7 @@ function OwnGroup({ t, title, kind, factors, places, canAdd = true }: { t: T; ti
               <td colSpan={3} className="ps-4 text-sm text-slate-500">{t("No factors yet. Accept the AI's suggestions to add them.")}</td>
             </tr>
           )}
-          {scopeTotals(t, factors, places).map((g) => (
-            <tr key={g.label} className="font-semibold">
-              <td className="ps-4">{g.label}</td>
-              <td className="text-center">{num(t, g.list.reduce((s, f) => s + f.weight, 0))}</td>
-              <td />
-            </tr>
-          ))}
+          <GroupTotal groups={totalGroups(t, factors, places)} />
         </tbody>
       </table>
       </GridExport>
@@ -280,13 +279,7 @@ function StandardGroup({ t, title, factors, max, places }: { t: T; title: string
               </tr>
             );
           })}
-          {scopeTotals(t, factors, places).map((g) => (
-            <tr key={g.label} className="font-semibold">
-              <td className="ps-4">{g.label}</td>
-              <td className="text-center"><WeightTotal names={g.list.map((f) => `w_${f.id}`)} value={g.list.reduce((s, f) => s + f.weight, 0)} /></td>
-              <td />
-            </tr>
-          ))}
+          <GroupTotal groups={totalGroups(t, factors, places)} live />
         </tbody>
       </table>
       </GridExport>
