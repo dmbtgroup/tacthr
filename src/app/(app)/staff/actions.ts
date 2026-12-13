@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { canManage, requireUser } from "@/lib/auth";
 import { parseDate, latinDigits } from "@/lib/dates";
 import { msg } from "@/lib/i18n/message";
-import { syncSheets } from "@/lib/evaluations";
+import { recomputeOpen, syncPeriodFactors, syncSheets } from "@/lib/evaluations";
 import { removeAiScores } from "@/lib/ai";
 import { FormError, failWith, runForm } from "@/lib/form";
 
@@ -151,6 +151,8 @@ async function runSaveEmployee(form: FormData) {
     await db.$transaction(async (tx) => {
       await tx.employee.update({ where: { id }, data });
       await syncSheets(tx, orgId, [id]);
+      // Effectiveness factors can be for some departments or job titles only.
+      if (e!.departmentId !== data.departmentId || (e!.jobTitle ?? "") !== (data.jobTitle ?? "")) await recomputeOpen(tx, orgId, [id]);
       await removeAiScores(tx, orgId);
     });
   } else {
@@ -286,7 +288,14 @@ async function runDeleteDepartment(form: FormData) {
   const id = text(form, "id");
   const d = await db.department.findFirst({ where: { id, organizationId: user.org.id } });
   if (!d) fail("Department not found.");
-  await db.department.delete({ where: { id } });
+  await db.$transaction(async (tx) => {
+    await tx.department.delete({ where: { id } });
+    // Factors for this department only lose it; with nothing left they're for the whole company.
+    for (const f of await tx.indicator.findMany({ where: { organizationId: user.org.id, deptIds: { has: id } } }))
+      await tx.indicator.update({ where: { id: f.id }, data: { deptIds: f.deptIds.filter((x) => x !== id) } });
+    // Also recomputes the department's people, who now have none.
+    await syncPeriodFactors(tx, user.org.id);
+  }, { timeout: 60_000 });
   revalidatePath("/staff");
   done("Department {name} deleted.", { name: d!.name });
 }
@@ -406,6 +415,7 @@ async function runImportStaff(form: FormData) {
       deptIds.set(p.department, d.id);
     }
     const byCode = new Map<string, string>();
+    const moved: string[] = [];
     for (const p of parsed) {
       const { department, managerCode, code, ...fields } = p;
       void managerCode;
@@ -414,6 +424,7 @@ async function runImportStaff(form: FormData) {
       const e = existing
         ? await tx.employee.update({ where: { id: existing.id }, data })
         : await tx.employee.create({ data: { ...data, ...defaultScorers(before, data.departmentId), organizationId: orgId, code } });
+      if (existing && (existing.departmentId !== e.departmentId || (existing.jobTitle ?? "") !== (e.jobTitle ?? ""))) moved.push(e.id);
       if (existing) updated++;
       else added++;
       if (p.code) byCode.set(p.code, e.id);
@@ -426,6 +437,7 @@ async function runImportStaff(form: FormData) {
       if (managerId && managerId !== byCode.get(p.code)) await tx.employee.update({ where: { id: byCode.get(p.code)! }, data: { managerId } });
     }
     await syncSheets(tx, orgId);
+    if (moved.length) await recomputeOpen(tx, orgId, moved);
   }, { timeout: 60_000 });
   revalidatePath("/staff");
   done("Import done: {added} added, {updated} updated.", { added, updated });

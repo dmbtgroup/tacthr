@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { averageScores, eligible, groupResult, points, result, sheetComplete, totalPct, twoLowInARow, type Factor } from "./calc";
+import { appliesTo, averageScores, eligible, groupResult, points, result, sheetComplete, totalPct, twoLowInARow, type Factor } from "./calc";
 
 // The specification's worked example (section 4.3): the 12 standard factors with their default weights.
 const W = [3, 3, 7, 5, 8, 5, 3, 9, 7, 1, 3, 6];
@@ -79,4 +79,22 @@ test("eligible: full-time with three months' service by the period's end", () =>
   assert.equal(eligible(new Date(Date.UTC(2025, 5, 23)), true, end), false);
   assert.equal(eligible(null, true, end), true);
   assert.equal(eligible(null, false, end), false);
+});
+
+test("effectiveness factors for some departments or job titles count only for those people", () => {
+  const sales = { departmentId: "d1", jobTitle: "Sales Rep" };
+  const other = { departmentId: "d2", jobTitle: "Driver" };
+  assert.equal(appliesTo({ kind: "EFFICIENCY", deptIds: ["d1"] }, other), true);
+  assert.equal(appliesTo({ kind: "EFFECTIVENESS" }, other), true);
+  assert.equal(appliesTo({ kind: "EFFECTIVENESS", deptIds: ["d1", "d3"] }, sales), true);
+  assert.equal(appliesTo({ kind: "EFFECTIVENESS", deptIds: ["d1"] }, other), false);
+  assert.equal(appliesTo({ kind: "EFFECTIVENESS", jobTitles: [" sales rep"] }, sales), true);
+  assert.equal(appliesTo({ kind: "EFFECTIVENESS", jobTitles: ["Sales Rep"] }, { departmentId: null, jobTitle: null }), false);
+});
+
+test("with no effectiveness factor for the person, the total is the efficiency", () => {
+  const factors: Factor[] = [{ id: "a", kind: "EFFICIENCY", weight: 10 }];
+  const r = result(factors, new Map([["a", 4]]), 60);
+  assert.equal(r.efficiency.pct, 80);
+  assert.equal(r.total, 80);
 });

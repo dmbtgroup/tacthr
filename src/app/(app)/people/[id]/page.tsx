@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
-import { averageScores } from "@/lib/calc";
+import { appliesTo, averageScores } from "@/lib/calc";
 import { formatDate } from "@/lib/dates";
 import { factorText } from "@/lib/defaults";
 import { num, periodLabel, periodShort, pointsOf } from "@/lib/format";
@@ -43,11 +43,13 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
 
   let factors: { label: string; value: number; text: string; detail: string }[] = [];
   if (latest) {
-    const list = latest.period.indicators.filter((f) => f.weight > 0);
+    const weighted = latest.period.indicators.filter((f) => f.weight > 0);
     const avg = averageScores(
       latest.sheets.map((s) => new Map(s.scores.map((x) => [x.indicatorId, x.score]))),
-      list.map((f) => f.id),
+      weighted.map((f) => f.id),
     );
+    // Factors for other departments or job titles don't show.
+    const list = weighted.filter((f) => appliesTo(f, p));
     factors = list.map((f) => {
       const s = avg.get(f.id) ?? 0;
       const pts = (f.weight * s) / 5;

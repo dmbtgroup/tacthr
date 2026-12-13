@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "./db";
-import { averageScores, round2 } from "./calc";
+import { appliesTo, averageScores, round2 } from "./calc";
 
 /** One person's final result in one period, with each factor's share of its weight (0–100). */
 export type ResultRow = {
@@ -63,7 +63,7 @@ export async function loadResults(organizationId: string): Promise<ReportPeriod[
         );
         const shares = new Map<string, number>();
         for (const f of p.indicators) {
-          const a = avg.get(f.id);
+          const a = appliesTo(f, e.employee) ? avg.get(f.id) : null;
           if (a != null) shares.set(factorKey(f), round2(a * 20));
         }
         return {

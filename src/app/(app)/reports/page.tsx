@@ -186,6 +186,12 @@ export default async function ReportsPage({
   const fname = (f: ReportPeriod["factors"][number]) => factorText(t.lang, f).name;
   const effFactors = period.factors.filter((f) => f.kind === "EFFICIENCY");
   const effvFactors = period.factors.filter((f) => f.kind === "EFFECTIVENESS");
+  const periodAll = period;
+  /** The period with only the effectiveness factors some of these people were scored on (some are for some departments or job titles). */
+  const narrowed = (rows: ResultRow[]) => {
+    const factors = periodAll.factors.filter((f) => f.kind === "EFFICIENCY" || !rows.length || rows.some((r) => r.shares.has(f.key)));
+    return { period: { ...periodAll, factors }, effvFactors: factors.filter((f) => f.kind === "EFFECTIVENESS") };
+  };
   const orgAvg = mean(allRows.map((r) => r.total));
   const bandBars = (rows: ResultRow[], color: string) =>
     BANDS.map(([lo, hi], i) => ({
@@ -445,6 +451,7 @@ export default async function ReportsPage({
       .map((d) => mean(allRows.filter((r) => r.departmentId === d.id).map((r) => r.total)))
       .filter((x): x is number => x != null);
     const rank = avg == null ? null : ranking.filter((x) => x > avg).length + 1;
+    const { period, effvFactors } = narrowed(rows);
     const deptF = (kind?: "EFFICIENCY" | "EFFECTIVENESS") => factorMeans(period, rows, kind);
     const orgF = (kind?: "EFFICIENCY" | "EFFECTIVENESS") => factorMeans(period, allRows, kind);
     body = (
@@ -518,6 +525,7 @@ export default async function ReportsPage({
 
   if (view === "person" && personId) {
     const me = allRows.find((r) => r.employeeId === personId);
+    const { period, effvFactors } = narrowed(me ? [me] : []);
     const history = upTo
       .map((p) => ({ p, row: p.rows.find((r) => r.employeeId === personId) }))
       .filter((x): x is { p: ReportPeriod; row: ResultRow } => !!x.row);

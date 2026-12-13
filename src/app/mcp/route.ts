@@ -22,20 +22,20 @@ const TOOLS = [
   },
   {
     name: "list_people",
-    description: "The people to score in a period: personnel_id and name, and whether you have already scored them.",
+    description: "The people to score in a period: personnel_id and name, whether you have already scored them, and factor_ids, the factors that apply to each person.",
     inputSchema: { type: "object", properties: { period_id }, required: ["period_id"] },
     annotations: { readOnlyHint: true },
   },
   {
     name: "list_factors",
-    description: "The factors people are scored on in a period, with their group and weight. Score each from 1 to 5.",
+    description: "The factors people are scored on in a period, with their group and weight. Some effectiveness factors are only for some people (for_everyone false): score each person on their factor_ids from list_people, from 1 to 5.",
     inputSchema: { type: "object", properties: { period_id }, required: ["period_id"] },
     annotations: { readOnlyHint: true },
   },
   {
     name: "submit_scores",
     description:
-      "Sends your scores for one person: every factor of list_factors, each a whole number from 1 (not achieved) to 5 (excellent) with a short reason. Sending again for the same person replaces your scores.",
+      "Sends your scores for one person: every factor in their factor_ids from list_people, each a whole number from 1 (not achieved) to 5 (excellent) with a short reason. Sending again for the same person replaces your scores.",
     inputSchema: {
       type: "object",
       properties: {

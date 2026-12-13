@@ -4,7 +4,7 @@ import type { Prisma } from "@prisma/client";
 import { db } from "./db";
 import { companyLangs, type Lang } from "./i18n";
 import { MAX_SCORE, MIN_SCORE } from "./calc";
-import { recompute } from "./evaluations";
+import { factorsFor, recompute } from "./evaluations";
 import { msg } from "./i18n/message";
 
 const LANG_NAMES_EN: Record<Lang, string> = { en: "English", fr: "French", ar: "Arabic" };
@@ -69,33 +69,45 @@ export async function aiPeriods(a: AiAccess) {
   }));
 }
 
-/** The people of a period the AI scores: name and personnel ID only. */
+/** The people of a period the AI scores: name, personnel ID and the factors that apply to them. */
 export async function aiPeople(a: AiAccess, periodId: string) {
   await openPeriod(a.orgId, periodId);
   const org = await db.organization.findUnique({ where: { id: a.orgId }, select: { aiScoring: true } });
   if (!org?.aiScoring) return [];
   const evs = await db.evaluation.findMany({
     where: { periodId, employee: aiScoredWhere },
-    select: { employee: { select: { id: true, code: true, firstName: true, lastName: true } }, sheets: { where: { slot: AI_SLOT }, select: { completedAt: true } } },
+    select: {
+      employee: { select: { id: true, code: true, firstName: true, lastName: true, departmentId: true, jobTitle: true } },
+      sheets: { where: { slot: AI_SLOT }, select: { completedAt: true } },
+    },
     orderBy: [{ employee: { lastName: "asc" } }, { employee: { firstName: "asc" } }],
   });
+  const factors = await db.periodIndicator.findMany({ where: { periodId, weight: { gt: 0 } }, orderBy: [{ kind: "asc" }, { position: "asc" }] });
   return evs.map((e) => ({
     personnel_id: personnelId(e.employee),
     name: `${e.employee.firstName} ${e.employee.lastName}`,
     scored: !!e.sheets[0]?.completedAt,
+    factor_ids: factorsFor(factors, e.employee).map((f) => f.id),
   }));
 }
 
-/** The factors of a period that count (weight above 0). */
+/** The factors of a period that count (weight above 0); some effectiveness factors are only for some people. */
 export async function aiFactors(a: AiAccess, periodId: string) {
   await openPeriod(a.orgId, periodId);
   const fs = await db.periodIndicator.findMany({ where: { periodId, weight: { gt: 0 } }, orderBy: [{ kind: "asc" }, { position: "asc" }] });
-  return fs.map((f) => ({ factor_id: f.id, group: f.kind === "EFFICIENCY" ? "efficiency" : "effectiveness", name: f.name, description: f.description, weight: f.weight }));
+  return fs.map((f) => ({
+    factor_id: f.id,
+    group: f.kind === "EFFICIENCY" ? "efficiency" : "effectiveness",
+    name: f.name,
+    description: f.description,
+    weight: f.weight,
+    for_everyone: !f.deptIds.length && !f.jobTitles.length,
+  }));
 }
 
 export type AiScoreInput = { factor_id: string; score: number; reason: string };
 
-/** Saves the AI's scores for one person: every factor that counts, 1–5, each with a reason. Sending again replaces them. */
+/** Saves the AI's scores for one person: every factor that counts for them, 1–5, each with a reason. Sending again replaces them. */
 export async function aiSubmit(a: AiAccess, periodId: string, pid: string, scores: AiScoreInput[]) {
   await openPeriod(a.orgId, periodId);
   const org = await db.organization.findUnique({ where: { id: a.orgId }, select: { aiScoring: true } });
@@ -105,11 +117,11 @@ export async function aiSubmit(a: AiAccess, periodId: string, pid: string, score
   });
   if (!ev) throw new AiError("Nobody with this personnel_id in the period.");
   if (!org?.aiScoring || ev.employee.aiOff || ev.employee.department?.aiOff) throw new AiError("This person is not scored by the AI.");
-  const factors = await db.periodIndicator.findMany({ where: { periodId, weight: { gt: 0 } } });
+  const factors = factorsFor(await db.periodIndicator.findMany({ where: { periodId, weight: { gt: 0 } } }), ev.employee);
   if (!Array.isArray(scores)) throw new AiError("scores must be a list.");
   const given = new Map<string, AiScoreInput>();
   for (const s of scores) {
-    if (!factors.some((f) => f.id === s?.factor_id)) throw new AiError(`Unknown factor_id: ${s?.factor_id}`);
+    if (!factors.some((f) => f.id === s?.factor_id)) throw new AiError(`Unknown factor_id for this person: ${s?.factor_id}`);
     if (!Number.isInteger(s.score) || s.score < MIN_SCORE || s.score > MAX_SCORE) throw new AiError(`Scores are whole numbers from ${MIN_SCORE} to ${MAX_SCORE}.`);
     if (typeof s.reason !== "string" || !s.reason.trim()) throw new AiError("Every score needs a reason.");
     given.set(s.factor_id, s);
@@ -163,13 +175,13 @@ export const MAX_SUGGESTED_WEIGHT = 10;
 
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-/** The company's evaluation mode, its factors, and the AI's suggestions waiting for HR or turned down. */
 /** The language the AI writes its reasons, titles and descriptions in: the company's first one. */
 export async function aiLanguage(a: AiAccess) {
   const org = await db.organization.findUniqueOrThrow({ where: { id: a.orgId }, select: { languages: true } });
   return LANG_NAMES_EN[companyLangs(org.languages)[0]];
 }
 
+/** The company's evaluation mode, its factors, and the AI's suggestions waiting for HR or turned down. */
 export async function aiCompanyFactors(a: AiAccess) {
   const org = await db.organization.findUniqueOrThrow({ where: { id: a.orgId }, select: { mode: true } });
   const [factors, suggestions] = await Promise.all([
@@ -180,7 +192,7 @@ export async function aiCompanyFactors(a: AiAccess) {
     suggestions.filter((x) => x.status === st).map((x) => ({ group: group(x.kind), name: x.name, description: x.description, weight: x.weight }));
   return {
     mode: org.mode === "AI" ? "ai" : org.mode === "OWN" ? "custom" : "standard",
-    factors: factors.map((f) => ({ group: group(f.kind), name: f.name, description: f.description, weight: f.weight, standard: f.locked, from_ai: f.fromAi })),
+    factors: factors.map((f) => ({ group: group(f.kind), name: f.name, description: f.description, weight: f.weight, standard: f.locked, from_ai: f.fromAi, for_everyone: !f.deptIds.length && !f.jobTitles.length })),
     waiting_for_hr: s("PENDING"),
     turned_down: s("REJECTED"),
   };

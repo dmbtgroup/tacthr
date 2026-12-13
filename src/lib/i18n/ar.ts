@@ -709,4 +709,12 @@ export const AR: Record<string, string> = {
   "Performance reviews your team will": "تقييمات أداء",
   "actually trust.": "يثق بها فريقك حقًا.",
   "Weighted efficiency and effectiveness factors, up to three scorers per person, and clear results for HR, managers and staff, in English, French and Arabic, on any device.": "معايير كفاءة وفعالية مرجّحة، وما يصل إلى ثلاثة مقيّمين لكل شخص، ونتائج واضحة للموارد البشرية والمديرين والموظفين، بالإنجليزية والفرنسية والعربية، على أي جهاز.",
+  "Whole company": "الشركة كلها",
+  "Job titles": "المسميات الوظيفية",
+  "Applies to": "ينطبق على",
+  "No departments yet.": "لا توجد أقسام بعد.",
+  "No job titles yet.": "لا توجد مسميات وظيفية بعد.",
+  "For: {list}": "لـ: {list}",
+  "Pick at least one department.": "اختر قسمًا واحدًا على الأقل.",
+  "Pick at least one job title.": "اختر مسمى وظيفيًا واحدًا على الأقل.",
 };

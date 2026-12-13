@@ -190,6 +190,9 @@ model Indicator {
   position       Int           @default(0)
   /// Added from a suggestion of the company's AI.
   fromAi         Boolean       @default(false)
+  /// Effectiveness factors only: the departments or job titles it's for; both empty is the whole company.
+  deptIds        String[]      @default([])
+  jobTitles      String[]      @default([])
 }
 
 /// One evaluation period, a stretch of the Persian year at the company's frequency.
@@ -228,6 +231,8 @@ model PeriodIndicator {
   description String?
   weight      Int
   position    Int           @default(0)
+  deptIds     String[]      @default([])
+  jobTitles   String[]      @default([])
   scores      SheetScore[]
 }
 

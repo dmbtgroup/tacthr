@@ -26,6 +26,26 @@ function readWeight(v: FormDataEntryValue | null, max: number) {
   return w!;
 }
 
+/**
+ * Who an effectiveness factor is for: the whole company (both lists empty), some departments or some job
+ * titles. Standard and efficiency factors are always for everyone.
+ */
+async function readScope(form: FormData, orgId: string) {
+  const scope = form.get("scope");
+  if (scope === "dept") {
+    const picked = form.getAll("dept").map(String);
+    const deptIds = (await db.department.findMany({ where: { organizationId: orgId, id: { in: picked } }, select: { id: true } })).map((d) => d.id);
+    if (!deptIds.length) fail("Pick at least one department.");
+    return { deptIds, jobTitles: [] as string[] };
+  }
+  if (scope === "title") {
+    const jobTitles = [...new Set(form.getAll("title").map((v) => String(v).trim()).filter(Boolean))];
+    if (!jobTitles.length) fail("Pick at least one job title.");
+    return { deptIds: [] as string[], jobTitles };
+  }
+  return { deptIds: [] as string[], jobTitles: [] as string[] };
+}
+
 /** Mode A: adds or changes one of the organization's own factors; AI mode: changes one the AI suggested. */
 async function runSaveFactor(form: FormData) {
   const user = await requireUser(canManage);
@@ -37,13 +57,16 @@ async function runSaveFactor(form: FormData) {
   const kind = form.get("kind") === "EFFECTIVENESS" ? "EFFECTIVENESS" : "EFFICIENCY";
   if (!name) fail("Enter the factor's name.");
   const weight = readWeight(form.get("weight"), MAX_WEIGHT_OWN);
-  if (id && !(await db.indicator.findFirst({ where: { id, organizationId: orgId } }))) fail("Factor not found.");
+  const old = id ? await db.indicator.findFirst({ where: { id, organizationId: orgId } }) : null;
+  if (id && !old) fail("Factor not found.");
+  const scoped = (old?.kind ?? kind) === "EFFECTIVENESS" && !old?.locked;
+  const scope = scoped ? await readScope(form, orgId) : { deptIds: [], jobTitles: [] };
   await db.$transaction(
     async (tx) => {
-      if (id) await tx.indicator.update({ where: { id }, data: { name, description, weight } });
+      if (id) await tx.indicator.update({ where: { id }, data: { name, description, weight, ...scope } });
       else {
         const last = await tx.indicator.findFirst({ where: { organizationId: orgId, kind }, orderBy: { position: "desc" } });
-        await tx.indicator.create({ data: { organizationId: orgId, kind, name, description, weight, position: (last?.position ?? -1) + 1 } });
+        await tx.indicator.create({ data: { organizationId: orgId, kind, name, description, weight, ...scope, position: (last?.position ?? -1) + 1 } });
       }
       await syncPeriodFactors(tx, orgId);
     },
@@ -51,6 +74,25 @@ async function runSaveFactor(form: FormData) {
   );
   revalidatePath("/", "layout");
   done("Factor {name} saved.", { name });
+}
+
+/** Changes who an effectiveness factor the AI added is for, in the standard mode. */
+async function runSaveScope(form: FormData) {
+  const user = await requireUser(canManage);
+  const orgId = user.org.id;
+  const f = await db.indicator.findFirst({ where: { id: String(form.get("id") ?? ""), organizationId: orgId } });
+  if (!f) fail("Factor not found.");
+  if (f!.locked || f!.kind !== "EFFECTIVENESS") fail("The standard factors' titles can't be changed.");
+  const scope = await readScope(form, orgId);
+  await db.$transaction(
+    async (tx) => {
+      await tx.indicator.update({ where: { id: f!.id }, data: scope });
+      await syncPeriodFactors(tx, orgId);
+    },
+    { timeout: 60_000 },
+  );
+  revalidatePath("/", "layout");
+  done("Factor {name} saved.", { name: f!.name });
 }
 
 /** Saves every factor's weight at once (the weight boxes of mode B). */
@@ -149,4 +191,8 @@ export async function acceptSuggestion(form: FormData) {
 
 export async function rejectSuggestion(form: FormData) {
   return runForm(form, "/factors", () => runRejectSuggestion(form));
+}
+
+export async function saveScope(form: FormData) {
+  return runForm(form, "/factors", () => runSaveScope(form));
 }

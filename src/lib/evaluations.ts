@@ -1,7 +1,7 @@
 import "server-only";
 import type { Frequency, Prisma } from "@prisma/client";
 import { db } from "./db";
-import { averageScores, eligible, result, sheetComplete, twoLowInARow, type Factor } from "./calc";
+import { appliesTo, averageScores, eligible, result, sheetComplete, twoLowInARow, type Factor, type Placed } from "./calc";
 import { graceDays, periodDeadline, periodRange, today } from "./dates";
 import type { OrgUser } from "./auth";
 import { notifyTwoLow } from "./notify";
@@ -110,7 +110,7 @@ export async function openPeriod(orgId: string, year: number, index: number) {
         },
       });
       await tx.periodIndicator.createMany({
-        data: factors.map((f) => ({ periodId: period.id, sourceId: f.id, kind: f.kind, name: f.name, description: f.description, weight: f.weight, position: f.position })),
+        data: factors.map((f) => ({ periodId: period.id, sourceId: f.id, kind: f.kind, name: f.name, description: f.description, weight: f.weight, position: f.position, deptIds: f.deptIds, jobTitles: f.jobTitles })),
       });
       await addEligible(tx, period.id);
       return period;
@@ -160,19 +160,20 @@ export async function syncPeriodFactors(tx: Tx, orgId: string) {
       linked.add(f.id);
       await tx.periodIndicator.update({
         where: { id: pi.id },
-        data: { sourceId: f.id, name: f.name, description: f.description, weight: f.weight, position: f.position, kind: f.kind },
+        data: { sourceId: f.id, name: f.name, description: f.description, weight: f.weight, position: f.position, kind: f.kind, deptIds: f.deptIds, jobTitles: f.jobTitles },
       });
     }
     const added = factors.filter((f) => !linked.has(f.id));
     if (added.length)
       await tx.periodIndicator.createMany({
-        data: added.map((f) => ({ periodId: period.id, sourceId: f.id, kind: f.kind, name: f.name, description: f.description, weight: f.weight, position: f.position })),
+        data: added.map((f) => ({ periodId: period.id, sourceId: f.id, kind: f.kind, name: f.name, description: f.description, weight: f.weight, position: f.position, deptIds: f.deptIds, jobTitles: f.jobTitles })),
       });
-    const current = sheetFactors(await tx.periodIndicator.findMany({ where: { periodId: period.id } }));
-    const evs = await tx.evaluation.findMany({ where: { periodId: period.id }, include: { sheets: { include: { scores: true } } } });
+    const current = await tx.periodIndicator.findMany({ where: { periodId: period.id } });
+    const evs = await tx.evaluation.findMany({ where: { periodId: period.id }, include: { sheets: { include: { scores: true } }, employee: true } });
     for (const ev of evs) {
+      const mine = sheetFactors(current, ev.employee);
       for (const sh of ev.sheets) {
-        if (sh.completedAt && !sheetComplete(current, new Map(sh.scores.map((x) => [x.indicatorId, x.score]))))
+        if (sh.completedAt && !sheetComplete(mine, new Map(sh.scores.map((x) => [x.indicatorId, x.score]))))
           await tx.scoreSheet.update({ where: { id: sh.id }, data: { completedAt: null } });
       }
       await recompute(tx, ev.id);
@@ -187,9 +188,9 @@ export async function syncPeriodFactors(tx: Tx, orgId: string) {
 export async function recompute(tx: Tx, evaluationId: string) {
   const ev = await tx.evaluation.findUniqueOrThrow({
     where: { id: evaluationId },
-    include: { sheets: { include: { scores: true } }, period: { include: { indicators: true } } },
+    include: { sheets: { include: { scores: true } }, period: { include: { indicators: true } }, employee: true },
   });
-  const factors: Factor[] = ev.period.indicators.map((f) => ({ id: f.id, kind: f.kind, weight: f.weight }));
+  const factors = sheetFactors(ev.period.indicators, ev.employee);
   const done = ev.sheets.filter((s) => s.completedAt);
   const avg = averageScores(
     done.map((s) => new Map(s.scores.map((x) => [x.indicatorId, x.score]))),
@@ -229,9 +230,32 @@ export async function finalizeDue(orgId: string) {
   for (const e of due) await db.$transaction((tx) => recompute(tx, e.id));
 }
 
-/** The factors as the calculation needs them. */
-export function sheetFactors(indicators: { id: string; kind: "EFFICIENCY" | "EFFECTIVENESS"; weight: number }[]): Factor[] {
-  return indicators.map((f) => ({ id: f.id, kind: f.kind, weight: f.weight }));
+type PeriodFactor = { id: string; kind: "EFFICIENCY" | "EFFECTIVENESS"; weight: number; deptIds?: string[]; jobTitles?: string[] };
+
+/** The factors as the calculation needs them; given a person, only those that apply to them. */
+export function sheetFactors(indicators: PeriodFactor[], person?: Placed): Factor[] {
+  return indicators.filter((f) => !person || appliesTo(f, person)).map((f) => ({ id: f.id, kind: f.kind, weight: f.weight }));
+}
+
+/** The period's factors that apply to a person, in the order given. */
+export function factorsFor<T extends PeriodFactor>(indicators: T[], person: Placed): T[] {
+  return indicators.filter((f) => appliesTo(f, person));
+}
+
+/** Recomputes people's open evaluations after their department or job title changes. */
+export async function recomputeOpen(tx: Tx, orgId: string, employeeIds: string[]) {
+  const evs = await tx.evaluation.findMany({
+    where: { employeeId: { in: employeeIds }, period: { organizationId: orgId, closed: false } },
+    include: { sheets: { include: { scores: true } }, period: { include: { indicators: true } }, employee: true },
+  });
+  for (const ev of evs) {
+    const mine = sheetFactors(ev.period.indicators, ev.employee);
+    for (const sh of ev.sheets) {
+      if (sh.completedAt && !sheetComplete(mine, new Map(sh.scores.map((x) => [x.indicatorId, x.score]))))
+        await tx.scoreSheet.update({ where: { id: sh.id }, data: { completedAt: null } });
+    }
+    await recompute(tx, ev.id);
+  }
 }
 
 /** Everyone below a person in the supervisor chain. */

@@ -69,7 +69,7 @@ export async function saveSheet(form: FormData) {
   const user = await requireUser(canScore);
   const sheet = await db.scoreSheet.findFirst({
     where: { id: String(form.get("sheetId")), evaluation: { period: { organizationId: user.org.id } } },
-    include: { evaluation: { include: { period: { include: { indicators: true } } } } },
+    include: { evaluation: { include: { period: { include: { indicators: true } }, employee: true } } },
   });
   if (!sheet) redirect("/evaluations");
   const ev = sheet.evaluation;
@@ -78,7 +78,7 @@ export async function saveSheet(form: FormData) {
   if (ev.period.closed) go(page, "error", "This period is closed.");
   if (sheet.completedAt || ev.final) go(page, "error", "Your scoring is already complete.");
 
-  const factors = sheetFactors(ev.period.indicators);
+  const factors = sheetFactors(ev.period.indicators, ev.employee);
   const scores = new Map<string, number>();
   for (const f of factors) {
     if (f.weight <= 0) continue;

@@ -6,7 +6,7 @@ import { getT } from "@/lib/i18n/server";
 import { formatDate } from "@/lib/dates";
 import { factorText } from "@/lib/defaults";
 import { num, pct, periodLabel, pointsOf } from "@/lib/format";
-import { finalizeDue, maySee } from "@/lib/evaluations";
+import { factorsFor, finalizeDue, maySee } from "@/lib/evaluations";
 import { Flash } from "@/components/Flash";
 import { ScorePct, StatusBadge } from "@/components/Score";
 import { ScoreForm } from "./ScoreForm";
@@ -37,7 +37,7 @@ export default async function ScorePage({
   if (!mySheet && !(await maySee(user, employeeId))) redirect(`/evaluations/${periodId}`);
 
   const p = ev.employee;
-  const factors = ev.period.indicators
+  const factors = factorsFor(ev.period.indicators, ev.employee)
     .filter((f) => f.weight > 0)
     .map((f) => ({ id: f.id, kind: f.kind, weight: f.weight, ...factorText(t.lang, f) }));
   const slotName = (slot: number) => (slot === 1 ? t("Supervisor") : slot === 2 ? t("Second scorer") : slot === 3 ? t("Third scorer") : t("AI scorer"));

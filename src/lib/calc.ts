@@ -67,13 +67,35 @@ export type Result = {
   total: number | null;
 };
 
-/** A person's result from the averaged scores. */
+/**
+ * A person's result from the averaged scores. Someone no weighted effectiveness factor applies to is
+ * judged on efficiency alone.
+ */
 export function result(factors: Factor[], scores: Map<string, number | null>, efficiencyShare: number): Result {
   const group = (kind: Factor["kind"]) =>
     groupResult(factors.filter((f) => f.kind === kind).map((f) => ({ weight: f.weight, score: scores.get(f.id) ?? null })));
   const efficiency = group("EFFICIENCY");
   const effectiveness = group("EFFECTIVENESS");
-  return { efficiency, effectiveness, total: totalPct(efficiency.pct, effectiveness.pct, efficiencyShare) };
+  const share = effectiveness.max === 0 ? 100 : efficiencyShare;
+  return { efficiency, effectiveness, total: totalPct(efficiency.pct, effectiveness.max === 0 ? 0 : effectiveness.pct, share) };
+}
+
+export type Scoped = { kind: Factor["kind"]; deptIds?: string[]; jobTitles?: string[] };
+export type Placed = { departmentId: string | null; jobTitle: string | null };
+
+const sameTitle = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * Whether a factor counts for a person. Efficiency factors and effectiveness factors for the whole company
+ * count for everyone; the others only for the departments or job titles they're for.
+ */
+export function appliesTo(f: Scoped, p: Placed) {
+  const depts = f.deptIds ?? [];
+  const titles = f.jobTitles ?? [];
+  if (f.kind !== "EFFECTIVENESS" || (!depts.length && !titles.length)) return true;
+  if (p.departmentId && depts.includes(p.departmentId)) return true;
+  const title = p.jobTitle;
+  return !!title && titles.some((t) => sameTitle(t, title));
 }
 
 /** Whether a scorer has scored every factor that counts. */

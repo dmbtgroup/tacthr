@@ -709,4 +709,12 @@ export const FR: Record<string, string> = {
   "Performance reviews your team will": "Des évaluations de performance auxquelles votre équipe",
   "actually trust.": "fera vraiment confiance.",
   "Weighted efficiency and effectiveness factors, up to three scorers per person, and clear results for HR, managers and staff, in English, French and Arabic, on any device.": "Des critères d’efficience et d’efficacité pondérés, jusqu’à trois évaluateurs par personne et des résultats clairs pour les RH, les managers et le personnel, en anglais, en français et en arabe, sur tout appareil.",
+  "Whole company": "Toute l'entreprise",
+  "Job titles": "Postes",
+  "Applies to": "S'applique à",
+  "No departments yet.": "Aucun service pour l'instant.",
+  "No job titles yet.": "Aucun poste pour l'instant.",
+  "For: {list}": "Pour : {list}",
+  "Pick at least one department.": "Choisissez au moins un service.",
+  "Pick at least one job title.": "Choisissez au moins un poste.",
 };
