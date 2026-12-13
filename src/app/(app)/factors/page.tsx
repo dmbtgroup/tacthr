@@ -31,6 +31,27 @@ function ScopeLine({ t, f, places }: { t: T; f: F; places: Places }) {
 }
 type S = { id: string; kind: Kind; name: string; description: string | null; weight: number; reason: string };
 
+/**
+ * The totals a person can have: everyone else's (the factors for the whole company), then each department
+ * and each job title that has factors of its own, with those added.
+ */
+function scopeTotals(t: T, factors: F[], places: Places) {
+  const base = factors.filter((f) => !f.deptIds.length && !f.jobTitles.length);
+  if (base.length === factors.length) return [{ label: t("Total"), list: factors }];
+  const out: { label: string; list: F[] }[] = [];
+  for (const d of places.depts) {
+    const own = factors.filter((f) => f.deptIds.includes(d.id));
+    if (own.length) out.push({ label: t("Total for {name}", { name: d.name }), list: [...base, ...own] });
+  }
+  const titles = new Map<string, string>();
+  for (const f of factors) for (const j of f.jobTitles) if (!titles.has(j.trim().toLowerCase())) titles.set(j.trim().toLowerCase(), j.trim());
+  for (const [key, name] of titles) {
+    const own = factors.filter((f) => f.jobTitles.some((j) => j.trim().toLowerCase() === key));
+    out.push({ label: t("Total for {name}", { name }), list: [...base, ...own] });
+  }
+  return [{ label: t("Total for everyone else"), list: base }, ...out];
+}
+
 /** Marks a factor that came from the company's AI. */
 function AiBadge({ t }: { t: T }) {
   return <span className="ms-1.5 rounded bg-violet-100 px-1.5 py-0.5 align-[1px] text-[10px] font-semibold text-violet-700">{t("AI")}</span>;
@@ -113,7 +134,6 @@ function FactorForm({ t, f, kind, places }: { t: T; f?: F; kind: Kind; places: P
 
 /** Mode A: the organization's own factors, each edited in a popup. AI mode: the accepted suggestions, nothing added by hand. */
 function OwnGroup({ t, title, kind, factors, places, canAdd = true }: { t: T; title: string; kind: Kind; factors: F[]; places: Places; canAdd?: boolean }) {
-  const sum = factors.reduce((s, f) => s + f.weight, 0);
   return (
     <section className="card space-y-2 p-0">
       <div className="flex items-center gap-3 px-4 pt-4">
@@ -165,11 +185,13 @@ function OwnGroup({ t, title, kind, factors, places, canAdd = true }: { t: T; ti
               <td colSpan={3} className="ps-4 text-sm text-slate-500">{t("No factors yet. Accept the AI's suggestions to add them.")}</td>
             </tr>
           )}
-          <tr className="font-semibold">
-            <td className="ps-4">{t("Total")}</td>
-            <td className="text-center">{num(t, sum)}</td>
-            <td />
-          </tr>
+          {scopeTotals(t, factors, places).map((g) => (
+            <tr key={g.label} className="font-semibold">
+              <td className="ps-4">{g.label}</td>
+              <td className="text-center">{num(t, g.list.reduce((s, f) => s + f.weight, 0))}</td>
+              <td />
+            </tr>
+          ))}
         </tbody>
       </table>
       </GridExport>
@@ -179,7 +201,6 @@ function OwnGroup({ t, title, kind, factors, places, canAdd = true }: { t: T; ti
 
 /** Mode B: locked titles, a weight box each; factors added from the AI can be removed. */
 function StandardGroup({ t, title, factors, max, places }: { t: T; title: string; factors: F[]; max: number; places: Places }) {
-  const sum = factors.reduce((s, f) => s + f.weight, 0);
   return (
     <section className="card space-y-2 p-0">
       <h2 className="px-4 pt-4 text-lg font-semibold">{title}</h2>
@@ -249,11 +270,13 @@ function StandardGroup({ t, title, factors, max, places }: { t: T; title: string
               </tr>
             );
           })}
-          <tr className="font-semibold">
-            <td className="ps-4">{t("Total")}</td>
-            <td className="text-center"><WeightTotal names={factors.map((f) => `w_${f.id}`)} value={sum} /></td>
-            <td />
-          </tr>
+          {scopeTotals(t, factors, places).map((g) => (
+            <tr key={g.label} className="font-semibold">
+              <td className="ps-4">{g.label}</td>
+              <td className="text-center"><WeightTotal names={g.list.map((f) => `w_${f.id}`)} value={g.list.reduce((s, f) => s + f.weight, 0)} /></td>
+              <td />
+            </tr>
+          ))}
         </tbody>
       </table>
       </GridExport>

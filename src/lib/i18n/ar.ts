@@ -728,4 +728,6 @@ export const AR: Record<string, string> = {
   "Open to add, import, filter and edit staff, with their supervisors.": "افتح لإضافة الموظفين واستيرادهم وتصفيتهم وتعديلهم مع مشرفيهم.",
   "Open to add and edit the departments staff belong to.": "افتح لإضافة الأقسام التي ينتمي إليها الموظفون وتعديلها.",
   "Open to set the second and third scorers, for everyone or a department.": "افتح لتحديد المقيّمين الثاني والثالث، للجميع أو لقسم.",
+  "Total for {name}": "المجموع لـ {name}",
+  "Total for everyone else": "المجموع لباقي الموظفين",
 };

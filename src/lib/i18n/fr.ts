@@ -728,4 +728,6 @@ export const FR: Record<string, string> = {
   "Open to add, import, filter and edit staff, with their supervisors.": "Ouvrez pour ajouter, importer, filtrer et modifier le personnel et leurs responsables.",
   "Open to add and edit the departments staff belong to.": "Ouvrez pour ajouter et modifier les départements du personnel.",
   "Open to set the second and third scorers, for everyone or a department.": "Ouvrez pour définir les deuxième et troisième évaluateurs, pour tous ou pour un département.",
+  "Total for {name}": "Total pour {name}",
+  "Total for everyone else": "Total pour les autres",
 };
