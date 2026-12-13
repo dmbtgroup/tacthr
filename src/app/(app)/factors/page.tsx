@@ -21,7 +21,7 @@ import { GridExport } from "@/components/GridExport";
 type Kind = "EFFICIENCY" | "EFFECTIVENESS";
 type F = { id: string; kind: Kind; name: string; description: string | null; weight: number; locked: boolean; fromAi: boolean; deptIds: string[]; jobTitles: string[] };
 /** The departments and job titles a factor can be for. */
-type Places = { depts: { id: string; name: string }[]; titles: string[] };
+type Places = { depts: { id: string; name: string }[]; titles: string[]; people: { departmentId: string | null; jobTitle: string | null }[] };
 
 /** Who a factor is for, under its name; nothing when it's for the whole company. */
 function ScopeLine({ t, f, places }: { t: T; f: F; places: Places }) {
@@ -32,24 +32,34 @@ function ScopeLine({ t, f, places }: { t: T; f: F; places: Places }) {
 type S = { id: string; kind: Kind; name: string; description: string | null; weight: number; reason: string };
 
 /**
- * The totals a person can have: everyone else's (the factors for the whole company), then each department
- * and each job title that has factors of its own, with those added.
+ * The totals a person can have: everyone else's (the factors for the whole company), each department's
+ * with its own factors added, and each job title's with its own factors and, where the people holding it
+ * are in such a department, that department's too.
  */
 function scopeTotals(t: T, factors: F[], places: Places) {
   const base = factors.filter((f) => !f.deptIds.length && !f.jobTitles.length);
   if (base.length === factors.length) return [{ label: t("Total"), list: factors }];
-  const out: { label: string; list: F[] }[] = [];
+  const out = new Map<string, F[]>();
+  const forDept = (id: string | null) => (id ? factors.filter((f) => f.deptIds.includes(id)) : []);
   for (const d of places.depts) {
-    const own = factors.filter((f) => f.deptIds.includes(d.id));
-    if (own.length) out.push({ label: t("Total for {name}", { name: d.name }), list: [...base, ...own] });
+    const own = forDept(d.id);
+    if (own.length) out.set(t("Total for {name}", { name: d.name }), [...base, ...own]);
   }
+  const key = (j: string) => j.trim().toLowerCase();
   const titles = new Map<string, string>();
-  for (const f of factors) for (const j of f.jobTitles) if (!titles.has(j.trim().toLowerCase())) titles.set(j.trim().toLowerCase(), j.trim());
-  for (const [key, name] of titles) {
-    const own = factors.filter((f) => f.jobTitles.some((j) => j.trim().toLowerCase() === key));
-    out.push({ label: t("Total for {name}", { name }), list: [...base, ...own] });
+  for (const f of factors) for (const j of f.jobTitles) if (!titles.has(key(j))) titles.set(key(j), j.trim());
+  for (const [k, name] of titles) {
+    const own = factors.filter((f) => f.jobTitles.some((j) => key(j) === k));
+    const depts = new Set(places.people.filter((e) => e.jobTitle && key(e.jobTitle) === k).map((e) => e.departmentId));
+    if (!depts.size) depts.add(null);
+    for (const id of depts) {
+      const extra = forDept(id);
+      const dept = extra.length ? places.depts.find((d) => d.id === id)?.name : undefined;
+      const label = dept ? t("Total for {title} in {department}", { title: name, department: dept }) : t("Total for {name}", { name });
+      out.set(label, [...base, ...extra, ...own]);
+    }
   }
-  return [{ label: t("Total for everyone else"), list: base }, ...out];
+  return [{ label: t("Total for everyone else"), list: base }, ...[...out].map(([label, list]) => ({ label, list }))];
 }
 
 /** Marks a factor that came from the company's AI. */
@@ -293,14 +303,14 @@ export default async function FactorsPage({ searchParams }: { searchParams: Prom
     db.indicator.findMany({ where: { organizationId: user.org.id }, orderBy: { position: "asc" } }),
     db.aiSuggestion.findMany({ where: { organizationId: user.org.id, status: "PENDING" }, orderBy: { createdAt: "asc" } }),
     db.department.findMany({ where: { organizationId: user.org.id }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
-    db.employee.findMany({ where: { organizationId: user.org.id, active: true, jobTitle: { not: null } }, select: { jobTitle: true } }),
+    db.employee.findMany({ where: { organizationId: user.org.id, active: true, jobTitle: { not: null } }, select: { jobTitle: true, departmentId: true } }),
   ]);
   const titles = new Map<string, string>();
   for (const e of staff) {
     const title = e.jobTitle!.trim();
     if (title && !titles.has(title.toLowerCase())) titles.set(title.toLowerCase(), title);
   }
-  const places: Places = { depts, titles: [...titles.values()].sort((a, b) => a.localeCompare(b, t.lang)) };
+  const places: Places = { depts, titles: [...titles.values()].sort((a, b) => a.localeCompare(b, t.lang)), people: staff };
   const efficiency = factors.filter((f) => f.kind === "EFFICIENCY");
   const effectiveness = factors.filter((f) => f.kind === "EFFECTIVENESS");
 

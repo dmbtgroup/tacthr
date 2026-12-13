@@ -730,4 +730,5 @@ export const AR: Record<string, string> = {
   "Open to set the second and third scorers, for everyone or a department.": "افتح لتحديد المقيّمين الثاني والثالث، للجميع أو لقسم.",
   "Total for {name}": "المجموع لـ {name}",
   "Total for everyone else": "المجموع لباقي الموظفين",
+  "Total for {title} in {department}": "المجموع لـ {title} في {department}",
 };

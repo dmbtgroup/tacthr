@@ -730,4 +730,5 @@ export const FR: Record<string, string> = {
   "Open to set the second and third scorers, for everyone or a department.": "Ouvrez pour définir les deuxième et troisième évaluateurs, pour tous ou pour un département.",
   "Total for {name}": "Total pour {name}",
   "Total for everyone else": "Total pour les autres",
+  "Total for {title} in {department}": "Total pour {title} dans {department}",
 };
