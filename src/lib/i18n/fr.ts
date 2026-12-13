@@ -717,4 +717,5 @@ export const FR: Record<string, string> = {
   "For: {list}": "Pour : {list}",
   "Pick at least one department.": "Choisissez au moins un service.",
   "Pick at least one job title.": "Choisissez au moins un poste.",
+  "Please wait…": "Veuillez patienter…",
 };

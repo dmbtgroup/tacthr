@@ -51,6 +51,12 @@ export function PopupForm({
         </p>
       )}
       {children}
+      {pending && (
+        <span className="flex items-center gap-2 text-sm text-slate-600" role="status">
+          <span className="block h-5 w-5 animate-spin rounded-full border-2 border-brand-600 border-t-transparent" aria-hidden />
+          {t("Please wait…")}
+        </span>
+      )}
     </form>
   );
 }

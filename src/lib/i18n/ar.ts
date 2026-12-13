@@ -717,4 +717,5 @@ export const AR: Record<string, string> = {
   "For: {list}": "لـ: {list}",
   "Pick at least one department.": "اختر قسمًا واحدًا على الأقل.",
   "Pick at least one job title.": "اختر مسمى وظيفيًا واحدًا على الأقل.",
+  "Please wait…": "يرجى الانتظار…",
 };
