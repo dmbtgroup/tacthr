@@ -13,6 +13,7 @@ import { TrashIcon } from "@/components/TrashIcon";
 import { SplitField } from "@/components/SplitField";
 import { acceptSuggestion, deleteFactor, rejectSuggestion, resetFactors, saveFactor, saveScope, saveWeights } from "./actions";
 import { ScopeFields } from "@/components/ScopeFields";
+import { WeightTotal } from "@/components/WeightTotal";
 import { Help } from "@/components/Help";
 import { PopupForm } from "@/components/PopupForm";
 import { GridExport } from "@/components/GridExport";
@@ -250,7 +251,7 @@ function StandardGroup({ t, title, factors, max, places }: { t: T; title: string
           })}
           <tr className="font-semibold">
             <td className="ps-4">{t("Total")}</td>
-            <td className="text-center">{num(t, sum)}</td>
+            <td className="text-center"><WeightTotal names={factors.map((f) => `w_${f.id}`)} value={sum} /></td>
             <td />
           </tr>
         </tbody>
