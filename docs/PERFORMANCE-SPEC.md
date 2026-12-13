@@ -273,6 +273,50 @@ reasons too. The setup is described in the AI scorer guide.
   tables) can be downloaded as it is shown on screen, as **PDF** or **Excel**.
 - **Factor weights:** the total under the weights follows what is typed, before saving.
 
+## 9. Changes since the first version (8 December 2026)
+Everything below is in the app; sections 8.5 to 8.7 give the detail where noted.
+
+**Evaluations**
+- Effectiveness factors can be limited to some departments or job titles (section 8.5).
+- Only one evaluation can be open at a time; each period is evaluated once; a year holds only as many
+  evaluations as its frequency (section 8.6).
+- Only the system administrator can reopen a closed evaluation (before: HR or the CEO within a month).
+- Reports show only closed evaluations (section 8.6).
+- An open evaluation opened by mistake can be deleted, after confirming; a closed one can't.
+- The Evaluations page has tabs: completed, in progress, and open a new one.
+- The total under the standard factor weights follows what is typed, before saving.
+
+**Staff and scorers**
+- New staff get the second and third scorers already set for their department or the whole company.
+- The second and third scorers are listed in a panel at the end of the Staff page, where who each one
+  scores can be edited, or the scorer removed.
+- Staff and Users pages: filter by name, personnel no., department, and people who have left.
+- Excel import: a template to download with the required headings in yellow; the required columns are
+  marked in the import window; the supervisor's personnel no. is required except for the person at the
+  top, and is checked against the sheet and the company; large personnel sheets upload whole (section 8.7).
+- National ID: any format, but no two people in a company share one.
+
+**Reports**
+- Counts read as people, and "Under 50 %" lists who they are.
+- A person sees only the effectiveness factors that apply to them.
+
+**Every page**
+- Every table downloads as PDF or Excel, as shown on screen, with PDF and Excel file icons.
+- Popups show errors inside the popup and keep what was typed; closing without saving discards it.
+- Popups show a spinner while saving; an upload that fails or gets no answer shows an error.
+- Pressing Save twice saves once.
+- Sign-in and change-password screens have an eye button to show or hide the password.
+
+**Home page**
+- An opening animation (a radar) plays each time the page opens, then the page rises into place.
+- The headline doesn't mention AI; the AI features are described further down the page.
+
+**This version**
+- English, French and Arabic (right to left), with public pages at /, /fr and /ar; Gregorian dates;
+  prices in dollars only.
+- DMBT is shown as the maker, with its logo and contact details in the footer, the contact box, pricing
+  and PDF footers.
+
 <!-- status: kept in the repository, left out of the PDF -->
 ## Differences from the app today (internal)
 The app follows v1.1 for the performance part, with the additions in section 8 (8.1–8.7).
