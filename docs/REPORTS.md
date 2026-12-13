@@ -14,7 +14,9 @@ chosen.
 | Person | One person, compared with their department and the organization | The person: their own; managers: their team; HR and the CEO: anyone |
 
 All scores are the person's final results (the average of their scorers), as percentages of the total
-weight (specification, section 4.3). People still being scored aren't counted until their result is in.
+weight (specification, section 4.3). Only **closed** evaluations appear: nothing of an open evaluation is
+shown until HR closes it (specification, section 8.6). A person is shown only the effectiveness factors that
+apply to them (section 8.5). Report tables also download as PDF or Excel.
 Colours are the same everywhere: **blue** the person, **orange** the department, **purple** the
 organization. Every page title and chart has an ⓘ with a short help text.
 

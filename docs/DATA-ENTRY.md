@@ -178,9 +178,12 @@ them. **Replace** sets the new scorer for everyone in scope; closing the questio
 
 ### Excel import
 One person per row under a heading row. Columns, in order: personnel no. ✓, first name ✓, last name ✓,
-job title ✓, department ✓, supervisor's personnel no., start date, full-time (yes / no; empty = yes), then the
-other staff fields in the order of the table above (email ✓). Existing people with the same personnel no. are
-updated, not added again; new departments are created; a supervisor can be a row further down.
+job title ✓, department ✓ (except the person at the top), supervisor's personnel no. ✓ (except the person at
+the top), start date ✓, full-time (yes / no; empty = yes), then the other staff fields in the order of the
+table above (email ✓). Existing people with the same personnel no. are updated, not added again; new
+departments are created; a supervisor can be a row further down. **Download the template** gives an empty
+sheet with these headings, the required ones in yellow. The import is refused, naming the row, if the
+supervisor's personnel no. is missing, is the person's own, or matches no one in the sheet or the company.
 
 ### Departments
 ![New department](screens/en/3-department.png)
@@ -296,6 +299,13 @@ arrive. Each shows the factor, its group and description, and the AI's reason.
 The efficiency / effectiveness split is shown under the factors but can't be changed here; it is set in
 section 2.
 
+**Applies to** (effectiveness factors only, Custom and AI factors; specification, section 8.5): **Whole
+company**, **Departments** or **Job titles**, ticking one or more. The factors table shows "For: …" under a
+limited factor. In Standard mode the pencil on an effectiveness factor added from the AI sets only this.
+The total under the weight boxes follows what is typed.
+
+**Every table** has a PDF and an Excel icon that download it as shown.
+
 **Restore defaults** (Custom and Standard) puts back the instruction's factors and weights. Open periods
 take them too; closed periods keep their own copy. Every change to the factors also reaches open
 periods, and their totals and results are recalculated.
@@ -313,8 +323,10 @@ periods, and their totals and results are recalculated.
 - **Open a period:** Choose the period to open. Eligible staff are added with their scorers, and scoring is due 20 days after the period ends.
 
 ### Close and reopen a period (HR / CEO)
-**Close period** on the period's page makes its results final. **Reopen** opens a closed period again:
-HR or the CEO can within one month of closing it; after that only the system administrator can.
+**Close period** on the period's page makes its results final, and the period then appears in the reports.
+Only the system administrator can **Reopen** a closed period. While a period is open no other can be opened,
+and each period can be opened only once. An open period opened by mistake can be deleted (red bin); a
+closed one can't (specification, section 8.6).
 
 ### Scoring form (each of the person's scorers, separately). Process 4.
 ![Scoring form](screens/en/6-scoring.png)

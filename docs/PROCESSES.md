@@ -108,10 +108,10 @@ completed score sheet that misses a newly weighted factor goes back to its score
    the other scorers didn't score, the supervisor's score alone is enough. Without the supervisor's
    score, the system notifies the supervisor and HR, and HR follows it up.
 6. The system then calculates the results and checks for two periods in a row under 50 % (process 5).
-7. When everyone's result is in, HR closes the period. The results feed the
+7. When everyone's result is in, HR closes the period. Only then do its results feed the
    reports and the ranking.
-8. HR or the CEO can reopen a closed period within one month of closing it, e.g. to correct a score;
-   after that only the system administrator can reopen it.
+8. Only the system administrator can reopen a closed period, e.g. to correct a score. A closed period
+   can't be deleted, and no other period can be opened while one is open.
 
 Nobody scores themselves. Only the average is the person's result; each scorer's own scores stay on
 record for HR.

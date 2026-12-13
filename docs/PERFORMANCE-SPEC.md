@@ -150,7 +150,8 @@ earns: the score ÷ 5.
   (the two halves of the year, as in the instruction, and the default), **every 3 months** (the four
   seasons) or **every month**. **20 days before** a period ends (10 for monthly evaluation), the system
   notifies HR to open it, and scoring can start. Each period is scored by **20 days after** it ends
-  (**10 days** for monthly evaluation). Changing the frequency applies from the next period.
+  (**10 days** for monthly evaluation). Only the system administrator sets or changes the frequency; it
+  applies from the next period. A year holds only as many evaluations as its frequency allows (section 8.6).
 - **Eligibility:** three months' service by the end of the period.
 - **Scorers:** each person has up to three scorers: the supervisor (always), set in the person's
   record, and up to two more, set by HR or the CEO for all active staff or for a department. Each scores separately; the person's result is the average of
@@ -168,6 +169,7 @@ earns: the score ÷ 5.
 | Effectiveness factors | Number and titles from the job descriptions | The 4 standard factors | Suggested by the company's AI, accepted by HR |
 | Factors suggested by the AI | Can be added, once HR accepts them | Can be added beside the fixed factors, once HR accepts them | The whole set |
 | Factor weights | 1–10 by the user; 0 allowed; total shown | Weights on the fixed factors (default total 60); 0 allowed; total shown | 0–10, given by HR on accepting; total shown |
+| Effectiveness factors for some departments or job titles (section 8.5) | Any effectiveness factor | Only those added from the AI; the 4 standard ones are for everyone | Any effectiveness factor |
 | Efficiency / effectiveness split | 50 / 50 or the user's own | 50 / 50 or the user's own (e.g. 75 / 25 without job descriptions) | 50 / 50 or the user's own |
 | Result | Efficiency and effectiveness as points out of their total weight (with %); total = efficiency % × efficiency share + effectiveness % × effectiveness share | The same | The same |
 
@@ -226,10 +228,52 @@ reasons too. The setup is described in the AI scorer guide.
 - Every change to the factors (weights, new, deleted or accepted factors, another mode) reaches the open
   periods, and their results are recalculated. A completed score sheet that misses a newly weighted
   factor goes back to its scorer. Closed periods keep their own copy.
-- HR or the CEO can reopen a closed period within **one month** of closing it; after that only the system
-  administrator can.
+- Only the system administrator can reopen a closed period (section 8.6).
+
+### 8.5 Effectiveness factors for part of the company
+- An effectiveness factor applies to the **whole company** (the default), to **some departments** or to
+  **some job titles**. Several departments, or several job titles, can be chosen; job titles are picked
+  from those of the active staff.
+- **Standard factors** (the 12 efficiency and 4 effectiveness factors of mode B) are always for the whole
+  company and can't be changed. **Efficiency factors** are always for everyone. **Custom** (mode A) and
+  **AI** effectiveness factors (mode C, and those added from the AI in modes A and B) can be limited.
+- A person is scored only on the effectiveness factors that apply to them: the others aren't on their
+  scoring form, the AI isn't asked to score them, and they don't count. The person's effectiveness score is
+  out of the total weight of their own factors. For example, with factors of weights 10, 8 and 6 for
+  everyone and one of weight 6 for Sales only, a salesperson's effectiveness is out of 30 and everyone
+  else's out of 24.
+- Someone with no weighted effectiveness factor at all is judged on efficiency alone: their total is their
+  efficiency %.
+- When a person moves to another department or job title, or a factor's scope changes, the results in open
+  periods are recalculated; a completed scoring that now misses a factor goes back to its scorer. Deleting
+  a department removes it from the factors limited to it; one left with nothing is for the whole company.
+- Reports and the person's page show a person only the factors that apply to them.
+
+### 8.6 Evaluation periods: opening, closing and reports
+1. **Only one open evaluation.** While an evaluation is open, another can't be opened; and the same period
+   (e.g. the first half of 1405) can be evaluated only once, open or closed.
+2. **As many as the frequency allows.** Twice a year means two evaluations a year, the two halves; seasonal
+   four; monthly twelve; yearly one. A company that needs more evaluations in a year changes to a more
+   frequent schedule (e.g. seasonal), which only the system administrator can do.
+3. **Closing.** Closing makes the period's results final.
+4. **Reopening.** Once closed, only the system administrator can reopen an evaluation; HR and the CEO
+   can't.
+5. **Deleting.** An open evaluation opened by mistake can be deleted with all its scores; a closed one
+   can't.
+6. **Reports.** An evaluation appears in the reports only once it is closed; nothing of an open evaluation
+   shows there. The person's page and the person's own results show each final result as before.
+
+### 8.7 Data entry and downloads
+- **Staff import from Excel:** the import window offers a template to download. Its required headings are
+  yellow, the others grey; codes, IDs and phone numbers are text so leading zeros stay. The supervisor's
+  personnel no. is required for everyone except the person at the top (who has no department). An import
+  is refused, with the row, if the supervisor is missing, is the person themselves, or matches no one in
+  the sheet or the company. Existing people with the same personnel no. are updated.
+- **Every table** (staff, users, scorers, factors, suggestions, evaluations, score sheets, results, report
+  tables) can be downloaded as it is shown on screen, as **PDF** or **Excel**.
+- **Factor weights:** the total under the weights follows what is typed, before saving.
 
 <!-- status: kept in the repository, left out of the PDF -->
 ## Differences from the app today (internal)
-The app follows v1.1 for the performance part, with the additions in section 8.
+The app follows v1.1 for the performance part, with the additions in section 8 (8.1–8.7).
 <!-- /status -->
