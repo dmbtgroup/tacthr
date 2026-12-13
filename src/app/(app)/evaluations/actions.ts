@@ -58,7 +58,7 @@ export async function setClosed(form: FormData) {
   if (!p) go("/evaluations", "error", "Period not found.");
   if (!closed && (await db.period.findFirst({ where: { organizationId: user.org.id, closed: false, NOT: { id } } })))
     go(`/evaluations/${id}`, "error", "Another evaluation is open. Close it before reopening this one.");
-  if (!closed && !reopenable(p!, user)) go(`/evaluations/${id}`, "error", "A month has passed since this period was closed. Only the system administrator can reopen it.");
+  if (!closed && !reopenable(p!, user)) go(`/evaluations/${id}`, "error", "Only the system administrator can reopen a closed evaluation.");
   await db.period.update({ where: { id }, data: { closed, closedAt: closed ? new Date() : null } });
   revalidatePath(`/evaluations/${id}`);
   go(`/evaluations/${id}`, "notice", closed ? "Period closed." : "Period reopened.");

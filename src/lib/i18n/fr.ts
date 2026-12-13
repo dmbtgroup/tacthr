@@ -718,4 +718,6 @@ export const FR: Record<string, string> = {
   "Pick at least one department.": "Choisissez au moins un service.",
   "Pick at least one job title.": "Choisissez au moins un poste.",
   "Please wait…": "Veuillez patienter…",
+  "Only the system administrator can reopen a closed evaluation.": "Seul l'administrateur système peut rouvrir une évaluation clôturée.",
+  "Reports show once an evaluation is closed.": "Les rapports s'affichent une fois l'évaluation clôturée.",
 };

@@ -33,10 +33,10 @@ export type ReportPeriod = {
 
 export const factorKey = (f: { kind: string; name: string }) => `${f.kind}|${f.name}`;
 
-/** Every period with final results, oldest first. */
+/** Every closed period with final results, oldest first. Open periods don't show in reports. */
 export async function loadResults(organizationId: string): Promise<ReportPeriod[]> {
   const periods = await db.period.findMany({
-    where: { organizationId },
+    where: { organizationId, closed: true },
     orderBy: { end: "asc" },
     include: {
       indicators: { where: { weight: { gt: 0 } }, orderBy: { position: "asc" } },

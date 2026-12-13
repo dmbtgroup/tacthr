@@ -174,7 +174,7 @@ export default async function ReportsPage({
     return (
       <div className="space-y-4">
         {header}
-        <p className="text-slate-500">{t("Reports show once results are in.")}</p>
+        <p className="text-slate-500">{t("Reports show once an evaluation is closed.")}</p>
       </div>
     );
 

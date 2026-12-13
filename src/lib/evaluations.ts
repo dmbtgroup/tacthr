@@ -119,12 +119,9 @@ export async function openPeriod(orgId: string, year: number, index: number) {
   );
 }
 
-/** A closed period can be reopened by the company for one month after closing; later only by the system administrator. */
-export function reopenable(p: { closed: boolean; closedAt: Date | null }, user: { viewing: boolean }) {
-  if (!p.closed || user.viewing || !p.closedAt) return true;
-  const until = new Date(p.closedAt);
-  until.setUTCMonth(until.getUTCMonth() + 1);
-  return new Date() <= until;
+/** Only the system administrator can reopen a closed period. */
+export function reopenable(p: { closed: boolean }, user: { viewing: boolean }) {
+  return !p.closed || user.viewing;
 }
 
 /**

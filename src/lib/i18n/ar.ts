@@ -718,4 +718,6 @@ export const AR: Record<string, string> = {
   "Pick at least one department.": "اختر قسمًا واحدًا على الأقل.",
   "Pick at least one job title.": "اختر مسمى وظيفيًا واحدًا على الأقل.",
   "Please wait…": "يرجى الانتظار…",
+  "Only the system administrator can reopen a closed evaluation.": "لا يمكن إعادة فتح تقييم مغلق إلا لمسؤول النظام.",
+  "Reports show once an evaluation is closed.": "تظهر التقارير بعد إغلاق التقييم.",
 };
