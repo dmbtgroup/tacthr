@@ -337,7 +337,7 @@ export default async function ReportsPage({
       {/* The PDF download draws this at the foot of every page instead. */}
       {sp.pdf !== "1" && (
         <div className="flex items-center justify-center gap-3 border-t border-slate-300 pt-3 text-xs text-slate-500">
-          <img src="/dmbt-logo.webp" width={240} height={83} alt="DMBT" className="h-9 w-auto" />
+          <a href="https://dmbtgroup.com" target="_blank" rel="noopener"><img src="/dmbt-logo.webp" width={240} height={83} alt="DMBT" className="h-9 w-auto" /></a>
           <span className="flex flex-col gap-0.5">
             <span>{t("Created by DMBT")}</span>
             <span>

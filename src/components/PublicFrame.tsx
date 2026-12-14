@@ -54,7 +54,7 @@ export function PublicFooter({ lang }: { lang: SiteLang }) {
         <span><a href={`mailto:${INFO_EMAIL}`} dir="ltr">{INFO_EMAIL}</a></span>
         <span><a href={`mailto:${SUPPORT_EMAIL}`} dir="ltr">{SUPPORT_EMAIL}</a></span>
         <div className="lp-made">
-          <img src="/dmbt-logo.webp" width={240} height={83} alt="DMBT" />
+          <a href="https://dmbtgroup.com" target="_blank" rel="noopener"><img src="/dmbt-logo.webp" width={240} height={83} alt="DMBT" /></a>
           <span className="lp-made-text">
             <span>{t("Created by DMBT")}</span>
             <span>
