@@ -106,6 +106,14 @@ async function runSaveEmployee(form: FormData) {
   if (departmentId && !(await db.department.findFirst({ where: { id: departmentId, organizationId: orgId } }))) fail("Department not found.");
   if (managerId && !(await db.employee.findFirst({ where: { id: managerId, organizationId: orgId } }))) fail("Supervisor not found.");
   if (id && (await createsLoop(orgId, id, managerId))) fail("A person can't be their own supervisor, directly or through others.");
+  // Only the head of the company (e.g. the CEO) is without a supervisor.
+  if (!managerId && (id ? !!form.get("active") : true)) {
+    const head = await db.employee.findFirst({
+      where: { organizationId: orgId, active: true, managerId: null, NOT: id ? { id } : undefined },
+      select: { firstName: true, lastName: true },
+    });
+    if (head) fail("Choose the supervisor. Only the head of the company, {name}, has none.", { name: `${head.firstName} ${head.lastName}` });
+  }
   // The same new person sent again a moment later (Save pressed twice): already saved.
   const again =
     !id &&
@@ -394,6 +402,18 @@ async function runImportStaff(form: FormData) {
     if (p.managerCode && !sheetCodes.has(p.managerCode) && !found.has(p.managerCode))
       errors.push(msg("Row {row}: no one has the supervisor's personnel no. {code}.", { row: i + 2, code: p.managerCode }));
   });
+  // Only the head of the company is without a supervisor: one in the sheet and the company together.
+  if (!errors.length) {
+    const heads = parsed.flatMap((p, i) => (p.managerCode ? [] : [i + 2]));
+    const others = await db.employee.findMany({
+      where: { organizationId: orgId, active: true, managerId: null, code: { notIn: [...sheetCodes] as string[] } },
+      select: { firstName: true, lastName: true },
+    });
+    if (heads.length && others.length)
+      errors.push(msg("Row {row}: the supervisor's personnel no. is needed. Only the head of the company, {name}, has none.", { row: heads[0], name: `${others[0].firstName} ${others[0].lastName}` }));
+    else if (heads.length > 1)
+      errors.push(msg("Rows {rows} have no supervisor. Only the head of the company can have none.", { rows: heads.join(", ") }));
+  }
   if (errors.length) throw new FormError(errors[0]);
 
   const known = new Set(
