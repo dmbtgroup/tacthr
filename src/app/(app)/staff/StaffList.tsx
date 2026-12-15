@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { canManage, canScore, requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
@@ -281,7 +282,7 @@ export function ScorerForAll({ t, departments, people }: { t: T; departments: { 
   );
 }
 
-export type ListParams = { error?: string; notice?: string; dept?: string; left?: string; q?: string; code?: string };
+export type ListParams = { error?: string; notice?: string; dept?: string; left?: string; q?: string; code?: string; edit?: string };
 
 /** The staff list: HR and the CEO see everyone, a manager the people below them. */
 export async function StaffList({ sp }: { sp: ListParams }) {
@@ -322,7 +323,15 @@ export async function StaffList({ sp }: { sp: ListParams }) {
   );
 
   const activeCount = all.filter((e) => e.active).length;
-
+  // The edit popup is built only for the person being edited, so a long list stays light.
+  const filters = Object.fromEntries(
+    (["q", "code", "dept", "left"] as const).flatMap((k) => (sp[k] ? [[k, sp[k] as string]] : [])),
+  );
+  const listHref = (edit?: string) => {
+    const qs = new URLSearchParams(edit ? { ...filters, edit } : filters).toString();
+    return qs ? `?${qs}` : "/staff/people";
+  };
+  const editing = manage && sp.edit ? all.find((e) => e.id === sp.edit) : undefined;
 
   return (
     <div className="space-y-6">
@@ -423,16 +432,15 @@ export async function StaffList({ sp }: { sp: ListParams }) {
                 <td data-label={t("Start date")}>{formatDate(e.startDate, t.locale)}</td>
                 {manage && (
                   <td className="whitespace-nowrap text-end">
-                    <Modal
-                      buttonLabel={<EditIcon />}
-                      buttonAriaLabel={t("Edit")}
-                      buttonClassName="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-                      title={t("Edit person")}
-                      titleExtra={<Help t={t} k="editPerson" />}
-                      wide
+                    <Link
+                      href={listHref(e.id)}
+                      scroll={false}
+                      aria-label={t("Edit")}
+                      title={t("Edit")}
+                      className="inline-block rounded p-1.5 align-middle text-slate-500 hover:bg-slate-100 hover:text-slate-900"
                     >
-                      <EmployeeForm t={t} e={e} departments={departments} people={all} ai={ai?.name} />
-                    </Modal>
+                      <EditIcon />
+                    </Link>
                     <form action={deleteEmployee} className="inline">
                       <input type="hidden" name="id" value={e.id} />
                       <button className="rounded p-1.5 text-red-600 hover:bg-red-50" type="submit" aria-label={t("Delete")} title={t("Delete")}>
@@ -452,6 +460,11 @@ export async function StaffList({ sp }: { sp: ListParams }) {
         </table>
         </GridExport>
       </div>
+      {editing && (
+        <Modal key={editing.id} noButton defaultOpen closeHref={listHref()} title={t("Edit person")} titleExtra={<Help t={t} k="editPerson" />} wide>
+          <EmployeeForm t={t} e={editing} departments={departments} people={all} ai={ai?.name} />
+        </Modal>
+      )}
 
     </div>
   );

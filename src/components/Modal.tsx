@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useT } from "@/components/I18nProvider";
 
 /** A button that opens its children in a modal overlay (closes with ✕, Esc or a click on the backdrop). */
@@ -14,6 +15,7 @@ export function Modal({
   wide = false,
   noButton = false,
   small = false,
+  closeHref,
   children,
 }: {
   buttonLabel?: React.ReactNode;
@@ -30,10 +32,13 @@ export function Modal({
   noButton?: boolean;
   /** A short text, e.g. help. */
   small?: boolean;
+  /** Where to go when it closes, for a popup opened from the address (e.g. ?edit=…). */
+  closeHref?: string;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const t = useT();
+  const router = useRouter();
   // Closing without saving throws away what was typed: the contents start afresh next time.
   const [round, setRound] = useState(0);
 
@@ -61,7 +66,10 @@ export function Modal({
         onClick={(e) => {
           if (e.target === ref.current) ref.current?.close();
         }}
-        onClose={() => setRound((r) => r + 1)}
+        onClose={() => {
+          setRound((r) => r + 1);
+          if (closeHref) router.replace(closeHref, { scroll: false });
+        }}
       >
         <div className="p-6">
           <div className="mb-4 flex items-center">

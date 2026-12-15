@@ -33,21 +33,90 @@ export type ReportPeriod = {
 
 export const factorKey = (f: { kind: string; name: string }) => `${f.kind}|${f.name}`;
 
+type CachedRow = {
+  employeeId: string;
+  total: number;
+  efficiency: number | null;
+  effectiveness: number | null;
+  efficiencyPoints: number | null;
+  efficiencyMax: number | null;
+  effectivenessPoints: number | null;
+  effectivenessMax: number | null;
+  /** By factor id: the average score of the completed sheets. */
+  avg: Map<string, number | null>;
+};
+
+/**
+ * A closed period's results hardly ever change, so they are kept here between requests and read again
+ * only when the period is reopened or closed again, or one of its results changes.
+ */
+const closedCache = new Map<string, { stamp: string; rows: CachedRow[] }>();
+
 /** Every closed period with final results, oldest first. Open periods don't show in reports. */
 export async function loadResults(organizationId: string): Promise<ReportPeriod[]> {
-  const periods = await db.period.findMany({
-    where: { organizationId, closed: true },
-    orderBy: { end: "asc" },
-    include: {
-      indicators: { where: { weight: { gt: 0 } }, orderBy: { position: "asc" } },
-      evaluations: {
-        where: { final: true, total: { not: null } },
-        include: { employee: true, sheets: { where: { completedAt: { not: null } }, include: { scores: true } } },
+  const [periods, staff] = await Promise.all([
+    db.period.findMany({
+      where: { organizationId, closed: true },
+      orderBy: { end: "asc" },
+      include: { indicators: { where: { weight: { gt: 0 } }, orderBy: { position: "asc" } } },
+    }),
+    db.employee.findMany({ where: { organizationId }, select: { id: true, firstName: true, lastName: true, jobTitle: true, departmentId: true } }),
+  ]);
+  const final = { final: true, total: { not: null } } as const;
+  const stamps = periods.length
+    ? await db.evaluation.groupBy({
+        by: ["periodId"],
+        where: { periodId: { in: periods.map((p) => p.id) }, ...final },
+        _count: { _all: true },
+        _max: { updatedAt: true },
+      })
+    : [];
+  const stampOf = new Map(
+    stamps.map((x) => [x.periodId, `${x._count._all}|${x._max.updatedAt?.getTime()}`]),
+  );
+  const stamp = (p: (typeof periods)[number]) => `${p.closedAt?.getTime()}|${stampOf.get(p.id) ?? "0"}`;
+
+  const stale = periods.filter((p) => closedCache.get(p.id)?.stamp !== stamp(p));
+  if (stale.length) {
+    const evs = await db.evaluation.findMany({
+      where: { periodId: { in: stale.map((p) => p.id) }, ...final },
+      select: {
+        periodId: true,
+        employeeId: true,
+        total: true,
+        efficiency: true,
+        effectiveness: true,
+        efficiencyPoints: true,
+        efficiencyMax: true,
+        effectivenessPoints: true,
+        effectivenessMax: true,
+        sheets: { where: { completedAt: { not: null } }, select: { scores: { select: { indicatorId: true, score: true } } } },
       },
-    },
-  });
+    });
+    for (const p of stale) {
+      const ids = p.indicators.map((f) => f.id);
+      const rows = evs
+        .filter((e) => e.periodId === p.id)
+        .map(({ sheets, total, ...e }) => ({
+          employeeId: e.employeeId,
+          total: total!,
+          efficiency: e.efficiency,
+          effectiveness: e.effectiveness,
+          efficiencyPoints: e.efficiencyPoints,
+          efficiencyMax: e.efficiencyMax,
+          effectivenessPoints: e.effectivenessPoints,
+          effectivenessMax: e.effectivenessMax,
+          avg: averageScores(sheets.map((s) => new Map(s.scores.map((x) => [x.indicatorId, x.score]))), ids),
+        }));
+      closedCache.delete(p.id);
+      closedCache.set(p.id, { stamp: stamp(p), rows });
+    }
+    // Keep the memory bounded: the oldest entries go first.
+    while (closedCache.size > 1000) closedCache.delete(closedCache.keys().next().value!);
+  }
+
+  const people = new Map(staff.map((e) => [e.id, e]));
   return periods
-    .filter((p) => p.evaluations.length)
     .map((p) => ({
       id: p.id,
       year: p.year,
@@ -56,32 +125,18 @@ export async function loadResults(organizationId: string): Promise<ReportPeriod[
       end: p.end,
       closed: p.closed,
       factors: p.indicators.map((f) => ({ key: factorKey(f), kind: f.kind, name: f.name, description: f.description })),
-      rows: p.evaluations.map((e) => {
-        const avg = averageScores(
-          e.sheets.map((s) => new Map(s.scores.map((x) => [x.indicatorId, x.score]))),
-          p.indicators.map((f) => f.id),
-        );
+      rows: closedCache.get(p.id)!.rows.flatMap(({ avg, ...r }) => {
+        const e = people.get(r.employeeId);
+        if (!e) return [];
         const shares = new Map<string, number>();
         for (const f of p.indicators) {
-          const a = appliesTo(f, e.employee) ? avg.get(f.id) : null;
+          const a = appliesTo(f, e) ? avg.get(f.id) : null;
           if (a != null) shares.set(factorKey(f), round2(a * 20));
         }
-        return {
-          employeeId: e.employeeId,
-          name: `${e.employee.firstName} ${e.employee.lastName}`,
-          jobTitle: e.employee.jobTitle,
-          departmentId: e.employee.departmentId,
-          total: e.total!,
-          efficiency: e.efficiency,
-          effectiveness: e.effectiveness,
-          efficiencyPoints: e.efficiencyPoints,
-          efficiencyMax: e.efficiencyMax,
-          effectivenessPoints: e.effectivenessPoints,
-          effectivenessMax: e.effectivenessMax,
-          shares,
-        };
+        return [{ ...r, name: `${e.firstName} ${e.lastName}`, jobTitle: e.jobTitle, departmentId: e.departmentId, shares }];
       }),
-    }));
+    }))
+    .filter((p) => p.rows.length);
 }
 
 export const mean = (l: (number | null | undefined)[]) => {
