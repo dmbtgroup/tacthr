@@ -17,6 +17,7 @@ import { fold } from "@/lib/search";
 import { BackLink } from "./StaffPanel";
 import { importColumns } from "./import-columns";
 import { GridExport } from "@/components/GridExport";
+import { SearchSelect } from "@/components/SearchSelect";
 import { hasRoles, rolesFrom, type Roles } from "@/lib/handover";
 
 export type Person = {
@@ -76,11 +77,7 @@ function Section({ title, help }: { title: string; help?: React.ReactNode }) {
 /** Who takes over each of the person's roles, before they leave or are deleted. In the edit form it shows once Active is unticked. */
 function HandoverFields({ t, e, roles, people, inEdit }: { t: T; e: Person; roles: Roles; people: Person[]; inEdit?: boolean }) {
   if (!hasRoles(roles)) return null;
-  const options = people
-    .filter((p) => p.active && p.id !== e.id)
-    .map((p) => (
-      <option key={p.id} value={p.id}>{p.firstName} {p.lastName}</option>
-    ));
+  const options = people.filter((p) => p.active && p.id !== e.id).map((p) => ({ value: p.id, label: `${p.firstName} ${p.lastName}` }));
   const forN = (n: number) => <p className="mt-1 text-xs text-slate-500">{t.n(n, "For {n} person", "For {n} people")}</p>;
   return (
     <div className={`space-y-3 ${inEdit ? "handover" : ""}`}>
@@ -89,10 +86,7 @@ function HandoverFields({ t, e, roles, people, inEdit }: { t: T; e: Person; role
         {(roles.head || roles.reports > 0) && (
           <div>
             <L t={t} text={roles.head ? "New head of the company" : "New supervisor"} req />
-            <select className="input" name="newManager" defaultValue="">
-              <option value="">—</option>
-              {options}
-            </select>
+            <SearchSelect name="newManager" options={options} />
             {roles.reports > 0 && forN(roles.reports)}
           </div>
         )}
@@ -100,11 +94,7 @@ function HandoverFields({ t, e, roles, people, inEdit }: { t: T; e: Person; role
           roles[k] > 0 ? (
             <div key={k}>
               <L t={t} text={k === "scorer2" ? "New second scorer" : "New third scorer"} req />
-              <select className="input" name={k === "scorer2" ? "newScorer2" : "newScorer3"} defaultValue="">
-                <option value="">—</option>
-                <option value="none">{t("No one")}</option>
-                {options}
-              </select>
+              <SearchSelect name={k === "scorer2" ? "newScorer2" : "newScorer3"} options={[{ value: "none", label: t("No one") }, ...options]} />
               {forN(roles[k])}
             </div>
           ) : null,
@@ -198,12 +188,7 @@ function EmployeeForm({
         <div>
           <L t={t} text="Department" req />
           {/* Not required in the browser: the person at the top (no supervisor) has no department. */}
-          <select className="input" name="departmentId" defaultValue={e?.departmentId ?? ""}>
-            <option value="">—</option>
-            {departments.map((d) => (
-              <option key={d.id} value={d.id}>{d.name}</option>
-            ))}
-          </select>
+          <SearchSelect name="departmentId" defaultValue={e?.departmentId ?? ""} options={departments.map((d) => ({ value: d.id, label: d.name }))} />
         </div>
         <div>
           <L t={t} text="Start date" req />
@@ -242,14 +227,11 @@ function EmployeeForm({
       <div className="grid gap-3 sm:grid-cols-3">
         <div>
           <L t={t} text="Supervisor" req />
-          <select className="input" name="managerId" defaultValue={e?.managerId ?? ""}>
-            <option value="">—</option>
-            {people
-              .filter((p) => p.id !== e?.id && p.active)
-              .map((p) => (
-                <option key={p.id} value={p.id}>{p.firstName} {p.lastName}</option>
-              ))}
-          </select>
+          <SearchSelect
+            name="managerId"
+            defaultValue={e?.managerId ?? ""}
+            options={people.filter((p) => p.id !== e?.id && p.active).map((p) => ({ value: p.id, label: `${p.firstName} ${p.lastName}` }))}
+          />
         </div>
         <div>
           <L t={t} text="Second scorer" />
@@ -279,14 +261,7 @@ export function ScorerForAll({ t, departments, people }: { t: T; departments: { 
     <PopupForm action={assignScorer} className="space-y-3 text-start">
       <div>
         <L t={t} text="Scorer" req />
-        <select className="input" name="scorerId" required defaultValue="">
-          <option value="" disabled>—</option>
-          {people
-            .filter((p) => p.active)
-            .map((p) => (
-              <option key={p.id} value={p.id}>{p.firstName} {p.lastName}</option>
-            ))}
-        </select>
+        <SearchSelect name="scorerId" required options={people.filter((p) => p.active).map((p) => ({ value: p.id, label: `${p.firstName} ${p.lastName}` }))} />
       </div>
       <div>
         <L t={t} text="As which scorer?" req />
@@ -313,12 +288,7 @@ export function ScorerForAll({ t, departments, people }: { t: T; departments: { 
         </div>
         <div>
           <L t={t} text="Department" />
-          <select className="input" name="departmentId" defaultValue="">
-            <option value="">—</option>
-            {departments.map((d) => (
-              <option key={d.id} value={d.id}>{d.name}</option>
-            ))}
-          </select>
+          <SearchSelect name="departmentId" options={departments.map((d) => ({ value: d.id, label: d.name }))} />
         </div>
       </div>
       <div className="flex justify-end">

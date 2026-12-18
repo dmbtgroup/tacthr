@@ -1,4 +1,5 @@
 import type { Role } from "@prisma/client";
+import { SearchSelect } from "@/components/SearchSelect";
 import { db } from "@/lib/db";
 import { canManage, requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
@@ -41,14 +42,11 @@ function UserForm({ t, u, people }: { t: T; u?: U; people: { id: string; name: s
         </div>
         <div>
           <label className="label">{t("Staff record")}</label>
-          <select className="input" name="employeeId" defaultValue={u?.employeeId ?? ""}>
-            <option value="">—</option>
-            {people
-              .filter((p) => !p.taken || p.id === u?.employeeId)
-              .map((p) => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-          </select>
+          <SearchSelect
+            name="employeeId"
+            defaultValue={u?.employeeId ?? ""}
+            options={people.filter((p) => !p.taken || p.id === u?.employeeId).map((p) => ({ value: p.id, label: p.name }))}
+          />
         </div>
         <div>
           <label className="label">{u ? t("New password") : t("Password")}</label>
