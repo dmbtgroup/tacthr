@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { readSheet } from "read-excel-file/node";
 import { db } from "@/lib/db";
 import { boardDeptIds, isBoard, notInBoard } from "@/lib/board";
+import { applyHandover, hasRoles, readHandover, rolesOf } from "@/lib/handover";
 import { canManage, requireUser } from "@/lib/auth";
 import { parseDate, latinDigits } from "@/lib/dates";
 import { msg } from "@/lib/i18n/message";
@@ -161,13 +162,16 @@ async function runSaveEmployee(form: FormData) {
     const e = await db.employee.findFirst({ where: { id, organizationId: orgId } });
     if (!e) fail("Person not found.");
     if (active && !e!.active) await checkLimit(orgId, user.org.allowedStaff, 1);
+    // Someone leaving hands their roles to others first.
+    const handover = !active && e!.active && hasRoles((await rolesOf(orgId, id)).roles) ? await readHandover(orgId, id, form) : null;
     await db.$transaction(async (tx) => {
+      if (handover) await applyHandover(tx, orgId, id, handover);
       await tx.employee.update({ where: { id }, data });
       await syncSheets(tx, orgId, [id]);
       // Effectiveness factors can be for some departments or job titles only.
       if (e!.departmentId !== data.departmentId || (e!.jobTitle ?? "") !== (data.jobTitle ?? "")) await recomputeOpen(tx, orgId, [id]);
       await removeAiScores(tx, orgId);
-    });
+    }, { timeout: 60_000 });
   } else {
     await checkLimit(orgId, user.org.allowedStaff, 1);
     await db.employee.create({ data: { ...data, ...defaultScorers(await activeStaff(orgId), departmentId), organizationId: orgId } });
@@ -278,7 +282,12 @@ async function runDeleteEmployee(form: FormData) {
   // Scored people and scorers stay on record; they're marked as left instead.
   if (e!._count.evaluations || e!._count.sheets)
     fail("{name} has scores on record. Untick Active instead of deleting.", { name: `${e!.firstName} ${e!.lastName}` });
-  await db.employee.delete({ where: { id } });
+  // Their roles go to others first.
+  const handover = hasRoles((await rolesOf(user.org.id, id)).roles) ? await readHandover(user.org.id, id, form) : null;
+  await db.$transaction(async (tx) => {
+    if (handover) await applyHandover(tx, user.org.id, id, handover);
+    await tx.employee.delete({ where: { id } });
+  }, { timeout: 60_000 });
   revalidatePath("/staff", "layout");
   done(PEOPLE, "{name} deleted.", { name: `${e!.firstName} ${e!.lastName}` });
 }

@@ -17,6 +17,7 @@ import { fold } from "@/lib/search";
 import { BackLink } from "./StaffPanel";
 import { importColumns } from "./import-columns";
 import { GridExport } from "@/components/GridExport";
+import { hasRoles, rolesFrom, type Roles } from "@/lib/handover";
 
 export type Person = {
   id: string;
@@ -72,12 +73,54 @@ function Section({ title, help }: { title: string; help?: React.ReactNode }) {
   );
 }
 
+/** Who takes over each of the person's roles, before they leave or are deleted. In the edit form it shows once Active is unticked. */
+function HandoverFields({ t, e, roles, people, inEdit }: { t: T; e: Person; roles: Roles; people: Person[]; inEdit?: boolean }) {
+  if (!hasRoles(roles)) return null;
+  const options = people
+    .filter((p) => p.active && p.id !== e.id)
+    .map((p) => (
+      <option key={p.id} value={p.id}>{p.firstName} {p.lastName}</option>
+    ));
+  const forN = (n: number) => <p className="mt-1 text-xs text-slate-500">{t.n(n, "For {n} person", "For {n} people")}</p>;
+  return (
+    <div className={`space-y-3 ${inEdit ? "handover" : ""}`}>
+      <Section title={t("Who takes over from {name}", { name: `${e.firstName} ${e.lastName}` })} />
+      <div className="grid gap-3 sm:grid-cols-3">
+        {(roles.head || roles.reports > 0) && (
+          <div>
+            <L t={t} text={roles.head ? "New head of the company" : "New supervisor"} req />
+            <select className="input" name="newManager" defaultValue="">
+              <option value="">—</option>
+              {options}
+            </select>
+            {roles.reports > 0 && forN(roles.reports)}
+          </div>
+        )}
+        {(["scorer2", "scorer3"] as const).map((k) =>
+          roles[k] > 0 ? (
+            <div key={k}>
+              <L t={t} text={k === "scorer2" ? "New second scorer" : "New third scorer"} req />
+              <select className="input" name={k === "scorer2" ? "newScorer2" : "newScorer3"} defaultValue="">
+                <option value="">—</option>
+                <option value="none">{t("No one")}</option>
+                {options}
+              </select>
+              {forN(roles[k])}
+            </div>
+          ) : null,
+        )}
+      </div>
+    </div>
+  );
+}
+
 function EmployeeForm({
   t,
   e,
   departments,
   people,
   ai,
+  roles,
 }: {
   t: T;
   e?: Person;
@@ -85,6 +128,8 @@ function EmployeeForm({
   people: Person[];
   /** The company's AI scorer, when it has one. */
   ai?: string | null;
+  /** What the person being edited is responsible for, handed over if they leave. */
+  roles?: Roles;
 }) {
   const nameOf = (id: string | null) => {
     const p = id ? people.find((x) => x.id === id) : null;
@@ -192,6 +237,7 @@ function EmployeeForm({
           )}
         </div>
       </div>
+      {e?.active && roles && <HandoverFields t={t} e={e} roles={roles} people={people} inEdit />}
       <Section title={t("Scorers")} help={<Help t={t} k="scorers" />} />
       <div className="grid gap-3 sm:grid-cols-3">
         <div>
@@ -282,7 +328,7 @@ export function ScorerForAll({ t, departments, people }: { t: T; departments: { 
   );
 }
 
-export type ListParams = { error?: string; notice?: string; dept?: string; left?: string; q?: string; code?: string; edit?: string };
+export type ListParams = { error?: string; notice?: string; dept?: string; left?: string; q?: string; code?: string; edit?: string; remove?: string };
 
 /** The staff list: HR and the CEO see everyone, a manager the people below them. */
 export async function StaffList({ sp }: { sp: ListParams }) {
@@ -327,11 +373,16 @@ export async function StaffList({ sp }: { sp: ListParams }) {
   const filters = Object.fromEntries(
     (["q", "code", "dept", "left"] as const).flatMap((k) => (sp[k] ? [[k, sp[k] as string]] : [])),
   );
-  const listHref = (edit?: string) => {
-    const qs = new URLSearchParams(edit ? { ...filters, edit } : filters).toString();
+  const listHref = (edit?: string, remove?: string) => {
+    const qs = new URLSearchParams({ ...filters, ...(edit ? { edit } : {}), ...(remove ? { remove } : {}) }).toString();
     return qs ? `?${qs}` : "/staff/people";
   };
   const editing = manage && sp.edit ? all.find((e) => e.id === sp.edit) : undefined;
+  const removing = manage && sp.remove ? all.find((e) => e.id === sp.remove) : undefined;
+  const scored = removing
+    ? (await db.evaluation.count({ where: { employeeId: removing.id } })) + (await db.scoreSheet.count({ where: { scorerId: removing.id } })) > 0
+    : false;
+  const rolesOf = (id: string) => rolesFrom(id, all, departments);
 
   return (
     <div className="space-y-6">
@@ -441,12 +492,15 @@ export async function StaffList({ sp }: { sp: ListParams }) {
                     >
                       <EditIcon />
                     </Link>
-                    <form action={deleteEmployee} className="inline">
-                      <input type="hidden" name="id" value={e.id} />
-                      <button className="rounded p-1.5 text-red-600 hover:bg-red-50" type="submit" aria-label={t("Delete")} title={t("Delete")}>
-                        <TrashIcon />
-                      </button>
-                    </form>
+                    <Link
+                      href={listHref(undefined, e.id)}
+                      scroll={false}
+                      aria-label={t("Delete")}
+                      title={t("Delete")}
+                      className="inline-block rounded p-1.5 align-middle text-red-600 hover:bg-red-50"
+                    >
+                      <TrashIcon />
+                    </Link>
                   </td>
                 )}
               </tr>
@@ -462,7 +516,25 @@ export async function StaffList({ sp }: { sp: ListParams }) {
       </div>
       {editing && (
         <Modal key={editing.id} noButton defaultOpen closeHref={listHref()} title={t("Edit person")} titleExtra={<Help t={t} k="editPerson" />} wide>
-          <EmployeeForm t={t} e={editing} departments={departments} people={all} ai={ai?.name} />
+          <EmployeeForm t={t} e={editing} departments={departments} people={all} ai={ai?.name} roles={rolesOf(editing.id)} />
+        </Modal>
+      )}
+      {removing && (
+        <Modal key={`remove-${removing.id}`} noButton defaultOpen closeHref={listHref()} title={t("Delete {name}", { name: `${removing.firstName} ${removing.lastName}` })} wide>
+          {scored ? (
+            <p className="text-start text-sm text-slate-600">
+              {t("{name} has scores on record. Untick Active instead of deleting.", { name: `${removing.firstName} ${removing.lastName}` })}
+            </p>
+          ) : (
+            <PopupForm action={deleteEmployee} className="space-y-3 text-start">
+              <input type="hidden" name="id" value={removing.id} />
+              <p className="text-sm text-slate-600">{t("The person is deleted for good.")}</p>
+              <HandoverFields t={t} e={removing} roles={rolesOf(removing.id)} people={all} />
+              <div className="flex justify-end">
+                <button className="btn-danger" type="submit">{t("Delete")}</button>
+              </div>
+            </PopupForm>
+          )}
         </Modal>
       )}
 
