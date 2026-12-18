@@ -44,9 +44,9 @@ const faDate = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { day: "numeric", m
 const logo = dataUri(join(docs, "assets", "home-logo.png"), "image/png");
 
 const parts = [
-  ["en", ["PERFORMANCE-SPEC.md", "USE-CASES.md", "PROCESSES.md", "DATA-ENTRY.md", "REPORTS.md", "PRICING.md"].map((f) => join(docs, f))],
-  ["fa", ["PERFORMANCE-SPEC.md", "USE-CASES.md", "PROCESSES.md", "DATA-ENTRY.md", "REPORTS.md", "PRICING.md"].map((f) => join(docs, "fa", f))],
-];
+  ["en", ["PERFORMANCE-SPEC.md", "USE-CASES.md", "PROCESSES.md", "DATA-ENTRY.md", "REPORTS.md", "PRICING.md", "TECHNICAL.md"].map((f) => join(docs, f))],
+  ["fa", ["PERFORMANCE-SPEC.md", "USE-CASES.md", "PROCESSES.md", "DATA-ENTRY.md", "REPORTS.md", "PRICING.md", "TECHNICAL.md"].map((f) => join(docs, "fa", f))],
+].map(([lang, files]) => [lang, files.filter((f) => existsSync(f))]);
 
 const css = `
 @font-face{font-family:Vazirmatn;font-weight:400;src:url(data:font/woff2;base64,${font("Regular")}) format("woff2")}
@@ -68,6 +68,8 @@ tr{break-inside:avoid}
 th{background:#0f6cc2;color:#fff;font-weight:600;text-align:start;padding:4px 6px}
 td{border-bottom:1px solid #d9dee4;padding:3px 6px;vertical-align:top}
 tr:nth-child(even) td{background:#f4f9fe}
+pre{direction:ltr;text-align:left;background:#f1f3f5;padding:8px 10px;border-radius:4px;font-size:8.4pt;line-height:1.35;break-inside:avoid;white-space:pre}
+pre code{background:none;padding:0;font-family:"DejaVu Sans Mono",monospace}
 code{font-family:inherit;background:#f1f3f5;padding:0 3px;border-radius:3px;direction:ltr;unicode-bidi:embed}
 h1,h2,h3,h4{break-after:avoid}
 img{max-width:100%;max-height:150mm;display:block;margin:6px auto 8px;border:1px solid #e5e7eb}
@@ -119,6 +121,7 @@ const TEXT = {
       "4. Data entry, page by page",
       "5. Reports: organization, department and person",
       "6. Pricing (proposal)",
+      "7. Technical specification: programs, API, database and tables",
     ],
     note: "The BPMN diagrams are also delivered as <code>.bpmn</code> files that open in Camunda Modeler or bpmn.io.",
     footer: "House Of Management Engineering · Staff performance evaluation",
@@ -138,6 +141,7 @@ const TEXT = {
       "۴. ورود داده، صفحه به صفحه",
       "۵. گزارش‌ها: سازمان، واحد و فرد",
       "۶. قیمت‌گذاری (پیشنهاد)",
+      "۷. مشخصات فنی: برنامه‌ها، API، پایگاه داده و جدول‌ها",
     ],
     note: "نمودارهای BPMN به‌صورت فایل <code>.bpmn</code> نیز ارائه شده‌اند که در Camunda Modeler یا bpmn.io باز می‌شوند.",
     footer: "خانه مهندسی مدیریت · ارزیابی عملکرد پرسنل",
