@@ -364,8 +364,6 @@ async function runImportStaff(form: FormData) {
       errors.push(msg("Row {row}: personnel no., job title, start date and email are needed.", { row: i + 2 }));
     else if (!String(r[4] ?? "").trim() && cell(r, 5))
       errors.push(msg("Row {row}: the department is needed for someone with a supervisor.", { row: i + 2 }));
-    else if (String(r[4] ?? "").trim() && !cell(r, 5))
-      errors.push(msg("Row {row}: the supervisor's personnel no. is needed. Only the person at the top has none.", { row: i + 2 }));
     else if (cell(r, 5) && cell(r, 5) === cell(r, 0))
       errors.push(msg("Row {row}: a person can't be their own supervisor.", { row: i + 2 }));
     const yes = (v: string) => (v ? !NO.includes(v.toLowerCase()) : null);
