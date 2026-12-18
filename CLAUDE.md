@@ -26,3 +26,5 @@ workbooks were wrong. Run `npm test` after touching it.
   Use start/end spacing and alignment (`ms-`, `me-`, `text-start`, `text-end`) so Persian mirrors.
 - No Prettier: it reformats whole files. Match the surrounding style.
 - Never put model identifiers in commits or code.
+- Docs (`docs/`, kept off GitHub and sent to the owner as files): tactHR's spec and user manual are written in
+  **English only**; the Persian copies (`docs/fa/`) are no longer updated.
