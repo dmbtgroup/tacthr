@@ -780,4 +780,8 @@ export const FR: Record<string, string> = {
   "whole platform": "toute la plateforme",
   "{app} backup: {what}": "Sauvegarde {app} : {what}",
   "{name} is restored from the backup.": "{name} est restaurée depuis la sauvegarde.",
+  "Choose the supervisor. Only the head of the company, {name}, and the board of directors have none.": "Choisissez le supérieur. Seuls le dirigeant de la société, {name}, et le conseil d'administration n'en ont pas.",
+  "Row {row}: the supervisor's personnel no. is needed. Only the head of the company, {name}, and the board of directors have none.": "Ligne {row} : le matricule du supérieur est requis. Seuls le dirigeant de la société, {name}, et le conseil d'administration n'en ont pas.",
+  "Rows {rows} have no supervisor. Only the head of the company and the board of directors can have none.": "Les lignes {rows} n'ont pas de supérieur. Seuls le dirigeant de la société et le conseil d'administration peuvent ne pas en avoir.",
+  "except for the person at the top and the board of directors": "sauf la personne au sommet et le conseil d'administration",
 };

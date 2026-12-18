@@ -11,7 +11,7 @@ export function importColumns(t: T) {
     { label: t("Last name"), required: true, width: 18 },
     { label: t("Job title"), required: true, width: 20 },
     { label: t("Department"), required: true, note: t("except for the person with no supervisor"), width: 18 },
-    { label: t("Supervisor's personnel no."), required: true, note: t("except for the person at the top"), text: true, width: 18 },
+    { label: t("Supervisor's personnel no."), required: true, note: t("except for the person at the top and the board of directors"), text: true, width: 18 },
     { label: t("Start date (e.g. 2021-01-27)"), required: true, width: 22 },
     { label: t("Full-time (yes / no)"), width: 14 },
     { label: t("Father's name"), width: 16 },

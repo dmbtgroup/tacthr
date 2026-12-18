@@ -780,4 +780,8 @@ export const AR: Record<string, string> = {
   "whole platform": "المنصة كلها",
   "{app} backup: {what}": "نسخة {app} الاحتياطية: {what}",
   "{name} is restored from the backup.": "تمت استعادة {name} من النسخة الاحتياطية.",
+  "Choose the supervisor. Only the head of the company, {name}, and the board of directors have none.": "اختر المشرف. فقط رئيس الشركة، {name}، وأعضاء مجلس الإدارة بلا مشرف.",
+  "Row {row}: the supervisor's personnel no. is needed. Only the head of the company, {name}, and the board of directors have none.": "الصف {row}: الرقم الوظيفي للمشرف مطلوب. فقط رئيس الشركة، {name}، وأعضاء مجلس الإدارة بلا مشرف.",
+  "Rows {rows} have no supervisor. Only the head of the company and the board of directors can have none.": "الصفوف {rows} بلا مشرف. فقط رئيس الشركة وأعضاء مجلس الإدارة يمكن أن يكونوا بلا مشرف.",
+  "except for the person at the top and the board of directors": "باستثناء الشخص في أعلى المستويات وأعضاء مجلس الإدارة",
 };
