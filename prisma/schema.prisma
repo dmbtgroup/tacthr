@@ -76,6 +76,8 @@ model Organization {
   reportHrId      String?
   /// HR's switch: the company's AI scores its staff.
   aiScoring       Boolean      @default(true)
+  /// Where this company's own backup is emailed, on the platform's schedule; empty sends none.
+  backupEmail     String?
   createdAt       DateTime     @default(now())
   aiScorer        AiScorer?
   aiSuggestions   AiSuggestion[]
@@ -434,4 +436,30 @@ model AiLog {
   detail     String?
 
   @@index([aiScorerId, at])
+}
+
+enum BackupFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+/// The platform's backup settings; one row. Secrets are stored encrypted (lib/backup.ts).
+model BackupSettings {
+  id           Int             @id @default(1)
+  /// Receives the whole platform's backup.
+  email        String?
+  frequency    BackupFrequency @default(WEEKLY)
+  /// The password that locks every backup zip, encrypted.
+  password     String?
+  smtpHost     String?
+  smtpPort     Int?
+  smtpUser     String?
+  /// Encrypted.
+  smtpPassword String?
+  /// The sender's address.
+  smtpFrom     String?
+  lastSentAt   DateTime?
+  /// Why the last sending failed, if it did.
+  lastError    String?
 }

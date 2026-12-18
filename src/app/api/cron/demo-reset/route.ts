@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { DEMO_SLUG, demoCompany, reloadDemoData } from "@/lib/demo";
 import { runRules } from "@/lib/notify";
+import { sendBackups } from "@/lib/backup";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -16,5 +17,7 @@ export async function GET(req: NextRequest) {
   const failed: string[] = [];
   for (const o of await db.organization.findMany({ where: { active: true }, select: { id: true, slug: true } }))
     await runRules(o.id).catch(() => failed.push(o.slug));
-  return NextResponse.json({ ok: !error && !failed.length, error, failed });
+  // Backups by email, when the schedule says one is due.
+  const backup = await sendBackups().catch((e) => ({ sent: 0, error: e instanceof Error ? e.message : String(e) }));
+  return NextResponse.json({ ok: !error && !failed.length, error, failed, backup });
 }

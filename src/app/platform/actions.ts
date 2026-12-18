@@ -15,6 +15,8 @@ import { SLUG_PATTERN } from "@/lib/session";
 import { latinDigits } from "@/lib/dates";
 import { aiLog, newSecret, sha256 } from "@/lib/ai";
 import { failWith, runForm } from "@/lib/form";
+import { backupSettings, seal, sendBackups } from "@/lib/backup";
+import type { BackupFrequency } from "@prisma/client";
 
 /** App pages, which no company address may take. */
 const RESERVED = new Set(["login", "try", "pricing", "fr", "ar", "signin", "lang", "robots", "sitemap", "platform", "home", "staff", "users", "settings", "factors", "evaluations", "reports", "people", "me", "alerts", "notifications", "account", "api"]);
@@ -32,6 +34,13 @@ function readCompany(form: FormData) {
   const languages = LANGS.filter((l) => form.get(`lang_${l}`));
   const kind = String(form.get("kind") ?? "");
   return { name, slug, mode, frequency, allowedStaff, languages: languages.length ? languages : ["en"], kind, isDemo: kind === "demo" };
+}
+
+/** An optional email address; a badly written one stops the form. */
+function readEmail(v: FormDataEntryValue | null) {
+  const email = String(v ?? "").trim().toLowerCase();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail("The email {email} isn't valid.", { email });
+  return email || null;
 }
 
 async function runAddCompany(form: FormData) {
@@ -68,11 +77,12 @@ async function runEditCompany(form: FormData) {
   const taken = await db.organization.findFirst({ where: { slug: c.slug, NOT: { id } } });
   if (taken) fail("The address {slug} is taken.", { slug: c.slug });
   if (c.kind !== "demo" && c.kind !== "customer") fail("Choose whether it is a customer or a demo company.");
+  const backupEmail = readEmail(form.get("backupEmail"));
   const { kind: _kind, ...company } = c;
   await db.$transaction(async (tx) => {
     await tx.organization.update({
       where: { id },
-      data: { ...company, active: !!form.get("active") },
+      data: { ...company, backupEmail, active: !!form.get("active") },
     });
     // A new mode brings its own default factors, in open periods too.
     if (org!.mode !== c.mode) await seedFactors(tx, id, c.mode);
@@ -313,4 +323,52 @@ export async function deletePriceBand(form: FormData) {
 
 export async function savePriceDiscount(form: FormData) {
   return runForm(form, "/platform", () => runSavePriceDiscount(form));
+}
+
+async function runSaveBackups(form: FormData) {
+  await requirePlatformAdmin();
+  const s = await backupSettings();
+  const f = String(form.get("frequency"));
+  const frequency: BackupFrequency = f === "DAILY" || f === "MONTHLY" ? f : "WEEKLY";
+  const password = String(form.get("password") ?? "");
+  if (password && password.length < 8) fail("Passwords need at least 8 characters.");
+  if (!password && !s.password) fail("Choose the backup password.");
+  const port = String(form.get("smtpPort") ?? "").trim();
+  const smtpPort = port ? Number(latinDigits(port)) : null;
+  if (smtpPort != null && (!Number.isInteger(smtpPort) || smtpPort < 1 || smtpPort > 65535)) fail("The mail server's port is a number from 1 to 65535.");
+  const smtpPassword = String(form.get("smtpPassword") ?? "");
+  await db.backupSettings.update({
+    where: { id: 1 },
+    data: {
+      email: readEmail(form.get("email")),
+      frequency,
+      ...(password ? { password: seal(password) } : {}),
+      smtpHost: String(form.get("smtpHost") ?? "").trim() || null,
+      smtpPort,
+      smtpUser: String(form.get("smtpUser") ?? "").trim() || null,
+      ...(smtpPassword ? { smtpPassword: seal(smtpPassword) } : {}),
+      smtpFrom: readEmail(form.get("smtpFrom")),
+    },
+  });
+  revalidatePath("/platform");
+  done("The backup settings are saved.");
+}
+
+async function runSendBackups() {
+  await requirePlatformAdmin();
+  const s = await backupSettings();
+  if (!s.smtpHost || !s.smtpFrom) fail("Fill in the mail server and the sender's email first.");
+  if (!s.email && !(await db.organization.count({ where: { backupEmail: { not: null } } }))) fail("Enter an email to send the backup to.");
+  const r = await sendBackups(true);
+  revalidatePath("/platform");
+  if (!r.sent) fail("The backup could not be sent: {error}", { error: r.error ?? "" });
+  done(r.error ? "Backups sent: {n}. Some could not be sent; see the backup settings." : "Backups sent: {n}.", { n: r.sent });
+}
+
+export async function saveBackups(form: FormData) {
+  return runForm(form, "/platform", () => runSaveBackups(form));
+}
+
+export async function sendBackupsNow(form: FormData) {
+  return runForm(form, "/platform", () => runSendBackups());
 }

@@ -92,6 +92,10 @@ export const HELP = {
     title: "AI scorer",
     text: "The company's AI scores everyone as a fourth scorer. Untick the company, a department, or a person (in their staff record) to stop it; its scores for them in open periods are removed.",
   },
+  backups: {
+    title: "Backups",
+    text: "Download a backup of the whole platform, or of one company from its row, as a zip file opened with the backup password. With a mail server filled in, the platform's backup goes to the backup email on the schedule, and a company with its own backup email (in its edit form) gets its own. Restore puts one company back as it was in a backup.",
+  },
   companyManagers: {
     title: "Company managers (HR)",
     text: "The company's HR users, the first one created at the top. Correct a name or sign-in email, or type a new password for someone who forgot theirs and send it to them.",

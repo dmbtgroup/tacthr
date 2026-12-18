@@ -10,6 +10,8 @@ import { EditIcon } from "@/components/EditIcon";
 import { TrashIcon } from "@/components/TrashIcon";
 import { LangSwitch } from "@/components/LangSwitch";
 import { logout } from "../login/actions";
+import { saveBackups, sendBackupsNow } from "./actions";
+import { backupSettings } from "@/lib/backup";
 import { addAdmin, addCompany, deleteCompany, deletePriceBand, demoData, editCompany, openCompany, reloadDemo, removeAdmin, saveCompanyManager, savePriceBand, savePriceDiscount } from "./actions";
 import { getPrices, PRICE_FREQS, type Band } from "@/lib/pricing";
 import { Logo } from "@/components/Logo";
@@ -89,6 +91,16 @@ function CompanyFields({ t, c }: { t: T; c?: Company }) {
   );
 }
 
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+function DownloadIcon() {
+  return (
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" />
+    </svg>
+  );
+}
+
 function staffRange(t: T, b: { minStaff: number; maxStaff: number | null }) {
   return b.maxStaff == null ? t("{n} staff or more", { n: num(t, b.minStaff) }) : t("{from}–{to} staff", { from: num(t, b.minStaff), to: num(t, b.maxStaff) });
 }
@@ -131,7 +143,7 @@ function PriceBandForm({ t, b }: { t: T; b?: Band }) {
 export default async function PlatformPage({ searchParams }: { searchParams: Promise<{ error?: string; notice?: string }> }) {
   const me = await requirePlatformAdmin();
   const t = await getT();
-  const [companies, admins, prices] = await Promise.all([
+  const [companies, admins, prices, backup] = await Promise.all([
     db.organization.findMany({ orderBy: { name: "asc" }, include: {
         _count: { select: { employees: { where: { active: true } }, users: true } },
         aiScorer: { select: { name: true, lastUsedAt: true } },
@@ -140,6 +152,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
     }),
     db.user.findMany({ where: { isPlatformAdmin: true }, orderBy: { name: "asc" } }),
     getPrices(),
+    backupSettings(),
   ]);
   const h = await headers();
   const mcpUrl = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/mcp`;
@@ -232,6 +245,11 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                         </PopupForm>
                       </Modal>
                     )}
+                    {backup.password && (
+                      <a className="rounded p-1.5 text-emerald-600 hover:bg-emerald-50" href={`${BASE}/platform/backup?org=${c.id}`} download aria-label={t("Download backup")} title={t("Download backup")}>
+                        <DownloadIcon />
+                      </a>
+                    )}
                     <Modal
                       buttonLabel={<EditIcon />}
                       buttonAriaLabel={t("Edit")}
@@ -242,9 +260,15 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                       <PopupForm action={editCompany} className="space-y-3 text-start">
                         <input type="hidden" name="id" value={c.id} />
                         <CompanyFields t={t} c={c} />
-                        <label className="flex items-center gap-2 text-sm">
-                          <input type="checkbox" name="active" defaultChecked={c.active} /> {t("Active (users can sign in)")}
-                        </label>
+                        <div className="grid items-end gap-3 sm:grid-cols-2">
+                          <div>
+                            <label className="label">{t("Backup email")}</label>
+                            <input className="input text-start" name="backupEmail" type="email" dir="ltr" defaultValue={c.backupEmail ?? ""} />
+                          </div>
+                          <label className="flex items-center gap-2 py-2 text-sm">
+                            <input type="checkbox" name="active" defaultChecked={c.active} /> {t("Active (users can sign in)")}
+                          </label>
+                        </div>
                         <div className="flex justify-end">
                           <button className="btn-primary" type="submit">{t("Save")}</button>
                         </div>
@@ -384,6 +408,99 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
           </tbody>
         </table>
         </GridExport>
+      </section>
+
+      <section className="card space-y-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="me-auto flex items-center text-lg font-semibold">{t("Backups")}<Help t={t} k="backups" /></h2>
+          {backup.password && (
+            <a className="btn bg-emerald-600 text-white hover:bg-emerald-700" href={`${BASE}/platform/backup`} download>
+              <span className="me-2"><DownloadIcon /></span>
+              {t("Download platform backup")}
+            </a>
+          )}
+          {backup.smtpHost && backup.password && (
+            <form action={sendBackupsNow}>
+              <button className="btn-secondary" type="submit">{t("Send now")}</button>
+            </form>
+          )}
+          {backup.password && (
+            <Modal buttonLabel={t("Restore a company")} buttonClassName="btn-secondary" title={t("Restore a company")}>
+              <PopupForm upload="/platform/backup/restore" className="space-y-3 text-start">
+                <p className="text-sm text-slate-600">
+                  {t("The company is replaced by its copy in the backup: everything changed since then is lost. Type its short name to confirm.")}
+                </p>
+                <div>
+                  <label className="label">{t("Backup file")}</label>
+                  <input className="input" type="file" name="file" accept=".zip" required />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="label">{t("Backup password")}</label>
+                    <input className="input" name="password" type="password" dir="ltr" autoComplete="off" required />
+                  </div>
+                  <div>
+                    <label className="label">{t("Short name")}</label>
+                    <input className="input text-start" name="slug" dir="ltr" required />
+                  </div>
+                </div>
+                <button className="btn-danger" type="submit">{t("Restore")}</button>
+              </PopupForm>
+            </Modal>
+          )}
+        </div>
+        <form action={saveBackups} className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <label className="label">{t("Backup email")}</label>
+              <input className="input text-start" name="email" type="email" dir="ltr" defaultValue={backup.email ?? ""} />
+            </div>
+            <div>
+              <label className="label">{t("Schedule")}</label>
+              <select className="input" name="frequency" defaultValue={backup.frequency}>
+                <option value="DAILY">{t("Daily")}</option>
+                <option value="WEEKLY">{t("Weekly")}</option>
+                <option value="MONTHLY">{t("Monthly")}</option>
+              </select>
+            </div>
+            <div>
+              <label className="label">{t("Backup password")}</label>
+              <input className="input" name="password" type="password" minLength={8} dir="ltr" autoComplete="new-password" placeholder={backup.password ? t("Keep the current one") : ""} required={!backup.password} />
+            </div>
+          </div>
+          <div className="text-sm font-medium text-slate-700">{t("Mail server")}</div>
+          <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
+            <div>
+              <label className="label">{t("Server")}</label>
+              <input className="input text-start" name="smtpHost" dir="ltr" defaultValue={backup.smtpHost ?? ""} placeholder="smtp.example.com" />
+            </div>
+            <div>
+              <label className="label">{t("Port")}</label>
+              <input className="input text-center" name="smtpPort" inputMode="numeric" dir="ltr" defaultValue={backup.smtpPort ?? ""} placeholder="587" />
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <label className="label">{t("User name")}</label>
+              <input className="input text-start" name="smtpUser" dir="ltr" autoComplete="off" defaultValue={backup.smtpUser ?? ""} />
+            </div>
+            <div>
+              <label className="label">{t("Password")}</label>
+              <input className="input" name="smtpPassword" type="password" dir="ltr" autoComplete="new-password" placeholder={backup.smtpPassword ? t("Keep the current one") : ""} />
+            </div>
+            <div>
+              <label className="label">{t("Sender's email")}</label>
+              <input className="input text-start" name="smtpFrom" type="email" dir="ltr" defaultValue={backup.smtpFrom ?? ""} />
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="me-auto text-sm text-slate-500">
+              {backup.lastSentAt ? t("Last sent: {date}", { date: formatDate(backup.lastSentAt, t.locale) }) : t("Not sent yet.")}
+              {backup.lastError && <span className="ms-2 text-red-600" dir="ltr">{backup.lastError}</span>}
+            </p>
+            <button className="btn-primary" type="submit">{t("Save")}</button>
+          </div>
+        </form>
       </section>
 
       <section className="card space-y-3">
